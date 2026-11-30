@@ -346,7 +346,12 @@ describe('sitemap descriptions do not end mid-sentence', () => {
     expect(unprotected.map(item => item.path)).toEqual([])
 
     expect(Object.keys(META_DESCRIPTION_OVERRIDES).sort()).toEqual(
-      [...SITEMAP_DESCRIPTIONS_OVER_MAX.map(item => item.path), ...STORED_CUT_META_DESCRIPTIONS.map(item => item.path)].sort(),
+      [
+        ...SITEMAP_DESCRIPTIONS_OVER_MAX.map(item => item.path),
+        ...STORED_CUT_META_DESCRIPTIONS.map(item => item.path),
+        // Finished 156-character dek, rewritten for the SERP. Not a mid-sentence cut.
+        '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan',
+      ].sort(),
     )
 
     for (const item of SITEMAP_DESCRIPTIONS_OVER_MAX) {
@@ -843,11 +848,100 @@ const STORED_CUT_META_DESCRIPTIONS: ReadonlyArray<{
   },
 ]
 
+const OVERVIEWS_PATH = '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan'
+const OVERVIEWS_SLUG = 'ai-overviews-80-percent-chatgpt-traffic-plan'
+const OVERVIEWS_H1 =
+  "AI Overviews now sit on 80% of Google searches. In one 100-site study, ChatGPT sent under 1% of Google's traffic. Plan for both."
+const OVERVIEWS_TITLE = 'AI Overviews on 80% of Searches: Plan for Google + ChatGPT'
+const OVERVIEWS_DESCRIPTION =
+  "AI Overviews now show on about 80% of Google searches, yet ChatGPT sent under 1% of Google's traffic in one 100-site study. Here's how to plan for both."
+
+function overviewsStory(): MediaStoryRecord {
+  return {
+    id: 'c4a91e20-7b55-4d18-8f60-1e2b6a0c9d44',
+    title: OVERVIEWS_H1,
+    slug: OVERVIEWS_SLUG,
+    excerpt: OVERVIEWS_EXCERPT,
+    body: 'A later paragraph that must not replace the search snippet.',
+    pillar: 'strategy',
+    story_type: 'article',
+    source_url: null,
+    source_name: null,
+    featured_image_url: null,
+    author: 'George Leith',
+    seo_title: null,
+    seo_description: OVERVIEWS_SEO,
+    tags: [],
+    is_published: true,
+    published_at: '2026-11-01T00:00:00.000Z',
+    updated_at: '2026-11-01T00:00:00.000Z',
+    created_at: '2026-11-01T00:00:00.000Z',
+  }
+}
+
+describe('AI Overviews search snippet', () => {
+  it('writes the full title and description to the search and social tags', () => {
+    expect(OVERVIEWS_TITLE.length).toBe(58)
+    expect(`${OVERVIEWS_TITLE} | Evolved Pros`.length).toBeGreaterThan(60)
+    expect(OVERVIEWS_DESCRIPTION.length).toBe(152)
+    expect(OVERVIEWS_DESCRIPTION.length).toBeGreaterThanOrEqual(140)
+    expect(OVERVIEWS_DESCRIPTION.length).toBeLessThanOrEqual(META_DESCRIPTION_SENTENCE_MAX)
+    expect(OVERVIEWS_DESCRIPTION).toMatch(/\.$/)
+    expect(OVERVIEWS_DESCRIPTION).not.toMatch(/[\u2013\u2014\u2018\u2019]/)
+    expect(metaDescriptionOverride(OVERVIEWS_PATH)).toBe(OVERVIEWS_DESCRIPTION)
+    expect(articleSearchSnippet(OVERVIEWS_PATH)).toBeUndefined()
+
+    const story = overviewsStory()
+    expect(story.title).toBe(OVERVIEWS_H1)
+    expect(story.slug).toBe(OVERVIEWS_SLUG)
+    expect(publishedStoryDescription(story)).toBe(OVERVIEWS_EXCERPT)
+
+    const social = mediaStorySocialMetadata(story)
+    expect(social.title).toBe(OVERVIEWS_TITLE)
+    expect(social.openGraph?.title).toBe(OVERVIEWS_TITLE)
+    expect((social.twitter as { title?: string }).title).toBe(OVERVIEWS_TITLE)
+    expect(social.description).toBe(OVERVIEWS_EXCERPT)
+
+    const meta = publicPageMetadata(OVERVIEWS_PATH, social)
+    expect(meta.title).toBe(OVERVIEWS_TITLE)
+    expect(meta.description).toBe(OVERVIEWS_DESCRIPTION)
+    expect(meta.openGraph?.title).toBe(OVERVIEWS_TITLE)
+    expect(meta.openGraph?.description).toBe(OVERVIEWS_DESCRIPTION)
+    expect(meta.alternates?.canonical).toBe(`https://www.evolvedpros.com${OVERVIEWS_PATH}`)
+    expect(meta.openGraph?.url).toBe(`https://www.evolvedpros.com${OVERVIEWS_PATH}`)
+    const twitter = meta.twitter as { title?: string; description?: string }
+    expect(twitter.title).toBe(OVERVIEWS_TITLE)
+    expect(twitter.description).toBe(OVERVIEWS_DESCRIPTION)
+  })
+
+  it('keeps the H1 and the JSON-LD headline on the stored title', () => {
+    expect(mediaStoryTitle(OVERVIEWS_H1, null, OVERVIEWS_SLUG)).toBe(OVERVIEWS_TITLE)
+    expect(mediaStoryTitle(OVERVIEWS_H1, null, OVERVIEWS_SLUG)).not.toBe(OVERVIEWS_H1)
+
+    const document = readFileSync(resolve(here, '../../components/media/MediaStoryDocument.tsx'), 'utf8')
+    expect(document).toContain('<h1 className="ep-media-article-title">{story.title}</h1>')
+    expect(document).toContain('headline: story.title')
+
+    const schema = articleJsonLd({
+      headline: OVERVIEWS_H1,
+      description: OVERVIEWS_EXCERPT,
+      authorName: 'George Leith',
+      datePublished: '2026-11-01T00:00:00.000Z',
+      dateModified: '2026-11-01T00:00:00.000Z',
+      url: `https://www.evolvedpros.com${OVERVIEWS_PATH}`,
+      image: 'https://www.evolvedpros.com/logo_horizontal_navy.png',
+    })
+    expect(schema.headline).toBe(OVERVIEWS_H1)
+    expect(schema.headline).not.toBe(OVERVIEWS_TITLE)
+    expect(schema.description).toBe(OVERVIEWS_EXCERPT)
+    expect(schema.url).toBe(`https://www.evolvedpros.com${OVERVIEWS_PATH}`)
+  })
+})
+
 describe('media descriptions finish on a sentence', () => {
   it('extends a mid-sentence dek to the stored sentence that ends inside 150-160', () => {
     for (const [path, seo, excerpt, chars] of [
       ['/media/strategy/agency-ai-billing-sell-judgment', AGENCY_SEO, AGENCY_EXCERPT, 156],
-      ['/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan', OVERVIEWS_SEO, OVERVIEWS_EXCERPT, 156],
     ] as const) {
       expect(seo.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
       expect(endsMetaSentence(seo)).toBe(false)

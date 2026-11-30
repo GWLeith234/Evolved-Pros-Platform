@@ -176,6 +176,10 @@ export const META_DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
     'The sales industry is obsessed with talent. The natural closer. The most consistent performers are almost never the most talented people in the room.',
   '/media/strategy/what-ai-agents-actually-automate':
     "Google's Business Home beta uses Gemini to write posts, answer reviews and update your Business Profile. Here's what AI agents automate and what's still on you.",
+  // Replaces a finished 156-character dek with a sentence from the H1:
+  // 80% of searches, under 1% in one 100-site study, plan for both.
+  '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan':
+    "AI Overviews now show on about 80% of Google searches, yet ChatGPT sent under 1% of Google's traffic in one 100-site study. Here's how to plan for both.",
   '/media/foundation/cooking-with-tallow-three-recipes':
     "Beef tallow is stable and full of flavour. Here's what it is, an honest word on the saturated-fat question, and three recipes that earn their place.",
   '/media/strategy/agentic-buying-proof-gap':
