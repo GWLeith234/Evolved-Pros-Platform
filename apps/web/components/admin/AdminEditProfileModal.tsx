@@ -211,7 +211,13 @@ export function AdminEditProfileModal({ member, onClose, onSaved }: Props) {
           </button>
         </div>
 
-        <form onSubmit={handleSave}>
+        {/*
+          noValidate: LinkedIn and Website are type=url. A stored legacy bare
+          domain ("example.com") fails the browser URL check ("Please enter a
+          URL") and blocks submit before changed-fields logic runs. PATCH
+          /api/admin/members/[userId]/profile normalizes and validates them.
+        */}
+        <form noValidate onSubmit={handleSave}>
           <div className="px-6 py-5 space-y-5">
 
             {/* Avatar */}
