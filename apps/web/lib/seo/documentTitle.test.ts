@@ -182,6 +182,29 @@ describe('fitDocumentTitle', () => {
     expect(fitDocumentTitle(headline, null, 'lush-owned-audience-no-paid-social')).toBe(title)
   })
 
+  it('rewrites the AI Overviews document title instead of cutting the headline', () => {
+    const headline =
+      "AI Overviews now sit on 80% of Google searches. In one 100-site study, ChatGPT sent under 1% of Google's traffic. Plan for both."
+    const title = 'AI Overviews on 80% of Searches: Plan for Google + ChatGPT'
+    const wordCut = truncateDocumentTitle(headline)
+    expect(headline.length).toBe(128)
+    expect(title.length).toBe(58)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    expect(wordCut).toBe('AI Overviews now sit on 80% of Google searches. In one')
+    expect(wordCut).not.toMatch(/[.!?]$/)
+    const resolved = resolveDocumentTitle(
+      headline,
+      wordCut,
+      'ai-overviews-80-percent-chatgpt-traffic-plan',
+    )
+    expect(resolved.truncated).toBe(false)
+    expect(resolved.title).toBe(title)
+    expect(resolved.title).not.toBe(headline)
+    expect(resolved.title).not.toBe(wordCut)
+    expect(fitDocumentTitle(headline, null, 'ai-overviews-80-percent-chatgpt-traffic-plan')).toBe(title)
+    expect(mediaStoryTitle(headline, null, 'ai-overviews-80-percent-chatgpt-traffic-plan')).toBe(title)
+  })
+
   it('rewrites the AI agents document title while the stored headline still fits', () => {
     const headline = "What AI Agents Actually Automate (and What They Don't)"
     const title = 'Google Business Home AI Agent: What It Automates & What Not'

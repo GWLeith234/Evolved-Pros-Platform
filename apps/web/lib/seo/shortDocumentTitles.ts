@@ -73,4 +73,6 @@ export const SHORT_DOCUMENT_TITLES: Readonly<Record<string, string>> = {
     'Lush Quit Paid Social and Kept Growing: Owned Audience Play',
   'what-ai-agents-actually-automate':
     'Google Business Home AI Agent: What It Automates & What Not',
+  'ai-overviews-80-percent-chatgpt-traffic-plan':
+    'AI Overviews on 80% of Searches: Plan for Google + ChatGPT',
 }
