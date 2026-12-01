@@ -11,6 +11,21 @@
  * can differ from the H1.
  */
 export const SHORT_DOCUMENT_TITLES: Readonly<Record<string, string>> = {
+  // Headlines the 60-character cutter was ending mid-sentence.
+  'whose-goal-platform-ai-agent':
+    'Platform AI Agents: Ask Whose Goal They Work Toward',
+  'ai-max-one-click-experiment-win-condition':
+    'AI Max One-Click Test: Set the Win Condition First',
+  'agency-ai-billing-sell-judgment':
+    'Agency AI Billing: Sell the Judgment, Not the Tokens',
+  'october-24-ranking-drop-rank-tracker-bad-data':
+    'Oct 24 Ranking Swing: Check Your Rank Tracker First',
+  'google-business-profile-performance-report-test-baselines':
+    'New Google Business Profile Report: Save Baselines Now',
+  'ai-readable-pages-author-date':
+    'AI Agents Read Your Site: Show Author and Updated Date',
+  'prove-last-slice-google-search-spend':
+    "Prove the Last 10-20% of Your Client's Google Spend",
   'evolved-pros-podcast-ep-010-juan-fernandez':
     'Evolving the MSP Channel with Juan Fernandez',
   'seeing-around-corners-gib-olander':

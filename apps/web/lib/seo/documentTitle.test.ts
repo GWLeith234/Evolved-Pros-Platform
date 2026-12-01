@@ -8,6 +8,9 @@ import {
   MEDIA_HUB_DOCUMENT_TITLE,
   mediaStoryTitle,
 } from '@/lib/media/brand'
+import type { MediaStoryRecord } from '@/lib/media/storyRecord'
+import { mediaStorySocialMetadata } from '@/lib/media/storyMeta'
+import { publicPageMetadata } from '@/lib/seo/canonical'
 import {
   DOCUMENT_TITLE_LIMIT,
   DOCUMENT_TITLE_SUFFIX,
@@ -249,7 +252,149 @@ describe('fitDocumentTitle', () => {
       'The 72-Hour Water Fast: Five Benefits Worth Understanding (and the Fine Print)',
     )).toBe('The 72-Hour Water Fast: Five Benefits Worth Understanding')
   })
+
+  it('finishes seven mid-sentence media titles without adding the brand suffix', () => {
+    for (const article of MID_SENTENCE_MEDIA_TITLES) {
+      expect(article.title.length, article.slug).toBe(article.chars)
+      expect(article.title.length, article.slug).toBeLessThanOrEqual(DOCUMENT_TITLE_LIMIT)
+      expect(`${article.title}${DOCUMENT_TITLE_SUFFIX}`.length, article.slug).toBeGreaterThan(
+        DOCUMENT_TITLE_LIMIT,
+      )
+      expect(truncateDocumentTitle(article.headline), article.slug).toBe(article.liveCut)
+      expect(article.liveCut, article.slug).not.toBe(article.title)
+      expect(article.headline.startsWith(article.liveCut), article.slug).toBe(true)
+
+      const fromStoredCut = resolveDocumentTitle(article.headline, article.liveCut, article.slug)
+      const fromEmptySeo = resolveDocumentTitle(article.headline, null, article.slug)
+      expect(fromStoredCut, article.slug).toEqual({ title: article.title, truncated: false })
+      expect(fromEmptySeo, article.slug).toEqual({ title: article.title, truncated: false })
+      expect(fitDocumentTitle(article.headline, article.liveCut, article.slug), article.slug).toBe(
+        article.title,
+      )
+      expect(mediaStoryTitle(article.headline, null, article.slug), article.slug).toBe(article.title)
+      expect(mediaStoryTitle(article.headline, null, article.slug), article.slug).not.toBe(
+        article.headline,
+      )
+    }
+  })
+
+  it('writes those seven titles to title, og:title, and twitter:title', () => {
+    for (const [index, article] of MID_SENTENCE_MEDIA_TITLES.entries()) {
+      const story = midSentenceStory(article, index)
+      expect(story.title, article.slug).toBe(article.headline)
+      const social = mediaStorySocialMetadata(story)
+      expect(social.title, article.slug).toBe(article.title)
+      expect(social.openGraph?.title, article.slug).toBe(article.title)
+      expect((social.twitter as { title?: string }).title, article.slug).toBe(article.title)
+
+      const path = `/media/${article.pillar}/${article.slug}`
+      const meta = publicPageMetadata(path, social)
+      expect(meta.title, path).toBe(article.title)
+      expect(meta.openGraph?.title, path).toBe(article.title)
+      expect((meta.twitter as { title?: string }).title, path).toBe(article.title)
+      expect(meta.alternates?.canonical, path).toBe(`https://www.evolvedpros.com${path}`)
+      expect(meta.openGraph?.url, path).toBe(`https://www.evolvedpros.com${path}`)
+    }
+  })
 })
+
+/**
+ * Live H1s whose document title was the 60-character word-boundary cut.
+ * Titles are complete thoughts. "Toward" replaces a trailing "For" on the
+ * platform-agent title because a short title may not end on that word.
+ */
+const MID_SENTENCE_MEDIA_TITLES: ReadonlyArray<{
+  slug: string
+  pillar: 'strategy' | 'execution'
+  headline: string
+  liveCut: string
+  title: string
+  chars: number
+}> = [
+  {
+    slug: 'whose-goal-platform-ai-agent',
+    pillar: 'strategy',
+    headline: "The platform's AI agent will run your budget. Ask whose goal it is working for.",
+    liveCut: "The platform's AI agent will run your budget. Ask",
+    title: 'Platform AI Agents: Ask Whose Goal They Work Toward',
+    chars: 51,
+  },
+  {
+    slug: 'ai-max-one-click-experiment-win-condition',
+    pillar: 'execution',
+    headline: 'Google will offer you a one-click AI Max test. Write the win condition before you click.',
+    liveCut: 'Google will offer you a one-click AI Max test. Write',
+    title: 'AI Max One-Click Test: Set the Win Condition First',
+    chars: 50,
+  },
+  {
+    slug: 'agency-ai-billing-sell-judgment',
+    pillar: 'strategy',
+    headline:
+      'Agencies are rebuilding how they bill for AI. Make sure your AI product is more than a token bill with your logo on it.',
+    liveCut: 'Agencies are rebuilding how they bill for AI. Make sure',
+    title: 'Agency AI Billing: Sell the Judgment, Not the Tokens',
+    chars: 52,
+  },
+  {
+    slug: 'october-24-ranking-drop-rank-tracker-bad-data',
+    pillar: 'strategy',
+    headline: 'Rankings swung on October 24. Before you call the client, check whether the tracker got bad data.',
+    liveCut: 'Rankings swung on October 24. Before you call the client',
+    title: 'Oct 24 Ranking Swing: Check Your Rank Tracker First',
+    chars: 51,
+  },
+  {
+    slug: 'google-business-profile-performance-report-test-baselines',
+    pillar: 'strategy',
+    headline: 'Google is testing a rebuilt Business Profile report. Save your baselines before the numbers move.',
+    liveCut: 'Google is testing a rebuilt Business Profile report. Save',
+    title: 'New Google Business Profile Report: Save Baselines Now',
+    chars: 54,
+  },
+  {
+    slug: 'ai-readable-pages-author-date',
+    pillar: 'strategy',
+    headline: 'AI agents read your website differently. Show who wrote it and when it changed.',
+    liveCut: 'AI agents read your website differently. Show who wrote it',
+    title: 'AI Agents Read Your Site: Show Author and Updated Date',
+    chars: 54,
+  },
+  {
+    slug: 'prove-last-slice-google-search-spend',
+    pillar: 'strategy',
+    headline: 'Your client is about to question 10% to 20% of their Google budget. Prove it first.',
+    liveCut: 'Your client is about to question 10% to 20% of their Google',
+    title: "Prove the Last 10-20% of Your Client's Google Spend",
+    chars: 51,
+  },
+]
+
+function midSentenceStory(
+  article: (typeof MID_SENTENCE_MEDIA_TITLES)[number],
+  index: number,
+): MediaStoryRecord {
+  return {
+    id: `11111111-1111-4111-8111-11111111111${index}`,
+    title: article.headline,
+    slug: article.slug,
+    excerpt: 'Stored dek. This test does not rewrite descriptions.',
+    body: 'A later paragraph that must not become the document title.',
+    pillar: article.pillar,
+    story_type: 'article',
+    source_url: null,
+    source_name: null,
+    featured_image_url: null,
+    author: 'George Leith',
+    seo_title: article.liveCut,
+    seo_description: 'Stored dek. This test does not rewrite descriptions.',
+    tags: [],
+    is_published: true,
+    published_at: '2026-11-01T00:00:00.000Z',
+    updated_at: '2026-11-01T00:00:00.000Z',
+    created_at: '2026-11-01T00:00:00.000Z',
+  }
+}
 
 describe('sitemap document titles', () => {
   const rows = loadCrawl()
@@ -307,6 +452,15 @@ describe('sitemap document titles', () => {
       expect(title, slug).not.toMatch(danglingTail)
       expect(acceptedShortTitle(title), slug).toBe(title)
     }
+  })
+
+  it('does not retitle the October crawl, which predates these seven slugs', () => {
+    const slugs = new Set(MID_SENTENCE_MEDIA_TITLES.map(article => article.slug))
+    const hit = rows.flatMap(row => {
+      const input = storyInput(row)
+      return input && slugs.has(input.slug) ? [row.url] : []
+    })
+    expect(hit).toEqual([])
   })
 
   it('keeps the guest name in every hand-written podcast title', () => {
