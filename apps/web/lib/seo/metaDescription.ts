@@ -180,6 +180,10 @@ export const META_DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
   // 80% of searches, under 1% in one 100-site study, plan for both.
   '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan':
     "AI Overviews now show on about 80% of Google searches, yet ChatGPT sent under 1% of Google's traffic in one 100-site study. Here's how to plan for both.",
+  // Finished stored dek. Rewritten so the snippet leads with Google Ads
+  // review summaries. Title, H1, canonical, and JSON-LD stay on the article.
+  '/media/accountability/google-ads-ai-review-summaries-owner':
+    "Google Ads now shows AI-written, positive-only review summaries in Search ads, and advertisers can't edit them. Here's who should own what they say.",
   '/media/foundation/cooking-with-tallow-three-recipes':
     "Beef tallow is stable and full of flavour. Here's what it is, an honest word on the saturated-fat question, and three recipes that earn their place.",
   '/media/strategy/agentic-buying-proof-gap':

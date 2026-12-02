@@ -208,6 +208,33 @@ describe('fitDocumentTitle', () => {
     expect(mediaStoryTitle(headline, null, 'ai-overviews-80-percent-chatgpt-traffic-plan')).toBe(title)
   })
 
+  it('rewrites the Google Ads review summaries title instead of cutting the headline', () => {
+    const headline =
+      'Google is writing AI review summaries into your Search ads. Who on your team signs off on what they say?'
+    const title = "Google Ads Review Summaries: AI Text You Can't Edit"
+    const liveCut = 'Google is writing AI review summaries into your Search ads.'
+    const wordCut = truncateDocumentTitle(headline)
+    expect(headline.length).toBe(104)
+    expect(title.length).toBe(51)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBe(66)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    expect(wordCut).toBe(liveCut)
+    expect(wordCut).not.toBe(title)
+
+    const resolved = resolveDocumentTitle(
+      headline,
+      liveCut,
+      'google-ads-ai-review-summaries-owner',
+    )
+    expect(resolved.truncated).toBe(false)
+    expect(resolved.title).toBe(title)
+    expect(resolved.title).not.toBe(headline)
+    expect(resolved.title).not.toBe(liveCut)
+    expect(fitDocumentTitle(headline, null, 'google-ads-ai-review-summaries-owner')).toBe(title)
+    expect(mediaStoryTitle(headline, null, 'google-ads-ai-review-summaries-owner')).toBe(title)
+    expect(mediaStoryTitle(headline, liveCut, 'google-ads-ai-review-summaries-owner')).toBe(title)
+  })
+
   it('rewrites the AI agents document title while the stored headline still fits', () => {
     const headline = "What AI Agents Actually Automate (and What They Don't)"
     const title = 'Google Business Home AI Agent: What It Automates & What Not'
