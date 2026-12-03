@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { readPartnerStatus } from '@/lib/academy/partnerStatusView'
 
 const GOLD  = '#C9A84C'
 const TEAL  = '#0ABFA3'
 const AMBER = '#F59E0B'
 const RED   = '#ef0e30'
 
-type PairState = 'loading' | 'no-partner' | 'pending-sent' | 'pending-received' | 'active'
+type PairState = 'loading' | 'error' | 'no-partner' | 'pending-sent' | 'pending-received' | 'active'
 type Outcome   = 'kept' | 'partial' | 'missed'
 
 interface PairRow {
@@ -90,26 +91,35 @@ export function PartnerCheckin({ courseId, currentUserId }: Props) {
 
   // Cancel/accept
   const [actioning, setActioning] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    fetch(`/api/accountability/status?course_id=${encodeURIComponent(courseId)}`)
-      .then(r => r.json())
-      .then((data: StatusResponse) => {
-        setPageState(data.state ?? 'no-partner')
-        setPair(data.pair)
-        setPartner(data.partner)
-        setMyCheckins(data.myCheckins ?? [])
-        setPartnerCheckins(data.partnerCheckins ?? [])
-        // Pre-fill check-in form from current week's checkin if it exists
-        if (data.myCheckins?.[0]) {
-          const c = data.myCheckins[0]
-          if (c.commitment) setCommitment(c.commitment)
-          if (c.outcome)    setOutcome(c.outcome)
-          if (c.note)       setNote(c.note ?? '')
-        }
-      })
-      .catch(console.error)
-  }, [courseId])
+    let cancelled = false
+    setPageState('loading')
+    readPartnerStatus<StatusResponse>(courseId).then(result => {
+      if (cancelled) return
+      setPageState(result.pageState)
+      if (result.pageState === 'error') {
+        setPair(null)
+        setPartner(null)
+        setMyCheckins([])
+        setPartnerCheckins([])
+        return
+      }
+      const data = result.body
+      setPair(data?.pair ?? null)
+      setPartner(data?.partner ?? null)
+      setMyCheckins(data?.myCheckins ?? [])
+      setPartnerCheckins(data?.partnerCheckins ?? [])
+      if (data?.myCheckins?.[0]) {
+        const c = data.myCheckins[0]
+        if (c.commitment) setCommitment(c.commitment)
+        if (c.outcome)    setOutcome(c.outcome)
+        if (c.note)       setNote(c.note ?? '')
+      }
+    })
+    return () => { cancelled = true }
+  }, [courseId, reloadKey])
 
   async function handleInvite() {
     if (!inviteEmail.trim() || inviteSending) return
@@ -199,6 +209,33 @@ export function PartnerCheckin({ courseId, currentUserId }: Props) {
         <p style={{ color: 'rgba(250,249,247,0.2)', fontFamily: '"Barlow Condensed", sans-serif', fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
           Loading partner status…
         </p>
+      </div>
+    )
+  }
+
+  /* ── STATUS FAILED ───────────────────────────────────────────── */
+  if (pageState === 'error') {
+    return (
+      <div style={surfaceCard}>
+        <p style={GOLD_EYEBROW}>Accountability Partner</p>
+        <p style={{ color: '#faf9f7', fontSize: '15px', fontWeight: 600, margin: '0 0 6px' }}>
+          Could not load your partner.
+        </p>
+        <p style={{ color: 'rgba(250,249,247,0.4)', fontSize: '13px', lineHeight: 1.55, margin: '0 0 16px' }}>
+          Something went wrong loading this partnership. Try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => setReloadKey(key => key + 1)}
+          style={{
+            backgroundColor: GOLD, color: '#0A0F18',
+            fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700,
+            fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase',
+            padding: '10px 20px', borderRadius: '4px', border: 'none', cursor: 'pointer',
+          }}
+        >
+          Try again
+        </button>
       </div>
     )
   }

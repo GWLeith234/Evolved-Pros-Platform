@@ -43,12 +43,19 @@ export async function POST(request: Request) {
   }
 
   // Check for existing active/pending pair between these two users
-  const { data: existing } = await adminClient
+  const { data: existing, error: existingErr } = await adminClient
     .from('accountability_pairs')
     .select('id, status')
     .or(`and(user_id.eq.${user.id},partner_id.eq.${partner.id}),and(user_id.eq.${partner.id},partner_id.eq.${user.id})`)
     .in('status', ['active', 'pending'])
     .maybeSingle()
+
+  if (existingErr) {
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/accountability/invite] existing', existingErr, 'Could not check for an existing pair.') },
+      { status: 500 },
+    )
+  }
 
   if (existing) {
     return NextResponse.json({ error: 'An active or pending pair already exists with this member' }, { status: 409 })
