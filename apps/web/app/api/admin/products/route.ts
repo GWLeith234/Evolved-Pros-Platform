@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { requireAdminApi } from '@/lib/admin/helpers'
 import { getCatalogue } from '@/lib/commerce/catalogue'
+import { logProviderError } from '@/lib/http/clientError'
 import { mirrorCatalogueToStripe } from '@/lib/stripe/mirror'
 import { stripeConfigured } from '@/lib/stripe/config'
 
@@ -80,8 +81,8 @@ export async function PATCH(request: Request) {
     if (Object.keys(patch).length === 1) continue // only updated_at → skip
     const { error } = await (adminClient as any).from('prices').update(patch).eq('id', u.id)
     if (error) {
-      console.error('[PATCH /api/admin/products] price update failed', error.message)
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      logProviderError('[PATCH /api/admin/products] price update failed', error)
+      return NextResponse.json({ error: 'Could not update that price.' }, { status: 500 })
     }
   }
 
@@ -92,8 +93,8 @@ export async function PATCH(request: Request) {
       .update({ active: u.active, updated_at: now })
       .eq('id', u.id)
     if (error) {
-      console.error('[PATCH /api/admin/products] product update failed', error.message)
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      logProviderError('[PATCH /api/admin/products] product update failed', error)
+      return NextResponse.json({ error: 'Could not update that product.' }, { status: 500 })
     }
   }
 
