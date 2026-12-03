@@ -4,6 +4,11 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { getTierMrr } from '@/lib/admin/utils'
 import { FOG_BADGE, FOG_TITLE } from '@/lib/admin/fog'
+import {
+  adminProfileFormFromLoaded,
+  adminProfileFormFromMember,
+  adminProfilePatchBody,
+} from '@/lib/admin/adminProfilePatch'
 import type { MemberRow } from './MembersTable'
 
 interface Props {
@@ -41,28 +46,30 @@ const labelStyle: React.CSSProperties = {
 }
 
 export function AdminEditProfileModal({ member, onClose, onSaved }: Props) {
-  const [displayName, setDisplayName] = useState(member.displayName ?? '')
-  const [fullName,    setFullName]    = useState(member.fullName ?? '')
-  const [tier,        setTier]        = useState(member.tier ?? 'vip')
-  const [tierStatus,  setTierStatus]  = useState(member.tierStatus ?? 'active')
-  const [friendsOfGeorge, setFriendsOfGeorge] = useState(member.isComped)
-  const [avatarUrl,   setAvatarUrl]   = useState(member.avatarUrl ?? '')
-  const [bannerUrl,   setBannerUrl]   = useState('')
+  const initialForm = adminProfileFormFromMember(member)
+  const [baseline, setBaseline] = useState(initialForm)
+  const [displayName, setDisplayName] = useState(initialForm.displayName)
+  const [fullName,    setFullName]    = useState(initialForm.fullName)
+  const [tier,        setTier]        = useState(initialForm.tier)
+  const [tierStatus,  setTierStatus]  = useState(initialForm.tierStatus)
+  const [friendsOfGeorge, setFriendsOfGeorge] = useState(initialForm.friendsOfGeorge)
+  const [avatarUrl,   setAvatarUrl]   = useState(initialForm.avatarUrl)
+  const [bannerUrl,   setBannerUrl]   = useState(initialForm.bannerUrl)
   const [avatarUploading, setAvatarUploading] = useState(false)
   const [bannerUploading, setBannerUploading] = useState(false)
   const [status,  setStatus]  = useState<Status>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
-  // Professional fields
-  const [company,       setCompany]       = useState('')
-  const [linkedinUrl,   setLinkedinUrl]   = useState('')
-  const [websiteUrl,    setWebsiteUrl]    = useState('')
-  const [twitterHandle, setTwitterHandle] = useState('')
-  const [phone,         setPhone]         = useState('')
-  const [phoneVisible,  setPhoneVisible]  = useState(false)
-  const [currentPillar, setCurrentPillar] = useState<string | null>(null)
-  const [goal90day,     setGoal90day]     = useState('')
-  const [goalVisible,   setGoalVisible]   = useState(true)
+  // Professional fields. Empty until the profile row loads; the baseline moves with them.
+  const [company,       setCompany]       = useState(initialForm.company)
+  const [linkedinUrl,   setLinkedinUrl]   = useState(initialForm.linkedinUrl)
+  const [websiteUrl,    setWebsiteUrl]    = useState(initialForm.websiteUrl)
+  const [twitterHandle, setTwitterHandle] = useState(initialForm.twitterHandle)
+  const [phone,         setPhone]         = useState(initialForm.phone)
+  const [phoneVisible,  setPhoneVisible]  = useState(initialForm.phoneVisible)
+  const [currentPillar, setCurrentPillar] = useState<string | null>(initialForm.currentPillar)
+  const [goal90day,     setGoal90day]     = useState(initialForm.goal90day)
+  const [goalVisible,   setGoalVisible]   = useState(initialForm.goalVisible)
 
   // Fetch full profile on mount to pre-populate professional fields
   useEffect(() => {
@@ -74,6 +81,7 @@ export function AdminEditProfileModal({ member, onClose, onSaved }: Props) {
       .single()
       .then(({ data }) => {
         if (!data) return
+        setBaseline(prev => adminProfileFormFromLoaded(prev, data))
         setCompany(data.company ?? '')
         setLinkedinUrl(data.linkedin_url ?? '')
         setWebsiteUrl(data.website_url ?? '')
@@ -117,31 +125,35 @@ export function AdminEditProfileModal({ member, onClose, onSaved }: Props) {
     setStatus('saving')
     setErrorMsg('')
 
-    // Strip leading @ from twitter handle
-    const twitter = twitterHandle.startsWith('@') ? twitterHandle.slice(1) : twitterHandle
+    const patchBody = adminProfilePatchBody(baseline, {
+      displayName,
+      fullName,
+      tier,
+      tierStatus,
+      friendsOfGeorge,
+      avatarUrl,
+      bannerUrl,
+      company,
+      linkedinUrl,
+      websiteUrl,
+      twitterHandle,
+      phone,
+      phoneVisible,
+      currentPillar,
+      goal90day,
+      goalVisible,
+    })
+    if (Object.keys(patchBody).length === 0) {
+      setErrorMsg('No changes to save')
+      setStatus('error')
+      return
+    }
 
     try {
       const res = await fetch(`/api/admin/members/${member.id}/profile`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          display_name:   displayName,
-          full_name:      fullName,
-          tier,
-          tier_status:    tierStatus,
-          ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
-          ...(bannerUrl ? { banner_url: bannerUrl } : {}),
-          company:        company || null,
-          linkedin_url:   linkedinUrl || null,
-          website_url:    websiteUrl || null,
-          twitter_handle: twitter || null,
-          phone:          phone || null,
-          phone_visible:  phoneVisible,
-          current_pillar: currentPillar,
-          goal_90day:     goal90day || null,
-          goal_visible:   goalVisible,
-          friends_of_george: friendsOfGeorge,
-        }),
+        body: JSON.stringify(patchBody),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Save failed')
@@ -199,7 +211,13 @@ export function AdminEditProfileModal({ member, onClose, onSaved }: Props) {
           </button>
         </div>
 
-        <form onSubmit={handleSave}>
+        {/*
+          noValidate: LinkedIn and Website are type=url. A stored legacy bare
+          domain ("example.com") fails the browser URL check ("Please enter a
+          URL") and blocks submit before changed-fields logic runs. PATCH
+          /api/admin/members/[userId]/profile normalizes and validates them.
+        */}
+        <form noValidate onSubmit={handleSave}>
           <div className="px-6 py-5 space-y-5">
 
             {/* Avatar */}
