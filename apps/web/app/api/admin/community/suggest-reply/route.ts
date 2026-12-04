@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
+import { clientSafeError } from '@/lib/http/clientError'
 import Anthropic from '@anthropic-ai/sdk'
 
 export async function POST(request: Request) {
@@ -51,8 +52,9 @@ Return as JSON: { "replies": ["...", "...", "..."] }. Return ONLY the JSON.`,
 
     return NextResponse.json({ replies: parsed.replies ?? [text] })
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    console.error('[suggest-reply] Error:', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[suggest-reply]', err, 'Could not suggest replies.') },
+      { status: 500 },
+    )
   }
 }
