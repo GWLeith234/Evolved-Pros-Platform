@@ -8,6 +8,7 @@ import { mediaStoryTitle } from '@/lib/media/brand'
 import type { MediaStoryRecord } from '@/lib/media/storyRecord'
 import { mediaStorySocialMetadata, publishedStoryDescription } from '@/lib/media/storyMeta'
 import { publicPageMetadata } from '@/lib/seo/canonical'
+import { fitDocumentTitle } from '@/lib/seo/documentTitle'
 import { articleJsonLd, ORGANIZATION_ID, PRICING_PAGE_DESCRIPTION } from '@/lib/seo/jsonld'
 import { mediaPillarCollectionDescription } from '@/lib/seo/mediaCollectionJsonLd'
 import {
@@ -351,6 +352,8 @@ describe('sitemap descriptions do not end mid-sentence', () => {
         ...STORED_CUT_META_DESCRIPTIONS.map(item => item.path),
         // Finished 156-character dek, rewritten for the SERP. Not a mid-sentence cut.
         '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan',
+        // In-range pilot summary. stripEmDashCopy publishes "podcast. why".
+        '/podcast/evolved-pros-pilot-episode',
       ].sort(),
     )
 
@@ -779,6 +782,64 @@ describe('podcast host credit does not publish a period before with', () => {
     )).toBe(
       "George Leith launches the Evolved Pros podcast. why professionals must reinvent in the AI era, the story behind his book EVOLVED, and what's coming.",
     )
+  })
+})
+
+const JUAN_PATH = '/podcast/evolved-pros-podcast-ep-010-juan-fernandez'
+const JUAN_H1 = 'From Managed to Modern: Evolving the MSP Channel with Juan Fernandez'
+const JUAN_TITLE = 'Juan Fernandez: From Managed to Modern | Evolved Pros'
+const JUAN_DESCRIPTION =
+  'Channel veteran Juan Fernandez on taking MSPs from managed to modern: outcome-based buying, the hot pan risks of ungoverned AI, and betting on humans.'
+const PILOT_PATH = '/podcast/evolved-pros-pilot-episode'
+const PILOT_H1 = 'Evolved Pros Pilot Episode'
+const PILOT_TITLE = 'Evolved Pros Podcast Pilot Episode with George Leith'
+const PILOT_STORED =
+  "George Leith launches the Evolved Pros podcast. why professionals must reinvent in the AI era, the story behind his book EVOLVED, and what's coming."
+const PILOT_DESCRIPTION =
+  "George Leith launches the Evolved Pros podcast: why professionals must reinvent in the AI era, the story behind his book EVOLVED, and what's coming."
+
+describe('podcast episode search titles', () => {
+  it('writes the Juan Fernandez and pilot titles, and only rewrites the pilot description', () => {
+    expect(JUAN_TITLE.length).toBe(53)
+    expect(PILOT_TITLE.length).toBe(52)
+    expect(PILOT_DESCRIPTION.length).toBe(PILOT_STORED.length)
+    expect(PILOT_DESCRIPTION).toBe(PILOT_STORED.replace('podcast. why', 'podcast: why'))
+    expect(metaDescriptionOverride(JUAN_PATH)).toBe(JUAN_DESCRIPTION)
+    expect(metaDescriptionOverride(PILOT_PATH)).toBe(PILOT_DESCRIPTION)
+    expect(articleSearchSnippet(JUAN_PATH)).toBeUndefined()
+    expect(articleSearchSnippet(PILOT_PATH)).toBeUndefined()
+    expect(fitDocumentTitle(JUAN_H1, null, 'evolved-pros-podcast-ep-010-juan-fernandez')).toBe(JUAN_TITLE)
+    expect(fitDocumentTitle(PILOT_H1, null, 'evolved-pros-pilot-episode')).toBe(PILOT_TITLE)
+
+    const juan = publicPageMetadata(JUAN_PATH, {
+      title: fitDocumentTitle(JUAN_H1, null, 'evolved-pros-podcast-ep-010-juan-fernandez'),
+      description: JUAN_DESCRIPTION,
+      openGraph: { title: JUAN_TITLE, description: JUAN_DESCRIPTION },
+      twitter: { title: JUAN_TITLE, description: JUAN_DESCRIPTION },
+    })
+    expect(juan.title).toBe(JUAN_TITLE)
+    expect(juan.openGraph?.title).toBe(JUAN_TITLE)
+    expect((juan.twitter as { title?: string }).title).toBe(JUAN_TITLE)
+    expect(juan.description).toBe(JUAN_DESCRIPTION)
+    expect(juan.openGraph?.description).toBe(JUAN_DESCRIPTION)
+    expect((juan.twitter as { description?: string }).description).toBe(JUAN_DESCRIPTION)
+    expect(juan.alternates?.canonical).toBe(`https://www.evolvedpros.com${JUAN_PATH}`)
+    expect(juan.openGraph?.url).toBe(`https://www.evolvedpros.com${JUAN_PATH}`)
+
+    const pilot = publicPageMetadata(PILOT_PATH, {
+      title: fitDocumentTitle(PILOT_H1, null, 'evolved-pros-pilot-episode'),
+      description: PILOT_STORED,
+      openGraph: { title: PILOT_TITLE, description: PILOT_STORED },
+      twitter: { title: PILOT_TITLE, description: PILOT_STORED },
+    })
+    expect(pilot.title).toBe(PILOT_TITLE)
+    expect(pilot.openGraph?.title).toBe(PILOT_TITLE)
+    expect((pilot.twitter as { title?: string }).title).toBe(PILOT_TITLE)
+    expect(pilot.description).toBe(PILOT_DESCRIPTION)
+    expect(pilot.openGraph?.description).toBe(PILOT_DESCRIPTION)
+    expect((pilot.twitter as { description?: string }).description).toBe(PILOT_DESCRIPTION)
+    expect(pilot.alternates?.canonical).toBe(`https://www.evolvedpros.com${PILOT_PATH}`)
+    expect(pilot.openGraph?.url).toBe(`https://www.evolvedpros.com${PILOT_PATH}`)
   })
 })
 

@@ -27,7 +27,12 @@ export const SHORT_DOCUMENT_TITLES: Readonly<Record<string, string>> = {
   'prove-last-slice-google-search-spend':
     "Prove the Last 10-20% of Your Client's Google Spend",
   'evolved-pros-podcast-ep-010-juan-fernandez':
-    'Evolving the MSP Channel with Juan Fernandez',
+    'Juan Fernandez: From Managed to Modern',
+  // Stored H1 is "Evolved Pros Pilot Episode", which already fits with the
+  // brand suffix. This row replaces that document title. At 52 characters
+  // the suffix does not fit, so the rendered title is this string alone.
+  'evolved-pros-pilot-episode':
+    'Evolved Pros Podcast Pilot Episode with George Leith',
   'seeing-around-corners-gib-olander':
     'Seeing Around Corners: Product Vision with Gib Olander',
   'trust-credibility-cold-calling-jim-thompson':
