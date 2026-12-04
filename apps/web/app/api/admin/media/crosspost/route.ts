@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
+import { clientSafeError } from '@/lib/http/clientError'
 import Anthropic from '@anthropic-ai/sdk'
 
 export async function POST(request: Request) {
@@ -103,8 +104,9 @@ ${context}`,
       emailSubject,
     })
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    console.error('[media/crosspost] Claude API error:', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[media/crosspost]', err, 'Could not draft that crosspost.') },
+      { status: 500 },
+    )
   }
 }
