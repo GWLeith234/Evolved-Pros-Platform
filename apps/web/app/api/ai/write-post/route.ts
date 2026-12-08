@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { generateWithVoice, parseJsonResponse } from '@/lib/ai/voice'
+import { clientSafeError } from '@/lib/http/clientError'
 
 type PostKind = 'update' | 'question' | 'win' | 'poll'
 
@@ -86,9 +87,10 @@ export async function POST(request: Request) {
     // latency low for the inline composer surface.
     raw = await generateWithVoice({ prompt, maxTokens: 600 })
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'AI request failed'
-    console.error('[ai/write-post] generateWithVoice error:', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[ai/write-post] generateWithVoice', err, 'AI request failed') },
+      { status: 500 },
+    )
   }
 
   let parsed: AIPost
