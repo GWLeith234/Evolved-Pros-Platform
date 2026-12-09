@@ -6,6 +6,7 @@ import OpenAI from 'openai'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
+import { logProviderError } from '@/lib/http/clientError'
 import { fetchPublicResource } from '@/lib/http/publicFetch'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
@@ -82,8 +83,9 @@ export async function POST(request: Request) {
     .eq('id', episodeId)
 
   if (updateError) {
+    logProviderError('[POST /api/admin/transcribe] transcript save failed', updateError)
     return NextResponse.json(
-      { error: 'Transcript generated but failed to save: ' + updateError.message },
+      { error: 'Transcript generated but failed to save.' },
       { status: 500 }
     )
   }
