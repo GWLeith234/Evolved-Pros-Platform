@@ -24,6 +24,23 @@ const VALID_PILLARS = new Set([
 
 const VALID_KINDS: Set<PostKind> = new Set(['update', 'question', 'win', 'poll'])
 
+function errorKind(err: unknown): string {
+  if (err instanceof Error && /^[A-Za-z][A-Za-z0-9_]{0,40}$/.test(err.name)) return err.name
+  return typeof err
+}
+
+function providerStatus(err: unknown): number | undefined {
+  if (!err || typeof err !== 'object') return undefined
+  const record = err as Record<string, unknown>
+  for (const key of ['status', 'statusCode'] as const) {
+    const value = record[key]
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 599) {
+      return value
+    }
+  }
+  return undefined
+}
+
 function buildPrompt(kind: PostKind, idea: string): string {
   const jsonTail = `\n\nReturn ONLY the JSON object — no preamble, no explanation, no markdown fences.\nJSON shape: { "content": string, "suggested_pillar": "foundation" | "identity" | "mental" | "strategy" | "accountability" | "execution" }`
 
@@ -97,7 +114,14 @@ export async function POST(request: Request) {
   try {
     parsed = parseJsonResponse<AIPost>(raw)
   } catch (err) {
-    console.error('[ai/write-post] JSON parse failed:', err, '\nraw:', raw.slice(0, 400))
+    const detail: Record<string, number | string> = {
+      ideaLength: idea.length,
+      rawLength: raw.length,
+      errorKind: errorKind(err),
+    }
+    const status = providerStatus(err)
+    if (status !== undefined) detail.status = status
+    console.error('[ai/write-post] JSON parse failed', detail)
     return NextResponse.json(
       { error: 'AI returned non-JSON output. Try again.' },
       { status: 502 },
