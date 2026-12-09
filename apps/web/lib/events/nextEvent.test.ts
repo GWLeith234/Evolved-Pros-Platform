@@ -22,10 +22,10 @@ describe('George-locked event copy', () => {
     expect(BOOK_EVENT_TITLE).toBe('EVOLVED book launches October 15')
     expect(MASTERMIND_EVENT_TITLE).toBe('AI Masterminds for Senior Execs')
     expect(MASTERMIND_EVENT_DETAIL).toBe(
-      'Starts Oct 2, every Friday after at 2pm CST (America/Chicago). For The Evolved Pros 99 members.',
+      'For The Evolved Pros 99 members.',
     )
     expect(MASTERMIND_EVENT_LINE).toBe(
-      'AI Masterminds for Senior Execs. Starts Oct 2, every Friday after at 2pm CST (America/Chicago). For The Evolved Pros 99 members.',
+      'AI Masterminds for Senior Execs. For The Evolved Pros 99 members.',
     )
     expect(isConquerLocalTitle(LAUNCH_EVENT_TITLE)).toBe(false)
     expect(isConquerLocalTitle('Conquer Local Podcast launches')).toBe(true)

@@ -51,7 +51,7 @@ describe('PRODUCT_MILESTONES', () => {
 
     expect(mastermind?.detail).toBe(MASTERMIND_EVENT_DETAIL)
     expect(`${mastermind?.title}. ${mastermind?.detail}`).toBe(
-      'AI Masterminds for Senior Execs. Starts Oct 2, every Friday after at 2pm CST (America/Chicago). For The Evolved Pros 99 members.',
+      'AI Masterminds for Senior Execs. For The Evolved Pros 99 members.',
     )
   })
 
