@@ -42,7 +42,8 @@ export const dynamic = 'force-dynamic'
 
 // ── Comparison table ─────────────────────────────────────────────────────────────
 
-type TierSymbol = 'yes' | 'half' | 'no'
+// 'yes' is a tick, 'no' a dash, and a percentage prints as gold text.
+type TierSymbol = 'yes' | 'no' | `${number}%`
 interface ComparisonRow {
   label: string
   community: TierSymbol
@@ -50,30 +51,30 @@ interface ComparisonRow {
   pro: TierSymbol
 }
 
-// SPRINT TIER-1 \u2014 mirrors the approved ladder: the Academy curriculum is the
-// only thing gated. Community/events/podcast/media/habits and the assessment
-// scores are open to every member, free included.
+// Mirrors the live tier cards in PricingTierCards.tsx, row for row. George,
+// Dec 8 2026: "Cards win, rebuild the table to match". Prices are $99 (VIP)
+// and $849 (The Evolved Pros 99). Do not add a row the cards do not make.
 const COMPARISON: ComparisonRow[] = [
-  { label: 'Community feed',                  community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Podcast & media',                 community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Events & registration',           community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Habits / Own the Day',            community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Pillar Assessment (all 6 scores)', community: 'yes', vip: 'yes',  pro: 'yes' },
-  { label: 'Academy Pillar 1: Foundation',    community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Academy Pillars 2\u20133 (inner game)', community: 'no', vip: 'yes', pro: 'yes' },
-  { label: 'Academy Pillars 4\u20136 (outer game)', community: 'no', vip: 'no',  pro: 'yes' },
-  { label: 'Full Academy (all 6)',            community: 'no',   vip: 'half', pro: 'yes' },
-  { label: 'Assessment breakdown + pillar plan', community: 'no', vip: 'yes',  pro: 'yes' },
-  { label: 'Monthly mastermind',              community: 'no',   vip: 'yes',  pro: 'yes' },
-  { label: 'Weekly mastermind',               community: 'no',   vip: 'no',   pro: 'yes' },
-  { label: '1:1 time with George',            community: 'no',   vip: 'no',   pro: 'yes' },
-  { label: '10% off LIVE events',             community: 'no',   vip: 'no',   pro: 'yes' },
+  { label: 'Community feed',                       community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Events, podcast & media',              community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Habits & Own the Day',                 community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Academy preview (first lesson of each pillar)', community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Pillar Assessment (all 6 scores)',     community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Member directory',                     community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Full Academy, all six pillars',        community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Full Fit library',                     community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Assessment breakdown + pillar plan',   community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Monthly 45-minute mastermind',         community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Bi-weekly 90-minute mastermind with George', community: 'no', vip: 'no', pro: 'yes' },
+  { label: 'Directory visible to all, direct member access', community: 'no', vip: 'no', pro: 'yes' },
+  { label: 'One of only 99 seats',                 community: 'no',  vip: 'no',  pro: 'yes' },
+  { label: 'LIVE events discount',                 community: 'no',  vip: '10%', pro: '20%' },
 ]
 
 function SymbolCell({ value }: { value: TierSymbol }) {
   if (value === 'yes') return <span style={{ color: '#0ABFA3', fontWeight: 700 }}>&#10003;</span>
-  if (value === 'half') return <span style={{ color: '#C9A84C', fontWeight: 600, fontSize: 11 }}>3 of 6</span>
-  return <span style={{ color: 'rgba(245,240,232,0.2)' }}>&ndash;</span>
+  if (value === 'no') return <span style={{ color: 'rgba(245,240,232,0.2)' }}>&ndash;</span>
+  return <span style={{ color: '#C9A84C', fontWeight: 600, fontSize: 11 }}>{value} off</span>
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
@@ -245,7 +246,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
                   <th className="text-left font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 pr-4" style={{ color: 'rgba(245,240,232,0.3)' }}>
                     Feature
                   </th>
-                  {['Community', 'VIP', 'Professional'].map(col => (
+                  {['Community', 'VIP', 'The 99'].map(col => (
                     <th key={col} className="text-center font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 px-4" style={{ color: 'rgba(245,240,232,0.5)' }}>
                       {col}
                     </th>
