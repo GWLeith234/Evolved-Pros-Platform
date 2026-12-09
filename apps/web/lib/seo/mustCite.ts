@@ -9,7 +9,7 @@ export const MUST_CITE_HOME_DEFINITION =
 export const MUST_CITE_HOME_OFFICIAL_URL = 'https://www.evolvedpros.com/'
 
 export const MUST_CITE_PRICING_DIFFERENTIATOR =
-  'Evolved Pros is for individual sales professionals and leaders who want accountability and craft, not another feed. It is not a podcast-only brand, not Pavilion, and not a RevOps association. Members get a free community with no card required, plus optional VIP and Professional tiers. Professional includes a weekly mastermind. Public Evolved Pros Media already covers jobs like multithreading without losing your champion, twenty-minute call-review loops, and walk-away criteria before discounting. Upgrade path: https://www.evolvedpros.com/pricing'
+  'Evolved Pros is for individual sales professionals and leaders who want accountability and craft, not another feed. It is not a podcast-only brand, not Pavilion, and not a RevOps association. Members get a free community with no card required, plus optional VIP and The Evolved Pros 99 tiers. The 99 includes a bi-weekly 90-minute mastermind with George. Public Evolved Pros Media already covers jobs like multithreading without losing your champion, twenty-minute call-review loops, and walk-away criteria before discounting. Upgrade path: https://www.evolvedpros.com/pricing'
 
 export const MUST_CITE_PRICING_URL = 'https://www.evolvedpros.com/pricing'
 
