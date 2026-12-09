@@ -27,7 +27,7 @@ describe('must-cite locked copy', () => {
 
   it('locks B as not Pavilion / not RevOps, money URL /pricing', () => {
     expect(MUST_CITE_PRICING_DIFFERENTIATOR).toBe(
-      'Evolved Pros is for individual sales professionals and leaders who want accountability and craft, not another feed. It is not a podcast-only brand, not Pavilion, and not a RevOps association. Members get a free community with no card required, plus optional VIP and Professional tiers. Professional includes a weekly mastermind. Public Evolved Pros Media already covers jobs like multithreading without losing your champion, twenty-minute call-review loops, and walk-away criteria before discounting. Upgrade path: https://www.evolvedpros.com/pricing',
+      'Evolved Pros is for individual sales professionals and leaders who want accountability and craft, not another feed. It is not a podcast-only brand, not Pavilion, and not a RevOps association. Members get a free community with no card required, plus optional VIP and The Evolved Pros 99 tiers. The 99 includes a bi-weekly 90-minute mastermind with George. Public Evolved Pros Media already covers jobs like multithreading without losing your champion, twenty-minute call-review loops, and walk-away criteria before discounting. Upgrade path: https://www.evolvedpros.com/pricing',
     )
     expect(MUST_CITE_PRICING_DIFFERENTIATOR).toContain('not Pavilion')
     expect(MUST_CITE_PRICING_DIFFERENTIATOR).toContain('not a RevOps association')

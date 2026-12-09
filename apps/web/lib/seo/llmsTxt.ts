@@ -73,11 +73,11 @@ export const LLMS_TXT_CACHE_CONTROL = 'public, max-age=60, s-maxage=60, stale-wh
 export const LLMS_PREAMBLE = `# Evolved Pros
 > Evolved Pros is the daily operating system for sales professionals. A platform with a free community, Evolved Pros Media, the Evolved Pros Podcast, LIVE sessions, and an Academy. Built by George Leith. Official site: https://www.evolvedpros.com/
 
-Evolved Pros is a platform, not a podcast-only brand. Members start free in Community, then can upgrade to VIP ($49/month) or Professional ($249/month) for the weekly mastermind. Everything but the curriculum is free. The Academy is what you upgrade for.
+Evolved Pros is a platform, not a podcast-only brand. Members start free in Community, then can upgrade to VIP ($99/month) or The Evolved Pros 99 ($849/month) for the bi-weekly 90-minute mastermind with George, capped at 99 seats. Everything but the curriculum is free. The Academy is what you upgrade for.
 
 ## Core
 - [Home](https://www.evolvedpros.com/): Platform overview and free entry
-- [Pricing](https://www.evolvedpros.com/pricing): Community free, VIP $49/mo, Professional $249/mo, keynotes inquire
+- [Pricing](https://www.evolvedpros.com/pricing): Community free, VIP $99/mo, The Evolved Pros 99 $849/mo, keynotes inquire
 - [Media](https://www.evolvedpros.com/media): Evolved Pros Media craft library
 - [Podcast](https://www.evolvedpros.com/podcast): Evolved Pros Podcast
 - [LIVE](https://www.evolvedpros.com/live): Keynotes, panels, workshops (inquire)
@@ -85,8 +85,8 @@ Evolved Pros is a platform, not a podcast-only brand. Members start free in Comm
 
 ## Membership ladder
 - Community: free forever. Feed, events, podcast and media, habits, Pillar Assessment, Academy Pillar 1 Foundation
-- VIP $49/month: Identity and Mental Toughness pillars, monthly mastermind
-- Professional $249/month: all six Academy pillars, weekly mastermind, 1:1 time with George
+- VIP $99/month: the full Academy (all six pillars), the full Fit library, monthly 45-minute mastermind, 10% off LIVE events
+- The Evolved Pros 99 $849/month: everything in VIP, bi-weekly 90-minute mastermind with George, one of only 99 seats, 20% off LIVE events
 
 ## Optional
 - [About / founder context](https://www.georgeleith.com/): Person hub for George Leith (not the EP product site)
