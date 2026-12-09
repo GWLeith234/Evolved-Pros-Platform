@@ -42,7 +42,8 @@ export const dynamic = 'force-dynamic'
 
 // ── Comparison table ─────────────────────────────────────────────────────────────
 
-// 'yes' is a tick, 'no' a dash, and a percentage prints as gold text.
+// 'yes' is a tick, 'no' an empty circle labelled "Not included", and a
+// percentage prints as gold text.
 type TierSymbol = 'yes' | 'no' | `${number}%`
 interface ComparisonRow {
   label: string
@@ -58,7 +59,7 @@ const COMPARISON: ComparisonRow[] = [
   { label: 'Community feed',                       community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Events, podcast & media',              community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Habits & Own the Day',                 community: 'yes', vip: 'yes', pro: 'yes' },
-  { label: 'Academy preview (first lesson of each pillar)', community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Academy preview: all six pillars, first lesson playable', community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Pillar Assessment (all 6 scores)',     community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Member directory',                     community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Full Academy, all six pillars',        community: 'no',  vip: 'yes', pro: 'yes' },
@@ -73,7 +74,7 @@ const COMPARISON: ComparisonRow[] = [
 
 function SymbolCell({ value }: { value: TierSymbol }) {
   if (value === 'yes') return <span style={{ color: '#0ABFA3', fontWeight: 700 }}>&#10003;</span>
-  if (value === 'no') return <span style={{ color: 'rgba(245,240,232,0.2)' }}>&ndash;</span>
+  if (value === 'no') return <span aria-label="Not included" style={{ color: 'rgba(245,240,232,0.2)' }}>&#9675;</span>
   return <span style={{ color: '#C9A84C', fontWeight: 600, fontSize: 11 }}>{value} off</span>
 }
 

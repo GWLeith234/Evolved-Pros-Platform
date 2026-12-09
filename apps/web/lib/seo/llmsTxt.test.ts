@@ -42,7 +42,7 @@ Evolved Pros is a platform, not a podcast-only brand. Members start free in Comm
 - [Academy](https://www.evolvedpros.com/academy): Paid curriculum (pillars)
 
 ## Membership ladder
-- Community: free forever. Feed, events, podcast and media, habits, Pillar Assessment, Academy Pillar 1 Foundation
+- Community: free forever. Feed, events, podcast and media, habits, Pillar Assessment, Academy preview (all six pillars, first lesson playable)
 - VIP $99/month: the full Academy (all six pillars), the full Fit library, monthly 45-minute mastermind, 10% off LIVE events
 - The Evolved Pros 99 $849/month: everything in VIP, bi-weekly 90-minute mastermind with George, one of only 99 seats, 20% off LIVE events
 
