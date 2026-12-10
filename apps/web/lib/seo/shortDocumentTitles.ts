@@ -84,8 +84,9 @@ export const SHORT_DOCUMENT_TITLES: Readonly<Record<string, string>> = {
     "Sales Quota: What It Is, How It's Set, When Unrealistic",
   'sales-burnout-recover-without-quitting':
     'Sales Burnout: Signs, Causes, and How to Recover',
+  // Headline cuts on a word boundary. This SERP title stays distinct from the H1.
   'lush-owned-audience-no-paid-social':
-    'Lush Quit Paid Social and Kept Growing: Owned Audience Play',
+    'Lush Quit Social Media and Kept Growing: Owned Audience Play',
   'what-ai-agents-actually-automate':
     'Google Business Home AI Agent: What It Automates & What Not',
   'ai-overviews-80-percent-chatgpt-traffic-plan':

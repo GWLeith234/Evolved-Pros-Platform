@@ -172,17 +172,24 @@ describe('fitDocumentTitle', () => {
 
   it('rewrites the Lush document title without cutting the stored headline', () => {
     const headline = 'Lush quit paid social five years ago and kept growing. Count what you own.'
-    const title = 'Lush Quit Paid Social and Kept Growing: Owned Audience Play'
-    expect(headline.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
-    expect(title.length).toBe(59)
-    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    const title = 'Lush Quit Social Media and Kept Growing: Owned Audience Play'
     const wordCut = truncateDocumentTitle(headline)
-    const resolved = resolveDocumentTitle(headline, wordCut, 'lush-owned-audience-no-paid-social')
+    expect(headline.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    expect(title.length).toBe(60)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBe(75)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
     expect(wordCut).toBe('Lush quit paid social five years ago and kept growing.')
+    expect(wordCut).not.toBe(title)
+
+    const resolved = resolveDocumentTitle(headline, wordCut, 'lush-owned-audience-no-paid-social')
     expect(resolved.truncated).toBe(false)
     expect(resolved.title).toBe(title)
     expect(resolved.title).not.toBe(headline)
+    expect(resolved.title).not.toBe(wordCut)
+    expect(resolved.title).not.toContain('| Evolved Pros')
     expect(fitDocumentTitle(headline, null, 'lush-owned-audience-no-paid-social')).toBe(title)
+    expect(mediaStoryTitle(headline, null, 'lush-owned-audience-no-paid-social')).toBe(title)
+    expect(mediaStoryTitle(headline, wordCut, 'lush-owned-audience-no-paid-social')).toBe(title)
   })
 
   it('rewrites the AI Overviews document title instead of cutting the headline', () => {
