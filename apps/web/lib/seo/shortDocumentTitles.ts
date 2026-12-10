@@ -90,4 +90,8 @@ export const SHORT_DOCUMENT_TITLES: Readonly<Record<string, string>> = {
     'Google Business Home AI Agent: What It Automates & What Not',
   'ai-overviews-80-percent-chatgpt-traffic-plan':
     'AI Overviews on 80% of Searches: Plan for Google + ChatGPT',
+  // Headline already cuts on a word boundary. This SERP title leads with
+  // the query terms and stays distinct from the H1.
+  'google-ads-ai-review-summaries-owner':
+    "Google Ads Review Summaries: AI Text You Can't Edit",
 }
