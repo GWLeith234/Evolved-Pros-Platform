@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
 import { generateWithVoice, parseJsonResponse } from '@/lib/ai/voice'
+import { clientSafeError } from '@/lib/http/clientError'
 
 interface WriteEventBody {
   title?: unknown
@@ -59,9 +60,10 @@ export async function POST(request: Request) {
   try {
     raw = await generateWithVoice({ prompt, maxTokens: 1500 })
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'AI request failed'
-    console.error('[ai/write-event] generateWithVoice error:', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[ai/write-event] generateWithVoice', err, 'AI request failed') },
+      { status: 500 },
+    )
   }
 
   let event: AIEvent
