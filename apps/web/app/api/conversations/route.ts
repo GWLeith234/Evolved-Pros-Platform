@@ -3,6 +3,7 @@ import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { canAccessNetwork } from '@/lib/entitlements'
+import { clientSafeError } from '@/lib/http/clientError'
 
 export const dynamic = 'force-dynamic'
 
@@ -183,14 +184,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'recipientId must be a member id' }, { status: 422 })
   }
 
-  // RLS-FIX: conversations.participant_one_id / participant_two_id both FK
-  // public.users(id). Resolve current user's public.users.id by email.
-  const { data: profile } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', user.email)
-    .single()
-  const senderId = profile?.id ?? user.id
+  // Participant columns FK public.users.id. resolveCurrentUser returns that
+  // id from the session email when it differs from the auth uid. Never fall
+  // back to user.id — that writes a thread the drifted member cannot see.
+  const profile = await resolveCurrentUser(supabase)
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!MEMBER_ID.test(profile.id)) {
+    console.error('[POST /api/conversations] profile id is not a uuid')
+    return NextResponse.json({ error: 'Failed to create conversation' }, { status: 500 })
+  }
+  const senderId = profile.id
 
   const { data: recipient } = await adminClient
     .from('users')
@@ -217,7 +220,10 @@ export async function POST(request: Request) {
   if (error || !created) {
     const retry = await findConversation(senderId, otherId)
     if (retry) return NextResponse.json(retry)
-    return NextResponse.json({ error: 'Failed to create conversation' }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/conversations] create', error ?? 'insert returned no row', 'Failed to create conversation') },
+      { status: 500 },
+    )
   }
 
   return NextResponse.json(created, { status: 201 })
