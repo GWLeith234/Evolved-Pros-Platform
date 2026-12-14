@@ -2,17 +2,30 @@ import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { notifyNewDm } from '@/lib/notifications/create'
-import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
+import { resolveCurrentUser, type CurrentUserProfile } from '@/lib/auth/resolveCurrentUser'
 import { canAccessNetwork } from '@/lib/entitlements'
+import { clientSafeError } from '@/lib/http/clientError'
 
 export const dynamic = 'force-dynamic'
+
+/** conversations.id and public.users.id. Filter syntax is not an id. */
+const MEMBER_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function invalidConversationId(method: 'GET' | 'POST', conversationId: string) {
+  if (MEMBER_ID.test(conversationId)) return null
+  console.error(`[${method} /api/conversations/[id]/messages] conversation id is not a uuid`)
+  return NextResponse.json({ error: 'Invalid conversation id' }, { status: 400 })
+}
 
 /**
  * Reading and sending live on this route, not on /api/conversations.
  * Gating only the create/list route leaves the thread open to anyone who
  * has, or can learn, a conversation id.
  */
-async function requireNetworkMember() {
+async function requireNetworkMember(): Promise<
+  { error: NextResponse } | { profile: CurrentUserProfile }
+> {
   const profile = await resolveCurrentUser(createClient())
   if (!profile) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
   if (!canAccessNetwork(profile.tier, profile.tier_status)) {
@@ -34,16 +47,29 @@ export async function GET(
   if ('error' in gate) return gate.error
   const userId = gate.profile.id
 
+  const rejected = invalidConversationId('GET', params.id)
+  if (rejected) return rejected
+  if (!MEMBER_ID.test(userId)) {
+    console.error('[GET /api/conversations/[id]/messages] profile id is not a uuid')
+    return NextResponse.json({ error: 'Failed to fetch messages' }, { status: 500 })
+  }
   const conversationId = params.id
 
-  // Verify user is a participant
-  const { data: conversation } = await adminClient
+  // Verify user is a participant. A bad id is rejected above so this query
+  // cannot turn "invalid input syntax for type uuid" into an unlogged 500.
+  const { data: conversation, error: conversationError } = await adminClient
     .from('conversations')
     .select('id, participant_one_id, participant_two_id')
     .eq('id', conversationId)
     .or(`participant_one_id.eq.${userId},participant_two_id.eq.${userId}`)
     .maybeSingle()
 
+  if (conversationError) {
+    return NextResponse.json(
+      { error: clientSafeError('[GET /api/conversations/[id]/messages] conversation', conversationError, 'Failed to fetch messages') },
+      { status: 500 },
+    )
+  }
   if (!conversation) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 })
 
   // Fetch messages
@@ -53,7 +79,12 @@ export async function GET(
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: true })
 
-  if (error) return NextResponse.json({ error: 'Failed to fetch messages' }, { status: 500 })
+  if (error) {
+    return NextResponse.json(
+      { error: clientSafeError('[GET /api/conversations/[id]/messages] messages', error, 'Failed to fetch messages') },
+      { status: 500 },
+    )
+  }
 
   // Mark unread messages from other user as read (fire and forget, non-blocking)
   const unreadIds = (messages ?? [])
@@ -82,16 +113,29 @@ export async function POST(
   const profile = gate.profile
   const senderId = profile.id
 
+  const rejected = invalidConversationId('POST', params.id)
+  if (rejected) return rejected
+  if (!MEMBER_ID.test(senderId)) {
+    console.error('[POST /api/conversations/[id]/messages] profile id is not a uuid')
+    return NextResponse.json({ error: 'Failed to send message' }, { status: 500 })
+  }
   const conversationId = params.id
 
-  // Verify user is a participant
-  const { data: conversation } = await adminClient
+  // Verify user is a participant. A bad id is rejected above so this query
+  // cannot turn "invalid input syntax for type uuid" into an unlogged 500.
+  const { data: conversation, error: conversationError } = await adminClient
     .from('conversations')
     .select('id, participant_one_id, participant_two_id, last_message_at')
     .eq('id', conversationId)
     .or(`participant_one_id.eq.${senderId},participant_two_id.eq.${senderId}`)
     .maybeSingle()
 
+  if (conversationError) {
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/conversations/[id]/messages] conversation', conversationError, 'Failed to send message') },
+      { status: 500 },
+    )
+  }
   if (!conversation) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 })
 
   let body: { body?: unknown }
@@ -117,7 +161,10 @@ export async function POST(
     .single()
 
   if (error || !message) {
-    return NextResponse.json({ error: 'Failed to send message' }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/conversations/[id]/messages] send', error ?? 'insert returned no row', 'Failed to send message') },
+      { status: 500 },
+    )
   }
 
   // Update conversation last_message_at

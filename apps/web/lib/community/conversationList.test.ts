@@ -32,6 +32,7 @@ const state = vi.hoisted(() => ({
   users: [] as Array<Record<string, unknown>>,
   conversations: [] as Array<Record<string, unknown>>,
   messages: [] as Array<Record<string, unknown>>,
+  readError: null as { table: string; message: string } | null,
 }))
 
 function rowsFor(call: Call): unknown[] {
@@ -71,7 +72,10 @@ function chain(client: 'session' | 'admin', table: string) {
   const call: Call = { client, table, orFilters: [], ins: [], neq: [], isNull: [], ordered: false }
   state.calls.push(call)
   const node: Record<string, unknown> = {
-    then(onFulfilled: (value: { data: unknown; error: null }) => unknown) {
+    then(onFulfilled: (value: { data: unknown; error: { message: string } | null }) => unknown) {
+      if (state.readError?.table === table) {
+        return Promise.resolve({ data: null, error: { message: state.readError.message } }).then(onFulfilled)
+      }
       return Promise.resolve({ data: rowsFor(call), error: null }).then(onFulfilled)
     },
   }
@@ -130,6 +134,7 @@ describe('GET /api/conversations uses the public profile id', () => {
       { conversation_id: CONV_MINE, sender_id: OTHER_ID, body: 'See you there', read_at: null, created_at: '2026-12-01T00:00:00.000Z' },
       { conversation_id: CONV_OTHER, sender_id: STRANGER_A, body: 'secret thread', read_at: null, created_at: '2026-12-03T00:00:00.000Z' },
     ]
+    state.readError = null
   })
 
   it('lists the thread stored under the public id when auth uid differs', async () => {
@@ -172,5 +177,31 @@ describe('GET /api/conversations uses the public profile id', () => {
     const res = await GET()
     expect(res.status).toBe(500)
     expect(state.calls.filter(call => call.table === 'conversations')).toEqual([])
+  })
+
+  it('returns 401 when the caller cannot be resolved', async () => {
+    state.profile = null
+    const res = await GET()
+    expect(res.status).toBe(401)
+    expect(await res.json()).toEqual({ error: 'Unauthorized' })
+    expect(state.calls).toEqual([])
+  })
+
+  it('returns an empty list when the member has no threads', async () => {
+    state.conversations = []
+    state.messages = []
+    const res = await GET()
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ conversations: [] })
+    expect(state.calls.map(call => call.table)).toEqual(['conversations'])
+  })
+
+  it('returns 500 when the conversation read fails', async () => {
+    state.readError = { table: 'conversations', message: 'relation "public.conversations" does not exist' }
+    const res = await GET()
+    const body = await res.json()
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Failed to fetch conversations' })
+    expect(JSON.stringify(body)).not.toContain('public.conversations')
   })
 })
