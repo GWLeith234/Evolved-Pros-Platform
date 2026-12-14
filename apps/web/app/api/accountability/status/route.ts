@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { clientSafeError } from '@/lib/http/clientError'
+import { isMissingSingleRow } from '@/lib/http/missingRow'
 
 export async function GET(request: Request) {
   const supabase = createClient()
@@ -52,14 +53,21 @@ export async function GET(request: Request) {
 
   // Fetch partner profile
   const partnerId = isSender ? pair.partner_id : pair.user_id
-  const { data: partner } = await adminClient
+  const { data: partner, error: partnerErr } = await adminClient
     .from('users')
     .select('id, display_name, full_name, avatar_url, email')
     .eq('id', partnerId)
     .single()
 
+  if (partnerErr && !isMissingSingleRow(partnerErr)) {
+    return NextResponse.json(
+      { error: clientSafeError('[GET /api/accountability/status] partner', partnerErr, 'Could not load your partner.') },
+      { status: 500 },
+    )
+  }
+
   // Fetch last 4 checkins for auth user
-  const { data: myCheckins } = await adminClient
+  const { data: myCheckins, error: myCheckinsErr } = await adminClient
     .from('partner_checkins')
     .select('id, user_id, pair_id, week_start, commitment, outcome, note, created_at')
     .eq('pair_id', pair.id)
@@ -67,14 +75,28 @@ export async function GET(request: Request) {
     .order('week_start', { ascending: false })
     .limit(4)
 
+  if (myCheckinsErr) {
+    return NextResponse.json(
+      { error: clientSafeError('[GET /api/accountability/status] checkins', myCheckinsErr, 'Could not load your partner.') },
+      { status: 500 },
+    )
+  }
+
   // Fetch partner's last 1 checkin (for read-only display)
-  const { data: partnerCheckins } = await adminClient
+  const { data: partnerCheckins, error: partnerCheckinsErr } = await adminClient
     .from('partner_checkins')
     .select('id, user_id, pair_id, week_start, commitment, outcome, note, created_at')
     .eq('pair_id', pair.id)
     .eq('user_id', partnerId)
     .order('week_start', { ascending: false })
     .limit(1)
+
+  if (partnerCheckinsErr) {
+    return NextResponse.json(
+      { error: clientSafeError('[GET /api/accountability/status] partner checkins', partnerCheckinsErr, 'Could not load your partner.') },
+      { status: 500 },
+    )
+  }
 
   return NextResponse.json({
     state,

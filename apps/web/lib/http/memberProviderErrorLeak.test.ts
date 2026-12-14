@@ -15,7 +15,30 @@ const LEAK = {
   hint: 'See public.users',
 }
 
-type Row = { data: unknown; error: typeof LEAK | null }
+type ProviderError = { code: string; message: string; details: string; hint?: string | null }
+type Row = { data: unknown; error: ProviderError | null }
+
+const MISSING_ROW: ProviderError = {
+  code: 'PGRST116',
+  message: 'JSON object requested, multiple (or no) rows returned',
+  details: 'The result contains 0 rows',
+}
+
+const MANY_ROWS: ProviderError = {
+  code: 'PGRST116',
+  message: 'JSON object requested, multiple (or no) rows returned',
+  details: 'The result contains 2 rows',
+}
+
+const ACTIVE_PAIR = {
+  id: 'pair-1',
+  user_id: 'user-1',
+  partner_id: 'user-2',
+  course_id: 'course-1',
+  status: 'active',
+  paired_at: '2026-11-01T00:00:00.000Z',
+  created_at: '2026-11-01T00:00:00.000Z',
+}
 
 const state = vi.hoisted(() => ({
   user: null as { id: string; email?: string } | null,
@@ -267,6 +290,122 @@ describe('member routes hide leftover provider error text', () => {
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
+  it('PATCH /api/accountability/[pairId] returns 500 when the pair read fails', async () => {
+    queue('accountability_pairs', { data: null, error: LEAK })
+    const res = await patchPair(
+      new Request('http://localhost/api/accountability/pair-1', { method: 'PATCH' }),
+      { params: { pairId: 'pair-1' } },
+    )
+    const body = await jsonBody(res)
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Could not load that pair.' })
+    assertHidden(body)
+  })
+
+  it('PATCH /api/accountability/[pairId] stays 404 when the pair row is missing', async () => {
+    queue('accountability_pairs', { data: null, error: MISSING_ROW })
+    const res = await patchPair(
+      new Request('http://localhost/api/accountability/missing', { method: 'PATCH' }),
+      { params: { pairId: 'missing' } },
+    )
+    expect(res.status).toBe(404)
+    expect(await jsonBody(res)).toEqual({ error: 'Pair not found' })
+    expect(errorSpy).not.toHaveBeenCalled()
+  })
+
+  it('PATCH /api/accountability/[pairId] logs a multi-row read instead of calling it missing', async () => {
+    queue('accountability_pairs', { data: null, error: MANY_ROWS })
+    const res = await patchPair(
+      new Request('http://localhost/api/accountability/pair-1', { method: 'PATCH' }),
+      { params: { pairId: 'pair-1' } },
+    )
+    const body = await jsonBody(res)
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Could not load that pair.' })
+    expect(JSON.stringify(body)).not.toContain('PGRST116')
+    expect(JSON.stringify(body)).not.toContain('2 rows')
+    expect(logged()).toContain('PGRST116')
+    expect(logged()).toContain('2 rows')
+  })
+
+  it('PATCH /api/accountability/[pairId]/accept returns 500 when the pair read fails', async () => {
+    queue('accountability_pairs', { data: null, error: LEAK })
+    const res = await acceptPair(
+      new Request('http://localhost/api/accountability/pair-1/accept', { method: 'PATCH' }),
+      { params: { pairId: 'pair-1' } },
+    )
+    const body = await jsonBody(res)
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Could not load that pair.' })
+    assertHidden(body)
+  })
+
+  it('PATCH /api/accountability/[pairId]/accept stays 404 when the pair row is missing', async () => {
+    queue('accountability_pairs', { data: null, error: MISSING_ROW })
+    const res = await acceptPair(
+      new Request('http://localhost/api/accountability/missing/accept', { method: 'PATCH' }),
+      { params: { pairId: 'missing' } },
+    )
+    expect(res.status).toBe(404)
+    expect(await jsonBody(res)).toEqual({ error: 'Pair not found' })
+    expect(errorSpy).not.toHaveBeenCalled()
+  })
+
+  it('POST /api/accountability/invite returns 500 when the existing-pair read fails', async () => {
+    queue('users', {
+      data: { id: 'auth-2', display_name: 'Pat', full_name: 'Pat Example', email: 'pat@example.com' },
+      error: null,
+    })
+    queue('accountability_pairs', { data: null, error: LEAK })
+    const res = await postInvite(jsonRequest('http://localhost/api/accountability/invite', 'POST', {
+      partner_email: 'pat@example.com',
+      course_id: 'course-1',
+    }))
+    const body = await jsonBody(res)
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Could not check for an existing pair.' })
+    assertHidden(body)
+  })
+
+  it('GET /api/accountability/status returns 500 when the partner profile read fails', async () => {
+    queue('accountability_pairs', { data: ACTIVE_PAIR, error: null })
+    queue('users', { data: null, error: LEAK })
+    const res = await getStatus(new Request('http://localhost/api/accountability/status'))
+    const body = await jsonBody(res)
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Could not load your partner.' })
+    assertHidden(body)
+  })
+
+  it('GET /api/accountability/status returns 500 when a check-in read fails', async () => {
+    queue('accountability_pairs', { data: ACTIVE_PAIR, error: null })
+    queue('users', {
+      data: { id: 'user-2', display_name: 'Pat', full_name: 'Pat Example', avatar_url: null, email: 'pat@example.com' },
+      error: null,
+    })
+    queue('partner_checkins', { data: null, error: LEAK })
+    const res = await getStatus(new Request('http://localhost/api/accountability/status'))
+    const body = await jsonBody(res)
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Could not load your partner.' })
+    assertHidden(body)
+  })
+
+  it('GET /api/accountability/status keeps a missing partner profile as an empty partner', async () => {
+    queue('accountability_pairs', { data: ACTIVE_PAIR, error: null })
+    queue('users', { data: null, error: MISSING_ROW })
+    queue('partner_checkins', { data: [], error: null }, { data: [], error: null })
+    const res = await getStatus(new Request('http://localhost/api/accountability/status'))
+    expect(res.status).toBe(200)
+    expect(await jsonBody(res)).toMatchObject({
+      state: 'active',
+      partner: null,
+      myCheckins: [],
+      partnerCheckins: [],
+    })
+    expect(errorSpy).not.toHaveBeenCalled()
+  })
+
   it('route sources no longer return a provider message', () => {
     const files = [
       'app/api/accountability/invite/route.ts',
@@ -280,6 +419,26 @@ describe('member routes hide leftover provider error text', () => {
       const source = readFileSync(resolve(__dirname, '../..', file), 'utf8')
       expect(source, file).not.toMatch(/error:\s*[A-Za-z0-9_?]+\.message/)
       expect(source, file).not.toMatch(/\$\{[^}]*\.message\}/)
+      expect(source, file).not.toMatch(/error:\s*String\(\s*err(?:or)?\s*\)/)
+      expect(source, file).not.toMatch(/\$\{[^}]*String\(\s*err(?:or)?\s*\)[^}]*\}/)
     }
+  })
+
+  it('source scan catches String(err) and String(error) in a response', () => {
+    const samples = [
+      '{ error: String(err) }',
+      '{ error: String(error) }',
+      '{ error: `${String(err)}` }',
+      '{ error: `${String(error)}` }',
+    ]
+    const patterns = [
+      /error:\s*String\(\s*err(?:or)?\s*\)/,
+      /\$\{[^}]*String\(\s*err(?:or)?\s*\)[^}]*\}/,
+    ]
+    for (const sample of samples) {
+      expect(patterns.some(pattern => pattern.test(sample)), sample).toBe(true)
+    }
+    const logged = 'const message = err instanceof Error ? err.message : String(err)\nconsole.error(label, message)'
+    for (const pattern of patterns) expect(logged).not.toMatch(pattern)
   })
 })
