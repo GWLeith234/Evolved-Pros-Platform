@@ -4,15 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { clientSafeError } from '@/lib/http/clientError'
-
-async function resolveUserId(email: string): Promise<string | null> {
-  const { data } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', email)
-    .single()
-  return data?.id ?? null
-}
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 async function readAttendingCount(eventId: string): Promise<number> {
   // events.attending_count is added in migration 034 — types regen lands
@@ -30,12 +22,8 @@ export async function POST(
   _request: Request,
   { params }: { params: { eventId: string } },
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const userId = await resolveUserId(user.email)
-  if (!userId) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Idempotent — clicking "Add to my events" twice doesn't error.
   // `event_rsvps` is added in migration 034 — types.ts is regenerated after
@@ -44,7 +32,7 @@ export async function POST(
   const { error } = await (adminClient as any)
     .from('event_rsvps')
     .upsert(
-      { user_id: userId, event_id: params.eventId },
+      { user_id: profile.id, event_id: params.eventId },
       { onConflict: 'user_id,event_id', ignoreDuplicates: true },
     )
   if (error) {
@@ -62,18 +50,14 @@ export async function DELETE(
   _request: Request,
   { params }: { params: { eventId: string } },
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const userId = await resolveUserId(user.email)
-  if (!userId) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (adminClient as any)
     .from('event_rsvps')
     .delete()
-    .eq('user_id', userId)
+    .eq('user_id', profile.id)
     .eq('event_id', params.eventId)
   if (error) {
     return NextResponse.json(
