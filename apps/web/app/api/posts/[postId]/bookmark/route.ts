@@ -3,22 +3,17 @@ export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 export async function POST(
   _request: Request,
   { params }: { params: { postId: string } }
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // RLS-FIX: post_bookmarks.user_id FKs public.users(id); resolve by email.
-  const { data: profile } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', user.email)
-    .single()
-  const userId = profile?.id ?? user.id
+  // post_bookmarks.user_id FKs public.users(id).
+  const userId = profile.id
 
   // Check if already bookmarked
   const { data: existing } = await adminClient
