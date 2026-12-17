@@ -10,7 +10,8 @@ const filters: { column: string; value: unknown }[] = []
 
 const state = vi.hoisted(() => ({
   user: null as { id: string; email: string | null } | null,
-  row: { id: 'row-1', email: 'member@example.com', display_name: 'Ada' },
+  profile: null as { id: string; email: string | null } | null,
+  row: { id: 'public-1', email: 'member@example.com', display_name: 'Ada' },
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -19,6 +20,10 @@ vi.mock('@/lib/supabase/server', () => ({
       getUser: async () => ({ data: { user: state.user } }),
     },
   }),
+}))
+
+vi.mock('@/lib/auth/resolveCurrentUser', () => ({
+  resolveCurrentUser: async () => state.profile,
 }))
 
 vi.mock('@/lib/supabase/admin', () => ({
@@ -77,18 +82,21 @@ describe('PATCH /api/user/me', () => {
     writes.length = 0
     filters.length = 0
     state.user = { id: 'auth-1', email: 'member@example.com' }
+    state.profile = { id: 'public-1', email: 'member@example.com' }
   })
 
   it('returns 401 when there is no session', async () => {
     state.user = null
+    state.profile = null
     const res = await patch(JSON.stringify({ display_name: 'Ada' }))
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
     expect(writes).toEqual([])
   })
 
-  it('returns 401 when the session has no email and does not write', async () => {
-    state.user = { id: 'auth-1', email: null }
+  it('returns 401 when the profile lookup misses and does not write a body email', async () => {
+    state.user = { id: 'auth-1', email: 'member@example.com' }
+    state.profile = null
     const res = await patch(JSON.stringify({ display_name: 'Ada', email: 'member@example.com' }))
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -345,7 +353,7 @@ describe('PATCH /api/user/me', () => {
     expect(filters).toEqual([])
   })
 
-  it('writes only allowlisted fields for a valid profile and scopes by session email', async () => {
+  it('writes only allowlisted fields for a valid profile and scopes by the public profile id', async () => {
     const res = await patch(JSON.stringify({
       display_name: '  Ada  ',
       full_name: 'Ada Lovelace',
@@ -404,7 +412,7 @@ describe('PATCH /api/user/me', () => {
         system_billing: 'immediate',
       },
     }])
-    expect(filters).toEqual([{ column: 'email', value: 'member@example.com' }])
+    expect(filters).toEqual([{ column: 'id', value: 'public-1' }])
   })
 
   it('writes null when a string, avatar, banner, or pillar is cleared', async () => {
@@ -421,6 +429,6 @@ describe('PATCH /api/user/me', () => {
       banner_url: null,
       current_pillar: null,
     }])
-    expect(filters).toEqual([{ column: 'email', value: 'member@example.com' }])
+    expect(filters).toEqual([{ column: 'id', value: 'public-1' }])
   })
 })
