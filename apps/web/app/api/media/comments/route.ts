@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { clientSafeError, logProviderError } from '@/lib/http/clientError'
 
 // GET /api/media/comments?story_id=...
@@ -57,9 +58,8 @@ export async function GET(request: Request) {
 
 // POST /api/media/comments
 export async function POST(request: Request) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let payload: Record<string, unknown>
   try {
@@ -74,15 +74,6 @@ export async function POST(request: Request) {
   if (!storyId) return NextResponse.json({ error: 'story_id is required' }, { status: 422 })
   if (body.length < 1) return NextResponse.json({ error: 'Comment cannot be empty' }, { status: 422 })
   if (body.length > 1000) return NextResponse.json({ error: 'Comment exceeds 1000 characters' }, { status: 422 })
-
-  // Resolve public users.id from auth email (two-UUID pattern)
-  const { data: profile } = await adminClient
-    .from('users')
-    .select('id, display_name, full_name, avatar_url')
-    .eq('email', user.email!)
-    .single()
-
-  if (!profile) return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: comment, error } = await (adminClient as any)
