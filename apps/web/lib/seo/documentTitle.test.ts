@@ -227,11 +227,20 @@ describe('fitDocumentTitle', () => {
   })
 
   it('adds the brand suffix to a short title only when the pair fits', () => {
+    const juan = 'Juan Fernandez: From Managed to Modern'
+    expect(juan.length).toBe(38)
+    expect(`${juan}${DOCUMENT_TITLE_SUFFIX}`.length).toBe(53)
     expect(fitDocumentTitle(
       'From Managed to Modern: Evolving the MSP Channel with Juan Fernandez',
       null,
       'evolved-pros-podcast-ep-010-juan-fernandez',
-    )).toBe(`Evolving the MSP Channel with Juan Fernandez${DOCUMENT_TITLE_SUFFIX}`)
+    )).toBe(`${juan}${DOCUMENT_TITLE_SUFFIX}`)
+    const pilot = 'Evolved Pros Podcast Pilot Episode with George Leith'
+    const pilotHeadline = 'Evolved Pros Pilot Episode'
+    expect(pilot.length).toBe(52)
+    expect(`${pilot}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    expect(fitDocumentTitle(pilotHeadline)).toBe(`${pilotHeadline}${DOCUMENT_TITLE_SUFFIX}`)
+    expect(fitDocumentTitle(pilotHeadline, null, 'evolved-pros-pilot-episode')).toBe(pilot)
     expect(fitDocumentTitle(
       'Seeing Around Corners: Product Vision and Where the World Goes Next with Gib Olander',
       null,
@@ -473,7 +482,11 @@ describe('sitemap document titles', () => {
       if (!manual) continue
       const marker = ' with '
       const at = input.headline.lastIndexOf(marker)
-      expect(at, input.slug).toBeGreaterThan(-1)
+      if (at < 0) {
+        expect(input.slug).toBe('evolved-pros-pilot-episode')
+        expect(manual).toBe('Evolved Pros Podcast Pilot Episode with George Leith')
+        continue
+      }
       const guest = input.headline.slice(at + marker.length).replace(/\.+$/u, '')
       expect(manual, input.slug).toContain(guest)
     }

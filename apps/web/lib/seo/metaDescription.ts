@@ -153,9 +153,14 @@ function descriptionPath(pathname: string): string {
  * mid-sentence, and for deks that were stored already cut off. The older
  * sitemap rows are 120–155 characters. A finished sentence may run to 160.
  * The stored-cut media rows are 150–160. Each one ends on a sentence and
- * uses only claims already on the page.
+ * uses only claims already on the page. The pilot row is already in
+ * range: stripEmDashCopy publishes "podcast. why", and this sentence
+ * puts a colon there. It does not change the stored summary.
  */
 export const META_DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
+  // In-range summary. The only edit is the colon before "why".
+  '/podcast/evolved-pros-pilot-episode':
+    "George Leith launches the Evolved Pros podcast: why professionals must reinvent in the AI era, the story behind his book EVOLVED, and what's coming.",
   '/podcast/evolved-pros-podcast-ep-010-juan-fernandez':
     'Channel veteran Juan Fernandez on taking MSPs from managed to modern: outcome-based buying, the hot pan risks of ungoverned AI, and betting on humans.',
   '/podcast/trust-credibility-cold-calling-jim-thompson':
