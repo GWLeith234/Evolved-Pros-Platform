@@ -351,6 +351,9 @@ describe('sitemap descriptions do not end mid-sentence', () => {
         ...STORED_CUT_META_DESCRIPTIONS.map(item => item.path),
         // Finished 156-character dek, rewritten for the SERP. Not a mid-sentence cut.
         '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan',
+        // Stored dek cut mid-phrase. The replacement is under the 150-character
+        // sentence window, so it is not a stored-sentence extension.
+        '/media/strategy/lush-owned-audience-no-paid-social',
       ].sort(),
     )
 
@@ -805,12 +808,6 @@ const STORED_CUT_META_DESCRIPTIONS: ReadonlyArray<{
     chars: 154,
   },
   {
-    path: '/media/strategy/lush-owned-audience-no-paid-social',
-    before: 'Lush stopped paying the big social platforms in 2021 and put the money into its app, email, creators and events. Revenue still grew. Here is the',
-    after: 'Lush left Instagram, Facebook, TikTok and Snapchat in 2021, per Digiday. What that says about owned audience versus rented reach, and what to count instead.',
-    chars: 156,
-  },
-  {
     path: '/media/strategy/october-24-ranking-drop-rank-tracker-bad-data',
     before: 'Trackers lit up on Oct 24 with no confirmed Google update. One vendor says most of its bad fetches were caught before they were stored. Check Search',
     after: 'Search Engine Roundtable reported "significant ranking volatility" on Saturday, Oct 24, 2026 across many third-party tracking tools, plus heavy SEO chatter.',
@@ -935,6 +932,100 @@ describe('AI Overviews search snippet', () => {
     expect(schema.headline).not.toBe(OVERVIEWS_TITLE)
     expect(schema.description).toBe(OVERVIEWS_EXCERPT)
     expect(schema.url).toBe(`https://www.evolvedpros.com${OVERVIEWS_PATH}`)
+  })
+})
+
+const LUSH_PATH = '/media/strategy/lush-owned-audience-no-paid-social'
+const LUSH_SLUG = 'lush-owned-audience-no-paid-social'
+const LUSH_H1 = 'Lush quit paid social five years ago and kept growing. Count what you own.'
+const LUSH_TITLE = 'Lush Quit Social Media and Kept Growing: Owned Audience Play'
+const LUSH_STORED =
+  'Lush stopped paying the big social platforms in 2021 and put the money into its app, email, creators and events. Revenue still grew. Here is the'
+const LUSH_DESCRIPTION =
+  'In 2021 Lush left Instagram, Facebook, TikTok and Snapchat, per Digiday. Why owned audience beat rented reach, and what to count instead.'
+
+function lushStory(): MediaStoryRecord {
+  return {
+    id: 'e6c13a42-9d77-4f30-8b82-3a4d8c2e1f66',
+    title: LUSH_H1,
+    slug: LUSH_SLUG,
+    excerpt: LUSH_STORED,
+    body: 'A later paragraph that must not replace the search snippet.',
+    pillar: 'strategy',
+    story_type: 'article',
+    source_url: null,
+    source_name: null,
+    featured_image_url: null,
+    author: 'George Leith',
+    seo_title: null,
+    seo_description: LUSH_STORED,
+    tags: [],
+    is_published: true,
+    published_at: '2026-11-01T00:00:00.000Z',
+    updated_at: '2026-11-01T00:00:00.000Z',
+    created_at: '2026-11-01T00:00:00.000Z',
+  }
+}
+
+describe('Lush owned audience search snippet', () => {
+  it('writes the full title and description to the search and social tags', () => {
+    expect(LUSH_TITLE.length).toBe(60)
+    expect(`${LUSH_TITLE} | Evolved Pros`.length).toBe(75)
+    expect(`${LUSH_TITLE} | Evolved Pros`.length).toBeGreaterThan(60)
+    expect(LUSH_DESCRIPTION.length).toBe(137)
+    expect(LUSH_DESCRIPTION.length).toBeGreaterThanOrEqual(META_DESCRIPTION_MIN)
+    expect(LUSH_DESCRIPTION.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
+    expect(LUSH_DESCRIPTION).toMatch(/\.$/)
+    expect(LUSH_DESCRIPTION).not.toMatch(/[\u2013\u2014\u2018\u2019]/)
+    expect(metaDescriptionOverride(LUSH_PATH)).toBe(LUSH_DESCRIPTION)
+    expect(articleSearchSnippet(LUSH_PATH)).toBeUndefined()
+
+    const story = lushStory()
+    expect(story.title).toBe(LUSH_H1)
+    expect(story.slug).toBe(LUSH_SLUG)
+    expect(publishedStoryDescription(story)).toBe(LUSH_STORED)
+
+    const social = mediaStorySocialMetadata(story)
+    expect(social.title).toBe(LUSH_TITLE)
+    expect(social.openGraph?.title).toBe(LUSH_TITLE)
+    expect((social.twitter as { title?: string }).title).toBe(LUSH_TITLE)
+    expect(social.description).toBe(LUSH_STORED)
+
+    const meta = publicPageMetadata(LUSH_PATH, social)
+    expect(meta.title).toBe(LUSH_TITLE)
+    expect(meta.description).toBe(LUSH_DESCRIPTION)
+    expect(meta.openGraph?.title).toBe(LUSH_TITLE)
+    expect(meta.openGraph?.description).toBe(LUSH_DESCRIPTION)
+    expect(meta.alternates?.canonical).toBe(`https://www.evolvedpros.com${LUSH_PATH}`)
+    expect(meta.openGraph?.url).toBe(`https://www.evolvedpros.com${LUSH_PATH}`)
+    const twitter = meta.twitter as { title?: string; description?: string }
+    expect(twitter.title).toBe(LUSH_TITLE)
+    expect(twitter.description).toBe(LUSH_DESCRIPTION)
+    expect(meta.title).not.toContain('| Evolved Pros')
+  })
+
+  it('keeps the H1 and the JSON-LD headline on the stored title', () => {
+    expect(mediaStoryTitle(LUSH_H1, null, LUSH_SLUG)).toBe(LUSH_TITLE)
+    expect(mediaStoryTitle(LUSH_H1, null, LUSH_SLUG)).not.toBe(LUSH_H1)
+
+    const document = readFileSync(resolve(here, '../../components/media/MediaStoryDocument.tsx'), 'utf8')
+    expect(document).toContain('<h1 className="ep-media-article-title">{story.title}</h1>')
+    expect(document).toContain('headline: story.title')
+
+    const schema = articleJsonLd({
+      headline: LUSH_H1,
+      description: LUSH_STORED,
+      authorName: 'George Leith',
+      datePublished: '2026-11-01T00:00:00.000Z',
+      dateModified: '2026-11-01T00:00:00.000Z',
+      url: `https://www.evolvedpros.com${LUSH_PATH}`,
+      image: 'https://www.evolvedpros.com/logo_horizontal_navy.png',
+    })
+    expect(schema.headline).toBe(LUSH_H1)
+    expect(schema.headline).not.toBe(LUSH_TITLE)
+    expect(schema.description).toBe(LUSH_STORED)
+    expect(schema.description).not.toBe(LUSH_DESCRIPTION)
+    expect(schema.url).toBe(`https://www.evolvedpros.com${LUSH_PATH}`)
   })
 })
 
