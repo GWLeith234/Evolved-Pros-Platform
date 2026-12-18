@@ -16,6 +16,7 @@ import { OnboardingProfile } from './OnboardingProfile'
 import { OnboardingPillar } from './OnboardingPillar'
 import { OnboardingComplete } from './OnboardingComplete'
 import { ConfettiBlast } from '@/components/ui/ConfettiBlast'
+import { readFailedApiMessage, stepIndexAfterSave } from '@/lib/onboarding/onboardingStepClient'
 
 interface Props {
   initialStep: number
@@ -39,53 +40,55 @@ export function OnboardingFlow({ initialStep, displayName }: Props) {
   const [celebrationMessage, setCelebrationMessage] = useState('')
   const [celebrationColors, setCelebrationColors] = useState<string[]>([])
   const [pillarColor, setPillarColor] = useState('#FFA538')
+  const [stepError, setStepError] = useState<string | null>(null)
 
-  async function saveStep(step: number) {
-    await fetch('/api/onboarding/step', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ step }),
-    })
-  }
+  const saveStep = useCallback(async (step: number): Promise<string | null> => {
+    setStepError(null)
+    try {
+      const res = await fetch('/api/onboarding/step', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step }),
+      })
+      const message = await readFailedApiMessage(res, 'Could not save your progress.')
+      if (message) setStepError(message)
+      return message
+    } catch {
+      const message = 'Could not save your progress.'
+      setStepError(message)
+      return message
+    }
+  }, [])
 
   async function skip() {
-    const next = currentStep + 1
-    if (next > TOTAL_STEPS) return
-    await saveStep(next)
-    setCurrentStep(next)
+    if (currentStep >= TOTAL_STEPS) return
+    const from = currentStep
+    const message = await saveStep(from + 1)
+    setCurrentStep(stepIndexAfterSave(from, TOTAL_STEPS, message))
   }
 
   const advance = useCallback(async () => {
-    const next = currentStep + 1
-    if (next > TOTAL_STEPS) return
+    if (currentStep >= TOTAL_STEPS) return
+    const message = await saveStep(currentStep + 1)
+    const next = stepIndexAfterSave(currentStep, TOTAL_STEPS, message)
+    if (next === currentStep) return
 
     const config = STEP_CELEBRATIONS[currentStep]
-    if (config) {
-      setCelebrationColors(config.colors)
-      setCelebrationMessage(config.message)
+    if (config || currentStep === 3) {
+      const colors = config?.colors ?? [pillarColor, '#fff', pillarColor]
+      const text = config?.message ?? 'Your path is set. Time to train.'
+      setCelebrationColors(colors)
+      setCelebrationMessage(text)
       setCelebrating(true)
-      await saveStep(next)
-      setTimeout(() => {
-        setCelebrating(false)
-        setCelebrationMessage('')
-        setCurrentStep(next)
-      }, 1200)
-    } else if (currentStep === 3) {
-      // Pillar chosen — short beat then complete
-      setCelebrationColors([pillarColor, '#fff', pillarColor])
-      setCelebrationMessage('Your path is set. Time to train.')
-      setCelebrating(true)
-      await saveStep(next)
       setTimeout(() => {
         setCelebrating(false)
         setCelebrationMessage('')
         setCurrentStep(next)
       }, 1200)
     } else {
-      await saveStep(next)
       setCurrentStep(next)
     }
-  }, [currentStep, pillarColor])
+  }, [currentStep, pillarColor, saveStep])
 
   useEffect(() => {
     if (currentStep === 4) {
@@ -192,6 +195,21 @@ export function OnboardingFlow({ initialStep, displayName }: Props) {
         {currentStep === 3 && <OnboardingPillar onContinue={handlePillarContinue} />}
         {currentStep === 4 && <OnboardingComplete displayName={displayName} />}
       </div>
+
+      {stepError && (
+        <p
+          role="alert"
+          style={{
+            fontFamily: 'Barlow, sans-serif',
+            fontSize: '12px',
+            color: '#ef0e30',
+            margin: '12px 0 0',
+            textAlign: 'center',
+          }}
+        >
+          {stepError}
+        </p>
+      )}
 
       {currentStep < TOTAL_STEPS && currentStep !== 3 && !celebrating && (
         <button
