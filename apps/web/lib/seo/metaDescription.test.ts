@@ -351,6 +351,8 @@ describe('sitemap descriptions do not end mid-sentence', () => {
         ...STORED_CUT_META_DESCRIPTIONS.map(item => item.path),
         // Finished 156-character dek, rewritten for the SERP. Not a mid-sentence cut.
         '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan',
+        // Finished stored dek, rewritten so the snippet leads with the query.
+        '/media/accountability/google-ads-ai-review-summaries-owner',
       ].sort(),
     )
 
@@ -935,6 +937,100 @@ describe('AI Overviews search snippet', () => {
     expect(schema.headline).not.toBe(OVERVIEWS_TITLE)
     expect(schema.description).toBe(OVERVIEWS_EXCERPT)
     expect(schema.url).toBe(`https://www.evolvedpros.com${OVERVIEWS_PATH}`)
+  })
+})
+
+const REVIEW_SUMMARIES_PATH = '/media/accountability/google-ads-ai-review-summaries-owner'
+const REVIEW_SUMMARIES_SLUG = 'google-ads-ai-review-summaries-owner'
+const REVIEW_SUMMARIES_H1 =
+  'Google is writing AI review summaries into your Search ads. Who on your team signs off on what they say?'
+const REVIEW_SUMMARIES_TITLE = "Google Ads Review Summaries: AI Text You Can't Edit"
+const REVIEW_SUMMARIES_STORED =
+  "Google can now put an AI summary of your client's reviews inside their Search ad, and nobody can edit it. Somebody on your team should own what it says."
+const REVIEW_SUMMARIES_DESCRIPTION =
+  "Google Ads now shows AI-written, positive-only review summaries in Search ads, and advertisers can't edit them. Here's who should own what they say."
+
+function reviewSummariesStory(): MediaStoryRecord {
+  return {
+    id: 'd5b02f31-8c66-4e29-9a71-2f3c7b1d0e55',
+    title: REVIEW_SUMMARIES_H1,
+    slug: REVIEW_SUMMARIES_SLUG,
+    excerpt: REVIEW_SUMMARIES_STORED,
+    body: 'A later paragraph that must not replace the search snippet.',
+    pillar: 'accountability',
+    story_type: 'article',
+    source_url: null,
+    source_name: null,
+    featured_image_url: null,
+    author: 'George Leith',
+    seo_title: null,
+    seo_description: REVIEW_SUMMARIES_STORED,
+    tags: [],
+    is_published: true,
+    published_at: '2026-11-01T00:00:00.000Z',
+    updated_at: '2026-11-01T00:00:00.000Z',
+    created_at: '2026-11-01T00:00:00.000Z',
+  }
+}
+
+describe('Google Ads review summaries search snippet', () => {
+  it('writes the full title and description to the search and social tags', () => {
+    expect(REVIEW_SUMMARIES_TITLE.length).toBe(51)
+    expect(`${REVIEW_SUMMARIES_TITLE} | Evolved Pros`.length).toBeGreaterThan(60)
+    expect(REVIEW_SUMMARIES_DESCRIPTION.length).toBe(148)
+    expect(REVIEW_SUMMARIES_DESCRIPTION.length).toBeGreaterThanOrEqual(META_DESCRIPTION_MIN)
+    expect(REVIEW_SUMMARIES_DESCRIPTION.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
+    expect(REVIEW_SUMMARIES_DESCRIPTION).toMatch(/\.$/)
+    expect(REVIEW_SUMMARIES_DESCRIPTION).not.toMatch(/[\u2013\u2014\u2018\u2019]/)
+    expect(metaDescriptionOverride(REVIEW_SUMMARIES_PATH)).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(articleSearchSnippet(REVIEW_SUMMARIES_PATH)).toBeUndefined()
+
+    const story = reviewSummariesStory()
+    expect(story.title).toBe(REVIEW_SUMMARIES_H1)
+    expect(story.slug).toBe(REVIEW_SUMMARIES_SLUG)
+    expect(publishedStoryDescription(story)).toBe(REVIEW_SUMMARIES_STORED)
+
+    const social = mediaStorySocialMetadata(story)
+    expect(social.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(social.openGraph?.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect((social.twitter as { title?: string }).title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(social.description).toBe(REVIEW_SUMMARIES_STORED)
+
+    const meta = publicPageMetadata(REVIEW_SUMMARIES_PATH, social)
+    expect(meta.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(meta.description).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(meta.openGraph?.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(meta.openGraph?.description).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(meta.alternates?.canonical).toBe(`https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`)
+    expect(meta.openGraph?.url).toBe(`https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`)
+    const twitter = meta.twitter as { title?: string; description?: string }
+    expect(twitter.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(twitter.description).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(meta.title).not.toContain('| Evolved Pros')
+  })
+
+  it('keeps the H1 and the JSON-LD headline on the stored title', () => {
+    expect(mediaStoryTitle(REVIEW_SUMMARIES_H1, null, REVIEW_SUMMARIES_SLUG)).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(mediaStoryTitle(REVIEW_SUMMARIES_H1, null, REVIEW_SUMMARIES_SLUG)).not.toBe(REVIEW_SUMMARIES_H1)
+
+    const document = readFileSync(resolve(here, '../../components/media/MediaStoryDocument.tsx'), 'utf8')
+    expect(document).toContain('<h1 className="ep-media-article-title">{story.title}</h1>')
+    expect(document).toContain('headline: story.title')
+
+    const schema = articleJsonLd({
+      headline: REVIEW_SUMMARIES_H1,
+      description: REVIEW_SUMMARIES_STORED,
+      authorName: 'George Leith',
+      datePublished: '2026-11-01T00:00:00.000Z',
+      dateModified: '2026-11-01T00:00:00.000Z',
+      url: `https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`,
+      image: 'https://www.evolvedpros.com/logo_horizontal_navy.png',
+    })
+    expect(schema.headline).toBe(REVIEW_SUMMARIES_H1)
+    expect(schema.headline).not.toBe(REVIEW_SUMMARIES_TITLE)
+    expect(schema.description).toBe(REVIEW_SUMMARIES_STORED)
+    expect(schema.description).not.toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(schema.url).toBe(`https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`)
   })
 })
 
