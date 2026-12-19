@@ -1,20 +1,21 @@
 import { Suspense } from 'react'
 import { getClarityId, getGaMeasurementId } from '@/lib/analytics/public-ids'
+import { DatamoonPixel } from './DatamoonPixel'
 import { GoogleAnalytics } from './GoogleAnalytics'
 import { MicrosoftClarity } from './MicrosoftClarity'
 
 /**
- * Optional audience tags for the membership app. Renders nothing when the
- * corresponding env vars are unset so production can deploy without secrets.
+ * Audience tags for the membership app. Datamoon loads on every page.
+ * GA4 and Clarity render only when the corresponding env vars are set so
+ * production can deploy those tags without secrets.
  */
 export function AudienceAnalytics() {
   const gaId = getGaMeasurementId()
   const clarityId = getClarityId()
 
-  if (!gaId && !clarityId) return null
-
   return (
     <>
+      <DatamoonPixel />
       {gaId ? (
         <Suspense fallback={null}>
           <GoogleAnalytics measurementId={gaId} />
