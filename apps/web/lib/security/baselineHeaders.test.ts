@@ -1,7 +1,8 @@
 /**
  * Baseline response headers from apps/web/next.config.mjs.
  * CSP hosts that auth, Stripe redirects, Vendasta chat, and embeds already
- * rely on stay in place; Clarity's c.bing.com pixel is added, not swapped in.
+ * rely on stay in place; Clarity's c.bing.com pixel and Datamoon hosts are
+ * added, not swapped in.
  */
 import { describe, expect, it } from 'vitest'
 import nextConfig from '../../next.config.mjs'
@@ -64,5 +65,13 @@ describe('baseline security headers', () => {
     expect(csp).toMatch(/media-src[^;]*https:\/\/\*\.fastly\.mux\.com/)
     expect(csp).toMatch(/img-src[^;]*https:\/\/image\.mux\.com/)
     expect(csp).toMatch(/img-src[^;]*https:\/\/\*\.supabase\.co/)
+  })
+
+  it('allows the Datamoon pixel hosts in script, connect, and image sources', async () => {
+    const csp = header(await rootHeaders(), 'Content-Security-Policy')
+    for (const directive of ['script-src', 'connect-src', 'img-src']) {
+      expect(csp).toMatch(new RegExp(`${directive}[^;]*https:\\/\\/app\\.datamoon\\.com`))
+      expect(csp).toMatch(new RegExp(`${directive}[^;]*https:\\/\\/\\*\\.datamoon\\.com`))
+    }
   })
 })
