@@ -307,7 +307,7 @@ export const PRICING_FAQ = [
       'Free forever access to the Evolved Pros community, Media desk, and daily operating principles. The Academy curriculum and coaching tiers are what you upgrade for.',
   },
   {
-    question: 'What is the difference between VIP ($99/mo) and The Evolved Pros 99 ($849/mo)?',
+    question: 'What is the difference between VIP ($99 USD/mo) and The Evolved Pros 99 ($849 USD/mo)?',
     answer:
       'VIP unlocks the Evolved Pros Academy curriculum and structured member accountability; The Evolved Pros 99 adds direct high-level executive cohort access and live mastermind sessions.',
   },

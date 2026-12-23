@@ -307,7 +307,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
           </div>
         </div>
 
-        {/* Visible FAQ — same PRICING_FAQ source as FAQPage JSON-LD. */}
+        {/* Visible FAQ: same PRICING_FAQ source as FAQPage JSON-LD. */}
         <section id="pricing-faq" className="max-w-3xl mx-auto mb-16">
           <h2
             className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] text-center mb-8"
