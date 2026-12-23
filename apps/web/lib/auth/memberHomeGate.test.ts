@@ -25,13 +25,15 @@ vi.mock('@supabase/ssr', () => ({
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
-    from: () => ({
-      select: () => ({
-        eq: () => ({
-          single: async () => ({ data: gate.profile, error: null }),
-        }),
-      }),
-    }),
+    from: () => {
+      const builder = {
+        select: () => builder,
+        eq: () => builder,
+        maybeSingle: async () => ({ data: gate.profile, error: null }),
+        single: async () => ({ data: gate.profile, error: null }),
+      }
+      return builder
+    },
   }),
 }))
 
