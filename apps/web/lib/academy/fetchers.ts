@@ -342,7 +342,7 @@ export async function fetchLessonProgress(
  * Bypasses RLS via the service-role adminClient so reads always succeed.
  * Tries `.eq('id', userId)` first, then falls back to `.eq('email', user.email)`
  * via supabase.auth.getUser() when the id-lookup misses — this is the
- * documented auth.uid() ≠ public.users.id footgun (lib/admin/helpers.ts:18-22)
+ * documented auth.uid() ≠ public.users.id footgun (lib/admin/resolveAdminProfile.ts)
  * that was silently 403'ing admins (B1/B2) and locking every Academy course
  * on PRO accounts (this sprint).
  */

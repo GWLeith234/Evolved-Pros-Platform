@@ -39,7 +39,7 @@ export type CurrentUserProfile = Database['public']['Tables']['users']['Row']
  * back-compat but ignored — cookies() make createClient() request-scoped.
  *
  * Parallel helpers:
- *   - lib/admin/helpers.ts:requireAdminApi  → admin role check (subset)
+ *   - lib/admin/resolveAdminProfile.ts → admin role check (subset)
  *   - lib/academy/fetchers.ts:fetchUserProfile → academy variant
  * Both already use the same id-then-email pattern; future cleanup can
  * fold them onto resolveCurrentUser.
