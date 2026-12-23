@@ -1,23 +1,12 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { adminClient } from '@/lib/supabase/admin'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 export default async function MyProfileRedirectPage({
   searchParams,
 }: {
   searchParams?: Record<string, string | string[] | undefined>
 }) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
-
-  // public.users uses a distinct UUID space from auth.users — must look up by email.
-  const { data: profile } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', user.email!)
-    .maybeSingle()
-
+  const profile = await resolveCurrentUser()
   if (!profile) redirect('/login')
 
   const params = new URLSearchParams()
