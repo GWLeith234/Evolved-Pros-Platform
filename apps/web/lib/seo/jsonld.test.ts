@@ -27,7 +27,9 @@ import {
   homeJsonLd,
   homeOrganizationJsonLd,
   liveJsonLd,
+  PRICING_FAQ,
   PRICING_PAGE_DESCRIPTION,
+  pricingFaqJsonLd,
   pricingJsonLd,
   siteOrganizationJsonLd,
 } from './jsonld'
@@ -497,6 +499,61 @@ describe('article JSON-LD', () => {
       expect(author).not.toHaveProperty('url')
       expect(JSON.stringify(author)).not.toContain('georgeleith.com')
     }
+  })
+})
+
+describe('pricing FAQ JSON-LD', () => {
+  it('ships FAQPage with five Question/Answer pairs from PRICING_FAQ and ORGANIZATION_ID', () => {
+    const schema = pricingFaqJsonLd()
+    expect(schema['@context']).toBe('https://schema.org')
+    expect(schema['@type']).toBe('FAQPage')
+    expect(schema.url).toBe(canonicalUrl('/pricing'))
+    expect(schema.publisher).toEqual({ '@id': ORGANIZATION_ID })
+    expect(schema.about).toEqual({ '@id': ORGANIZATION_ID })
+    expect(ORGANIZATION_ID).toBe('https://www.evolvedpros.com/#organization')
+
+    expect(PRICING_FAQ).toHaveLength(5)
+    expect(schema.mainEntity).toHaveLength(5)
+    expect(schema.mainEntity.every((entry) => entry['@type'] === 'Question')).toBe(true)
+    expect(schema.mainEntity.map((entry) => entry.name)).toEqual(
+      PRICING_FAQ.map((item) => item.question),
+    )
+    expect(schema.mainEntity.map((entry) => entry.acceptedAnswer.text)).toEqual(
+      PRICING_FAQ.map((item) => item.answer),
+    )
+    expect(schema.mainEntity.map((entry) => entry.acceptedAnswer['@type'])).toEqual([
+      'Answer',
+      'Answer',
+      'Answer',
+      'Answer',
+      'Answer',
+    ])
+
+    const notFit = schema.mainEntity.find(
+      (entry) => entry.name === 'When is Evolved Pros NOT the right fit?',
+    )
+    expect(notFit).toBeDefined()
+    expect(notFit?.acceptedAnswer.text).toBe(
+      'Do not join if you want done-for-you lead generation, an agency to run your ads, or passive courses without weekly execution and peer accountability. Evolved Pros is built for sales pros and operators who want a daily operating system.',
+    )
+
+    const blob = JSON.stringify(schema)
+    expect(blob).toContain('FAQPage')
+    expect(blob).toContain('When is Evolved Pros NOT the right fit?')
+    expect(blob).toContain(ORGANIZATION_ID)
+    expect(blob).toContain('#organization')
+    expect(JSON.parse(blob)).toEqual(schema)
+    expect(blob).not.toContain('Evolved Media')
+    expect(blob).not.toContain('platform.evolvedpros.com')
+  })
+
+  it('keeps the visible /pricing FAQ on the same PRICING_FAQ source', () => {
+    const page = read('../../app/(public)/pricing/page.tsx')
+    expect(page).toContain('PRICING_FAQ')
+    expect(page).toContain('pricingFaqJsonLd()')
+    expect(page).toContain('id="pricing-faq"')
+    expect(page).toContain('href={part}')
+    expect(page).toContain("part === '/live' || part === '/contact'")
   })
 })
 

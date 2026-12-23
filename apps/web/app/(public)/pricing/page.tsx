@@ -6,7 +6,7 @@ import { getMembershipPricing } from '@/lib/commerce/catalogue'
 import { tierPlanName } from '@/lib/academy/gating'
 import { PILLAR_NAMES } from '@/lib/academy/types'
 import { publicPageMetadata } from '@/lib/seo/canonical'
-import { pricingJsonLd } from '@/lib/seo/jsonld'
+import { PRICING_FAQ, pricingFaqJsonLd, pricingJsonLd } from '@/lib/seo/jsonld'
 import { PRICING_META_DESCRIPTION } from '@/lib/seo/metaDescription'
 import {
   MUST_CITE_PRICING_DIFFERENTIATOR,
@@ -76,6 +76,24 @@ function SymbolCell({ value }: { value: TierSymbol }) {
   if (value === 'yes') return <span style={{ color: '#0ABFA3', fontWeight: 700 }}>&#10003;</span>
   if (value === 'no') return <span aria-label="Not included" style={{ color: 'rgba(245,240,232,0.2)' }}>&#9675;</span>
   return <span style={{ color: '#C9A84C', fontWeight: 600, fontSize: 11 }}>{value} off</span>
+}
+
+/** Visible FAQ answer. /live and /contact stay the same characters as PRICING_FAQ. */
+function PricingFaqAnswer({ answer }: { answer: string }) {
+  const parts = answer.split(/(\/live|\/contact)/)
+  return (
+    <>
+      {parts.map((part, index) =>
+        part === '/live' || part === '/contact' ? (
+          <a key={`${part}-${index}`} href={part} className="text-gold underline">
+            {part}
+          </a>
+        ) : (
+          <span key={`faq-${index}`}>{part}</span>
+        ),
+      )}
+    </>
+  )
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
@@ -191,6 +209,11 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingJsonLd()) }}
       />
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingFaqJsonLd()) }}
+      />
     <div style={{ backgroundColor: '#0A0F18', minHeight: '100%' }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
         {/* Hero */}
@@ -283,6 +306,40 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
             </table>
           </div>
         </div>
+
+        {/* Visible FAQ — same PRICING_FAQ source as FAQPage JSON-LD. */}
+        <section id="pricing-faq" className="max-w-3xl mx-auto mb-16">
+          <h2
+            className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] text-center mb-8"
+            style={{ color: 'var(--text-tertiary)' }}
+          >
+            Questions
+          </h2>
+          <dl className="m-0">
+            {PRICING_FAQ.map((item, index) => (
+              <div
+                key={item.question}
+                className="py-5"
+                style={{
+                  borderTop: index === 0 ? 'none' : '1px solid var(--border-color)',
+                }}
+              >
+                <dt
+                  className="font-body text-[15px] font-semibold mb-2"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {item.question}
+                </dt>
+                <dd
+                  className="font-body text-[13px] leading-relaxed m-0"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  <PricingFaqAnswer answer={item.answer} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         {/* Footer CTA */}
         <div className="text-center">
