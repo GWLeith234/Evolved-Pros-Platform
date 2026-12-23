@@ -1,8 +1,8 @@
 /**
  * Baseline response headers from apps/web/next.config.mjs.
  * CSP hosts that auth, Stripe redirects, Vendasta chat, and embeds already
- * rely on stay in place; Clarity's c.bing.com pixel and Datamoon hosts are
- * added, not swapped in.
+ * rely on stay in place; Clarity's c.bing.com pixel, Datamoon hosts, and
+ * Datamoon's LiveIntent (liadm.com) sub-script are added, not swapped in.
  */
 import { describe, expect, it } from 'vitest'
 import nextConfig from '../../next.config.mjs'
@@ -73,5 +73,14 @@ describe('baseline security headers', () => {
       expect(csp).toMatch(new RegExp(`${directive}[^;]*https:\\/\\/app\\.datamoon\\.com`))
       expect(csp).toMatch(new RegExp(`${directive}[^;]*https:\\/\\/\\*\\.datamoon\\.com`))
     }
+  })
+
+  it('allows the Datamoon LiveIntent script and liadm.com beacons', async () => {
+    const csp = header(await rootHeaders(), 'Content-Security-Policy')
+    expect(csp).toMatch(/script-src[^;]*https:\/\/d-code\.liadm\.com/)
+    // script-src stays on the LiveIntent loader host, not the whole liadm.com tree.
+    expect(csp).not.toMatch(/script-src[^;]*https:\/\/\*\.liadm\.com/)
+    expect(csp).toMatch(/connect-src[^;]*https:\/\/\*\.liadm\.com/)
+    expect(csp).toMatch(/img-src[^;]*https:\/\/\*\.liadm\.com/)
   })
 })
