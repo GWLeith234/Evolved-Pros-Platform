@@ -7,7 +7,7 @@ export const dynamic = 'force-static'
 
 // Named AI crawlers get their own groups. A crawler that matches a named group
 // ignores the * group, so every group repeats the same rules.
-const AGENTS = ['*', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot']
+const AGENTS = ['*', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot']
 
 export function GET(): Response {
   const lines: string[] = []
