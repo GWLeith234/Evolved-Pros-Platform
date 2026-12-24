@@ -3,22 +3,22 @@ export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { userMePatchUpdate } from '@/lib/onboarding/profilePatch'
 
 const USER_COLUMNS =
   'id, email, display_name, full_name, avatar_url, bio, role_title, location, tier, tier_status, tier_expires_at, points, role, created_at, company, linkedin_url, website_url, twitter_handle, phone, phone_visible, current_pillar, goal_90day, goal_visible'
 
 export async function GET() {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // RLS-FIX: query public.users by email — auth.uid() doesn't always match
-  // public.users.id, so .eq('id', user.id) returns null for many users.
+  // Stored USER_COLUMNS, keyed on the public profile id. resolveCurrentUser
+  // already applied effective tier; this read keeps the stored row.
   const { data, error } = await adminClient
     .from('users')
     .select(USER_COLUMNS)
-    .eq('email', user.email)
+    .eq('id', profile.id)
     .single()
 
   if (error || !data) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -27,9 +27,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: unknown
   try {
@@ -50,12 +49,12 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'No valid fields provided' }, { status: 400 })
   }
 
-  // public.users.id is not auth.users.id. Match the session email.
+  // public.users.id comes from resolveCurrentUser.
   // A body email or id is never the filter and is not written.
   const { data, error } = await adminClient
     .from('users')
     .update(parsed.update)
-    .eq('email', user.email)
+    .eq('id', profile.id)
     .select(USER_COLUMNS)
     .single()
 

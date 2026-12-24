@@ -142,7 +142,7 @@ export const metadata: Metadata = {
   // (or generateMetadata) owns the path-specific url so /media cannot inherit
   // the homepage the way it did when this layout hardcoded og:url = SITE_URL.
   metadataBase: new URL(CANONICAL_ORIGIN),
-  title:       'Evolved Pros — The Platform for High Performers',
+  title:       'Evolved Pros | The Platform for High Performers',
   description: 'Community, academy, and accountability for professionals who operate at the highest level.',
   icons: {
     icon:  LOGO_CIRCLE_DARK,

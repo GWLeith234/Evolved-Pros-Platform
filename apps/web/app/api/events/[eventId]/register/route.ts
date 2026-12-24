@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { hasTierAccess } from '@/lib/tier'
 import { logProviderError } from '@/lib/http/clientError'
 import { sendEventConfirmationEmail } from '@/lib/resend/emails/event-confirmation'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 // Count is the number of event_rsvps rows, written under a row lock.
 // Call this only after an insert or delete returned a row. The floor is 0.
@@ -37,18 +38,9 @@ export async function POST(
   _request: Request,
   { params }: { params: { eventId: string } }
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  // RLS-FIX: resolve public.users.id by email — event_registrations.user_id
-  // and notifications.user_id both FK public.users(id).
-  const { data: profile } = await adminClient
-    .from('users')
-    .select('id, tier, points, email, display_name, full_name')
-    .eq('email', user.email)
-    .single()
-  const userId = profile?.id ?? user.id
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const userId = profile.id
 
   const [eventResult, existingReg] = await Promise.all([
     adminClient
@@ -143,17 +135,9 @@ export async function DELETE(
   _request: Request,
   { params }: { params: { eventId: string } }
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  // RLS-FIX: resolve public.users.id for FK filters.
-  const { data: profile } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', user.email)
-    .single()
-  const userId = profile?.id ?? user.id
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const userId = profile.id
 
   const { data: event } = await adminClient
     .from('events')

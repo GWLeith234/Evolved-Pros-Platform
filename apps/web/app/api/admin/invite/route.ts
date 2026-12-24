@@ -12,10 +12,9 @@ import { authCallbackUrl, magicLinkCallbackUrl } from '@/lib/auth/authOrigin'
 const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL ?? 'Evolved Pros <noreply@evolvedpros.com>'
 
 export async function POST(request: Request) {
-  // Canonical admin gate — resolves role via .eq('email', user.email) on
-  // adminClient. The previous inline check used .eq('id', user.id) on the
-  // SSR client and returned null whenever auth.uid() ≠ public.users.id,
-  // which is what was 403'ing George's invites.
+  // Canonical admin gate — resolves the public.users row by auth id, then
+  // session email, on adminClient. An id-only SSR lookup returned null
+  // whenever auth.uid() ≠ public.users.id, which 403'd George's invites.
   const guard = await requireAdminApi()
   if (guard instanceof Response) return guard
 

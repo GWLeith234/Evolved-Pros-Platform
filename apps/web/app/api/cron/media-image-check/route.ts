@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { authorizeCronBearer } from '@/lib/cron/authorize'
 import { checkPublishedStoryImages } from '@/lib/media/mediaImageCheck'
-import { getAppUrl } from '@/lib/urls'
+import { CANONICAL_ORIGIN } from '@/lib/seo/canonical'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       pillar: row.pillar,
       featured_image_url: row.featured_image_url,
     })),
-    origin: getAppUrl(),
+    origin: CANONICAL_ORIGIN,
   })
 
   if (!result.ok) {

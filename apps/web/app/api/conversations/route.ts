@@ -3,6 +3,7 @@ import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { canAccessNetwork } from '@/lib/entitlements'
+import { clientSafeError } from '@/lib/http/clientError'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,24 +60,32 @@ export async function GET() {
   const refused = await refuseWithoutNetwork()
   if (refused) return refused
 
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // Participant columns FK public.users.id. Legacy accounts have
+  // auth.uid() ≠ that id, and conversations_select / messages_select
+  // compare auth.uid(), so the session client returns an empty list.
+  // Read through the service role, scoped to resolveCurrentUser().id —
+  // the same identity POST and the thread route already store.
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // Service role bypasses RLS, so this id is interpolated into .or().
+  // Reject anything that is not a public.users uuid before that happens.
+  if (!MEMBER_ID.test(profile.id)) {
+    return NextResponse.json({ error: 'Failed to fetch conversations' }, { status: 500 })
+  }
+  const memberId = profile.id
 
-  // Fetch conversations where user is a participant
-  const { data: rows, error } = await supabase
+  const { data: rows, error } = await adminClient
     .from('conversations')
-    .select('id, participant_one_id, participant_two_id, last_message_at, created_at')
-    .or(`participant_one_id.eq.${user.id},participant_two_id.eq.${user.id}`)
+    .select(CONVERSATION_COLUMNS)
+    .or(`participant_one_id.eq.${memberId},participant_two_id.eq.${memberId}`)
     .order('last_message_at', { ascending: false, nullsFirst: false })
 
   if (error) return NextResponse.json({ error: 'Failed to fetch conversations' }, { status: 500 })
 
   const convRows = rows ?? []
 
-  // Collect the other participant IDs
   const otherIds = convRows.map(c =>
-    c.participant_one_id === user.id ? c.participant_two_id : c.participant_one_id
+    c.participant_one_id === memberId ? c.participant_two_id : c.participant_one_id
   )
 
   // Fetch user profiles for other participants
@@ -99,8 +108,7 @@ export async function GET() {
   const lastMsgMap: Record<string, { body: string; created_at: string }> = {}
 
   if (convIds.length > 0) {
-    // Get last message per conversation
-    const { data: lastMsgs } = await supabase
+    const { data: lastMsgs } = await adminClient
       .from('messages')
       .select('conversation_id, body, created_at')
       .in('conversation_id', convIds)
@@ -116,14 +124,13 @@ export async function GET() {
     }
   }
 
-  // Fetch unread counts per conversation for current user
   const unreadMap: Record<string, number> = {}
   if (convIds.length > 0) {
-    const { data: unreadRows } = await supabase
+    const { data: unreadRows } = await adminClient
       .from('messages')
       .select('conversation_id')
       .in('conversation_id', convIds)
-      .neq('sender_id', user.id)
+      .neq('sender_id', memberId)
       .is('read_at', null)
 
     for (const r of unreadRows ?? []) {
@@ -132,7 +139,7 @@ export async function GET() {
   }
 
   const conversations = convRows.map(c => {
-    const otherId = c.participant_one_id === user.id ? c.participant_two_id : c.participant_one_id
+    const otherId = c.participant_one_id === memberId ? c.participant_two_id : c.participant_one_id
     const other = profileMap[otherId]
     const lastMsg = lastMsgMap[c.id]
     return {
@@ -177,14 +184,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'recipientId must be a member id' }, { status: 422 })
   }
 
-  // RLS-FIX: conversations.participant_one_id / participant_two_id both FK
-  // public.users(id). Resolve current user's public.users.id by email.
-  const { data: profile } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', user.email)
-    .single()
-  const senderId = profile?.id ?? user.id
+  // Participant columns FK public.users.id. resolveCurrentUser returns that
+  // id from the session email when it differs from the auth uid. Never fall
+  // back to user.id — that writes a thread the drifted member cannot see.
+  const profile = await resolveCurrentUser(supabase)
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!MEMBER_ID.test(profile.id)) {
+    console.error('[POST /api/conversations] profile id is not a uuid')
+    return NextResponse.json({ error: 'Failed to create conversation' }, { status: 500 })
+  }
+  const senderId = profile.id
 
   const { data: recipient } = await adminClient
     .from('users')
@@ -211,7 +220,10 @@ export async function POST(request: Request) {
   if (error || !created) {
     const retry = await findConversation(senderId, otherId)
     if (retry) return NextResponse.json(retry)
-    return NextResponse.json({ error: 'Failed to create conversation' }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/conversations] create', error ?? 'insert returned no row', 'Failed to create conversation') },
+      { status: 500 },
+    )
   }
 
   return NextResponse.json(created, { status: 201 })

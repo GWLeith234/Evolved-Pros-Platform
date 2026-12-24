@@ -642,6 +642,8 @@ describe('admin and cron routes hide provider error text', () => {
       const source = readFileSync(resolve(__dirname, '../..', file), 'utf8')
       expect(source, file).not.toMatch(/error:\s*error\??\.message/)
       expect(source, file).not.toMatch(/\$\{[^}]*\.message\}/)
+      expect(source, file).not.toMatch(/error:\s*String\(\s*err(?:or)?\s*\)/)
+      expect(source, file).not.toMatch(/\$\{[^}]*String\(\s*err(?:or)?\s*\)[^}]*\}/)
     }
   })
 })

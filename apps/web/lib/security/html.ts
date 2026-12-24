@@ -47,7 +47,41 @@ export function decodeHtmlEntities(raw: string): string {
     .replace(/&#x0*27;/gi, "'")
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
+    .replace(/&#x([0-9a-f]+);/gi, (match, hex: string) => {
+      const code = Number.parseInt(hex, 16)
+      try {
+        return Number.isFinite(code) ? String.fromCodePoint(code) : match
+      } catch {
+        return match
+      }
+    })
+    .replace(/&#(\d+);/g, (match, dec: string) => {
+      const code = Number.parseInt(dec, 10)
+      try {
+        return Number.isFinite(code) ? String.fromCodePoint(code) : match
+      } catch {
+        return match
+      }
+    })
     .replace(/&amp;/gi, '&')
+}
+
+/**
+ * Visible plain text from RSS / CMS HTML. Strips tags, turns block breaks
+ * into spaces, and decodes entities so `<p>` and `&amp;` never render as
+ * literal copy on podcast pages, meta descriptions, or /llms.txt.
+ */
+export function plainTextFromHtml(raw: string | null | undefined): string {
+  if (!raw) return ''
+  let text = String(raw)
+  for (let i = 0; i < 2; i += 1) {
+    text = text
+      .replace(/<\s*br\s*\/?\s*>/gi, ' ')
+      .replace(/<\/\s*(p|div|li|h[1-6]|tr|blockquote)\s*>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+    text = decodeHtmlEntities(text)
+  }
+  return text.replace(/\s+/g, ' ').trim()
 }
 
 /** Escape the pinned body, then restore **bold** as <strong> only. */

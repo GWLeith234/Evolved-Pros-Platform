@@ -22,9 +22,9 @@ import { ADMIN_IMAGE_MAX_BYTES, safeStorageSegment, validateImageBytes } from '@
 
 export async function POST(request: Request) {
   try {
-    // Canonical admin gate — resolves role via .eq('email', user.email),
-    // avoiding the auth.uid() ≠ public.users.id footgun the previous
-    // .eq('id', user.id) lookup hit.
+    // Canonical admin gate — resolves the public.users row by auth id, then
+    // session email, avoiding the auth.uid() ≠ public.users.id footgun an
+    // id-only lookup hit.
     const guard = await requireAdminApi()
     if (guard instanceof Response) return guard
 

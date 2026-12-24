@@ -2,8 +2,9 @@
  * Public JSON-LD builders. Podcast routes keep their inline schemas.
  * Article pages build Article via articleJsonLd and keep BreadcrumbList
  * inline in MediaStoryDocument. Home ships WebSite + Organization;
- * /pricing ships the membership Product / Offer catalog; /live ships a
- * WebPage plus a keynote/speaking Service with no price; /fit ships one
+ * /pricing ships the membership Product / Offer catalog plus a FAQPage
+ * built from PRICING_FAQ; /live ships a WebPage plus a keynote/speaking
+ * Service with no price; /fit ships one
  * VIP Product / Offer. Media listing pages use mediaCollectionJsonLd.ts
  * (CollectionPage). /about ships AboutPage + BreadcrumbList. /contact
  * ships ContactPage + BreadcrumbList. Both join the homepage publisher
@@ -186,7 +187,7 @@ const FIT_URL = canonicalUrl('/fit')
  * "Inquire about booking" and publishes no fee.
  */
 export const LIVE_PAGE_DESCRIPTION =
-  'High-energy keynotes, workshops, and mastermind formats. Upcoming and past speaking events worldwide — powered by the EVOLVED Architecture™.'
+  'High-energy keynotes, workshops, and mastermind formats. Upcoming and past speaking events worldwide, powered by the EVOLVED Architecture™.'
 
 function membershipOffer(name: string, price: string, billingDuration: 'P1M' | 'P1Y') {
   return {
@@ -261,14 +262,14 @@ export function pricingJsonLd() {
         {
           '@type': 'ListItem',
           position: 1,
-          item: membershipProduct('Community', 'Free forever', [
+          item: membershipProduct('Community', '$0 USD', [
             membershipOffer('Community', String(TIERS.community.monthly), 'P1M'),
           ]),
         },
         {
           '@type': 'ListItem',
           position: 2,
-          item: membershipProduct('VIP', `$${TIERS.vip.monthly} /month`, [
+          item: membershipProduct('VIP', `$${TIERS.vip.monthly} USD/mo`, [
             membershipOffer('VIP', String(TIERS.vip.monthly), 'P1M'),
             ...annualOffers('VIP', TIERS.vip.annual),
           ]),
@@ -278,7 +279,7 @@ export function pricingJsonLd() {
           position: 3,
           item: membershipProduct(
             TIER_DISPLAY_NAMES.professional,
-            `$${TIERS.professional.monthly} /month`,
+            `$${TIERS.professional.monthly} USD/mo`,
             [
               membershipOffer(
                 TIER_DISPLAY_NAMES.professional,
@@ -291,6 +292,61 @@ export function pricingJsonLd() {
         },
       ],
     },
+  }
+}
+
+/**
+ * Visible /pricing FAQ. The page and pricingFaqJsonLd() both read this
+ * list so the on-page answers and the FAQPage JSON-LD cannot drift.
+ * Q5 stays plain text here; the page wraps /live and /contact as links.
+ */
+export const PRICING_FAQ = [
+  {
+    question: 'What is included in the free Community tier?',
+    answer:
+      '$0 USD access to the Evolved Pros community, Media desk, and daily operating principles. The Academy curriculum and coaching tiers are what you upgrade for.',
+  },
+  {
+    question: 'What is the difference between VIP ($99 USD/mo) and The Evolved Pros 99 ($849 USD/mo)?',
+    answer:
+      'VIP unlocks the Evolved Pros Academy curriculum and structured member accountability; The Evolved Pros 99 adds direct high-level executive cohort access and live mastermind sessions.',
+  },
+  {
+    question: 'When is Evolved Pros NOT the right fit?',
+    answer:
+      'Do not join if you want done-for-you lead generation, an agency to run your ads, or passive courses without weekly execution and peer accountability. Evolved Pros is built for sales pros and operators who want a daily operating system.',
+  },
+  {
+    question: 'Can I upgrade, downgrade, or cancel my membership?',
+    answer:
+      'Memberships bill monthly with self-serve upgrade/cancellation from account settings; Community stays free.',
+  },
+  {
+    question: 'How do I book George Leith for a keynote or workshop?',
+    answer:
+      'Keynote and workshop inquiries are handled separately through /live and /contact.',
+  },
+] as const
+
+/**
+ * FAQPage for `/pricing`. Question and Answer text is PRICING_FAQ verbatim.
+ * publisher and about join the homepage Organization by ORGANIZATION_ID.
+ */
+export function pricingFaqJsonLd() {
+  return {
+    '@context': 'https://schema.org' as const,
+    '@type': 'FAQPage' as const,
+    url: PRICING_URL,
+    publisher: { '@id': ORGANIZATION_ID },
+    about: { '@id': ORGANIZATION_ID },
+    mainEntity: PRICING_FAQ.map((item) => ({
+      '@type': 'Question' as const,
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer' as const,
+        text: item.answer,
+      },
+    })),
   }
 }
 

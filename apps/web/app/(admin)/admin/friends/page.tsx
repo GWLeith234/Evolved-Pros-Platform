@@ -49,7 +49,7 @@ export default async function AdminFriendsPage() {
       <div className="mb-6">
         <h1 className="font-display font-black text-[28px] text-[color:var(--admin-text-strong)]">Friends of George</h1>
         <p className="font-condensed text-[12px] text-[color:var(--admin-text-2)] mt-0.5">
-          Comp Professional access · invite by email or shareable link · track redemptions
+          Comp The Evolved Pros 99 access · invite by email or shareable link · track redemptions
         </p>
       </div>
       <FriendsClient code={code} invites={invites} appUrl={APP_URL} />

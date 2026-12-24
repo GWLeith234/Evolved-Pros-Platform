@@ -4,11 +4,17 @@ import { useState } from 'react'
 import Link from 'next/link'
 import type { CourseWithProgress } from '@/lib/academy/types'
 import { buildUpgradeHref, tierBadgeLabel } from '@/lib/academy/gating'
+import {
+  MASTER_SALES_SERIES_PATH,
+  MSS_MOBILE_PROGRESS_LABEL,
+  MSS_MOBILE_PROGRESS_META,
+} from '@/lib/academy/masterSalesSeries'
 
 interface AcademyMobileProgressProps {
   courses: CourseWithProgress[]
   userTier: string | null
   overallPct: number
+  showMasterSales?: boolean
 }
 
 const SIDEBAR_SHORT_NAMES: Record<number, string> = {
@@ -43,7 +49,12 @@ function ChevronIcon({ rotated }: { rotated: boolean }) {
 }
 
 /** Collapsible overall progress — phone/tablet only (Sprint 4A theme tokens). */
-export function AcademyMobileProgress({ courses, userTier, overallPct }: AcademyMobileProgressProps) {
+export function AcademyMobileProgress({
+  courses,
+  userTier,
+  overallPct,
+  showMasterSales = false,
+}: AcademyMobileProgressProps) {
   const [open, setOpen] = useState(false)
   void userTier
 
@@ -102,6 +113,24 @@ export function AcademyMobileProgress({ courses, userTier, overallPct }: Academy
           >
             All Courses
           </Link>
+
+          {showMasterSales ? (
+            <Link
+              href={MASTER_SALES_SERIES_PATH}
+              className="ep-touch-target flex items-center justify-between py-2.5 mb-1"
+              style={{ color: 'var(--text-secondary)', minHeight: 44 }}
+            >
+              <span className="font-condensed font-semibold text-[12px] uppercase tracking-wide">
+                {MSS_MOBILE_PROGRESS_LABEL}
+              </span>
+              <span
+                className="font-condensed font-bold text-[12px]"
+                style={{ color: 'var(--brand-teal)' }}
+              >
+                {MSS_MOBILE_PROGRESS_META}
+              </span>
+            </Link>
+          ) : null}
 
           {courses.map(course => {
             const locked = !course.hasAccess

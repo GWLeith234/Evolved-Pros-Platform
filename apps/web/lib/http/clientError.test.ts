@@ -72,6 +72,39 @@ describe('clientSafeError', () => {
     expect(spy).toHaveBeenCalledWith('[test]', { message: err.message })
   })
 
+  it('logs a provider HTTP status and does not return it', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const err = Object.assign(new Error('429 rate limit for secret@example.com'), { status: 429 })
+
+    const body = clientSafeError('[test]', err, 'AI request failed')
+
+    expect(body).toBe('AI request failed')
+    expect(body).not.toContain('429')
+    expect(body).not.toContain('secret@example.com')
+    expect(spy).toHaveBeenCalledWith('[test]', {
+      message: '429 rate limit for [redacted-email]',
+      status: 429,
+    })
+  })
+
+  it('logs statusCode when that is the provider status field', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const body = clientSafeError('[test]', { statusCode: 503 }, 'AI request failed')
+
+    expect(body).toBe('AI request failed')
+    expect(spy).toHaveBeenCalledWith('[test]', { status: 503 })
+  })
+
+  it('ignores a non-HTTP status field', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(clientSafeError('[test]', { status: 0, message: 'nope' }, 'AI request failed')).toBe(
+      'AI request failed',
+    )
+    expect(spy).toHaveBeenCalledWith('[test]', { message: 'nope' })
+  })
+
   it('logs unknown when the failure has no detail', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
 

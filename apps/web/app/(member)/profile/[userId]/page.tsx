@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { ProfileView } from '@/components/profile/ProfileView'
 import { ProfileEditForm } from '@/components/profile/ProfileEditForm'
@@ -34,10 +33,6 @@ export default async function MemberProfilePage({
   params: { userId: string }
   searchParams?: { edit?: string }
 }) {
-  const supabase = createClient()
-  const { data: { user: authUser } } = await supabase.auth.getUser()
-
-  // params.userId IS public.users.id — query by id here.
   const { data: profile } = await adminClient
     .from('users')
     .select(
@@ -48,17 +43,8 @@ export default async function MemberProfilePage({
 
   if (!profile) notFound()
 
-  // Resolve session user's public.users.id by email (auth.users.id ≠ public.users.id).
-  let selfId: string | null = null
-  if (authUser?.email) {
-    const { data: selfRow } = await adminClient
-      .from('users')
-      .select('id')
-      .eq('email', authUser.email)
-      .maybeSingle()
-    selfId = selfRow?.id ?? null
-  }
-  const isSelf = selfId !== null && selfId === profile.id
+  const viewer = await resolveCurrentUser()
+  const isSelf = viewer?.id != null && viewer.id === profile.id
 
   // Post count comes from the shared source of truth (lib/community/postCount)
   // so Profile and the Home scoreboard can't drift on the same number.
@@ -81,7 +67,7 @@ export default async function MemberProfilePage({
     lessons: lessonsResult.count ?? 0,
   }
 
-  if (isSelf && searchParams?.edit === '1' && authUser?.email) {
+  if (isSelf && searchParams?.edit === '1' && viewer) {
     const editProfile = {
       display_name: profile.display_name,
       full_name: profile.full_name,
@@ -130,13 +116,12 @@ export default async function MemberProfilePage({
               ← Back to profile
             </a>
           </div>
-          <ProfileEditForm userEmail={authUser.email} profile={editProfile} />
+          <ProfileEditForm userEmail={viewer.email ?? ''} profile={editProfile} />
         </div>
       </div>
     )
   }
 
-  const viewer = await resolveCurrentUser()
   const detail = directoryDetail(viewer?.tier, viewer?.tier_status)
   const visible = shapeProfileForViewer(profile, { detail, isSelf })
 

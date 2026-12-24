@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { adminClient } from '@/lib/supabase/admin'
+import { resolveAdminProfile } from '@/lib/admin/resolveAdminProfile'
 import { redirect } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
 import { AdminTopNav } from '@/components/admin/AdminTopNav'
@@ -44,17 +44,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     }
   }
 
-  // Use SSR client only for auth; adminClient (service role) for profile read
-  // to bypass RLS which can hide the user row and cause a false non-admin redirect
+  // Use SSR client only for auth; service-role profile read so RLS cannot
+  // hide the user row and cause a false non-admin redirect. Auth id first,
+  // then session email, matching requireAdminApi / requireAdminPage.
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = user?.email
-    ? await adminClient
-        .from('users')
-        .select('id, role, display_name, full_name, theme')
-        .eq('email', user.email)
-        .maybeSingle()
-    : { data: null }
+  const profile = user
+    ? await resolveAdminProfile({ id: user.id, email: user.email })
+    : null
 
   const target = adminLayoutRedirectTarget({ signedIn: Boolean(user), role: profile?.role })
   if (target) redirect(target)

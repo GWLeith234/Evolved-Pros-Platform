@@ -32,12 +32,12 @@ export const LOGIN_COPY: Record<LoginMode, LoginCopy> = {
   signin: {
     heading: 'Welcome back.',
     submit: 'Sign In →',
-    metaTitle: 'Sign In — Evolved Pros',
+    metaTitle: 'Sign In | Evolved Pros',
   },
   signup: {
     heading: 'Create account',
     submit: 'Create account →',
-    metaTitle: 'Create Account — Evolved Pros',
+    metaTitle: 'Create Account | Evolved Pros',
   },
 }
 

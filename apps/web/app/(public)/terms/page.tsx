@@ -105,10 +105,10 @@ export default function TermsPage() {
         </LegalP>
         <LegalList
           items={[
-            'Free — community, podcast, media, events, the Pillar Assessment, and Academy Pillar 1.',
-            'VIP — $99 per month.',
-            'The Evolved Pros 99 — $849 per month.',
-            'Keynotes — inquire.',
+            '$0 USD: community, podcast, media, events, the Pillar Assessment, and Academy Pillar 1.',
+            'VIP: $99 USD/mo.',
+            'The Evolved Pros 99: $849 USD/mo.',
+            'Keynotes: inquire.',
           ]}
         />
         <LegalP>
@@ -143,9 +143,9 @@ export default function TermsPage() {
 
       <LegalSection title="Intellectual property">
         <LegalP>
-          The platform and its content — course material, video, written editorial, the
+          The platform and its content, including course material, video, written editorial, the
           podcast, the EVOLVED Architecture framework, and the Evolved Pros name and
-          marks — belong to GWLeith Revenue Growth Solutions or to its licensors.
+          marks, belong to GWLeith Revenue Growth Solutions or to its licensors.
         </LegalP>
         <LegalP>
           Your membership grants a personal, non-exclusive, non-transferable, revocable

@@ -35,17 +35,17 @@ export const GEORGE_LEITH_ID = `${canonicalUrl('/about')}#george-leith`
 export const EVOLVED_BOOK_NAME = 'EVOLVED'
 export const EVOLVED_AUTHOR_NAME = 'George Leith'
 export const EVOLVED_COVER_ALT = 'EVOLVED by George Leith'
-export const EVOLVED_PAGE_TITLE = 'EVOLVED \u2014 George Leith'
+export const EVOLVED_PAGE_TITLE = 'EVOLVED | George Leith'
 export const EVOLVED_PAGE_DESCRIPTION =
   'Get the book. Leave your name for the EVOLVED preorder list. No charge, no membership.'
 
 export const PRIVACY_PAGE_NAME = 'Privacy Policy'
-export const PRIVACY_PAGE_TITLE = 'Privacy Policy \u2014 Evolved Pros'
+export const PRIVACY_PAGE_TITLE = 'Privacy Policy | Evolved Pros'
 export const PRIVACY_PAGE_DESCRIPTION =
   'What Evolved Pros collects, how it is used, who processes it, and how to reach us about your data.'
 
 export const TERMS_PAGE_NAME = 'Terms of Service'
-export const TERMS_PAGE_TITLE = 'Terms of Service \u2014 Evolved Pros'
+export const TERMS_PAGE_TITLE = 'Terms of Service | Evolved Pros'
 export const TERMS_PAGE_DESCRIPTION =
   'The terms that govern membership and use of the Evolved Pros platform, operated by GWLeith Revenue Growth Solutions.'
 

@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { clientSafeError } from '@/lib/http/clientError'
+import { isMissingSingleRow } from '@/lib/http/missingRow'
 
 export async function PATCH(
   _request: Request,
@@ -19,7 +20,13 @@ export async function PATCH(
     .eq('id', params.pairId)
     .single()
 
-  if (fetchErr || !pair) return NextResponse.json({ error: 'Pair not found' }, { status: 404 })
+  if (fetchErr && !isMissingSingleRow(fetchErr)) {
+    return NextResponse.json(
+      { error: clientSafeError('[PATCH /api/accountability/[pairId]/accept] fetch', fetchErr, 'Could not load that pair.') },
+      { status: 500 },
+    )
+  }
+  if (!pair) return NextResponse.json({ error: 'Pair not found' }, { status: 404 })
 
   // Only the invited person (partner_id) can accept
   if ((pair as Record<string, unknown>).partner_id !== user.id) {

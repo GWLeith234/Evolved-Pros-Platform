@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { clientSafeError } from '@/lib/http/clientError'
+import { isMissingSingleRow } from '@/lib/http/missingRow'
 
 // PATCH: cancel (inviter) or decline (partner) — sets status=inactive
 export async function PATCH(
@@ -20,7 +21,13 @@ export async function PATCH(
     .eq('id', params.pairId)
     .single()
 
-  if (fetchErr || !pair) return NextResponse.json({ error: 'Pair not found' }, { status: 404 })
+  if (fetchErr && !isMissingSingleRow(fetchErr)) {
+    return NextResponse.json(
+      { error: clientSafeError('[PATCH /api/accountability/[pairId]] fetch', fetchErr, 'Could not load that pair.') },
+      { status: 500 },
+    )
+  }
+  if (!pair) return NextResponse.json({ error: 'Pair not found' }, { status: 404 })
 
   const p = pair as Record<string, unknown>
   // Both the inviter and the partner may cancel/end the relationship

@@ -5,9 +5,10 @@
  * and unsafe in a JSON body.
  *
  * Log a redacted copy: emails, phone numbers, bearer tokens, session
- * cookies, and connection secrets are removed. Constraint names and
- * SQLSTATE codes stay. Return the stable message the route already chose.
- * Status codes stay with the caller.
+ * cookies, and connection secrets are removed. Constraint names,
+ * SQLSTATE codes, and the provider HTTP status stay. Return the stable
+ * message the route already chose. The status of this app's response
+ * stays with the caller.
  */
 
 const PROVIDER_FIELDS = ['code', 'message', 'details', 'hint'] as const
@@ -42,14 +43,28 @@ function redactSensitive(value: string): string {
     .replace(/(?<!\w)\+\d{10,15}(?!\d)/g, '[redacted-phone]')
 }
 
+function providerHttpStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') return undefined
+  const record = error as Record<string, unknown>
+  for (const key of ['status', 'statusCode'] as const) {
+    const value = record[key]
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 599) {
+      return value
+    }
+  }
+  return undefined
+}
+
 export function logProviderError(label: string, error: unknown): void {
-  const detail: Record<string, string> = {}
+  const detail: Record<string, string | number> = {}
   if (error && typeof error === 'object') {
     const record = error as Record<string, unknown>
     for (const key of PROVIDER_FIELDS) {
       const value = record[key]
       if (typeof value === 'string' && value.length > 0) detail[key] = redactSensitive(value)
     }
+    const status = providerHttpStatus(error)
+    if (status !== undefined) detail.status = status
   } else if (typeof error === 'string' && error.length > 0) {
     detail.message = redactSensitive(error)
   }

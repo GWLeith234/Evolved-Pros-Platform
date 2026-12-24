@@ -39,7 +39,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 }))
 
 import { GET } from '@/app/api/cron/media-image-check/route'
-import { getAppUrl } from '@/lib/urls'
+import { CANONICAL_ORIGIN } from '@/lib/seo/canonical'
 
 const ENV_KEYS = ['CRON_SECRET', 'NEXT_PUBLIC_APP_URL', 'NEXT_PUBLIC_SITE_URL'] as const
 
@@ -86,9 +86,9 @@ describe('media image check cron origin', () => {
     const body = await response.json() as { ok: boolean; checked: number }
     expect(body).toMatchObject({ ok: true, checked: 1 })
 
-    const appOrigin = new URL(getAppUrl()).origin
+    const appOrigin = CANONICAL_ORIGIN
     const pageUrls = fetched.filter((url) => url.includes('/media/'))
-    expect(pageUrls).toEqual([`${getAppUrl()}/media/strategy/owned-hero`])
+    expect(pageUrls).toEqual([`${CANONICAL_ORIGIN}/media/strategy/owned-hero`])
     for (const url of pageUrls) {
       expect(new URL(url).host).toBe(new URL(appOrigin).host)
       expect(new URL(url).origin).toBe(appOrigin)

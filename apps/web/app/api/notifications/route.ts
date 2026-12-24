@@ -81,8 +81,8 @@ export async function GET(request: Request) {
  * Used by the member detail page's "Send Notification" form.
  */
 export async function POST(request: Request) {
-  // RLS-FIX: requireAdminApi() now email-resolves via adminClient, fixing
-  // the admin gate for users where auth.uid() ≠ public.users.id.
+  // RLS-FIX: requireAdminApi() resolves the public.users row by auth id,
+  // then session email, via adminClient.
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 

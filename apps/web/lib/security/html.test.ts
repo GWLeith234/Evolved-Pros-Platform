@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { marked } from 'marked'
-import { decodeHtmlEntities, escapeHtml, pinnedBodyToHtml, sanitizeMediaHtml } from './html'
+import { decodeHtmlEntities, escapeHtml, pinnedBodyToHtml, plainTextFromHtml, sanitizeMediaHtml } from './html'
 
 describe('escapeHtml', () => {
   it('escapes markup and quotes', () => {
@@ -84,5 +84,15 @@ describe('decodeHtmlEntities', () => {
     )
     expect(decodeHtmlEntities('else&#39;s')).toBe("else's")
     expect(escapeHtml(decodeHtmlEntities('a &amp; b'))).toBe('a &amp; b')
+  })
+})
+
+describe('plainTextFromHtml', () => {
+  it('strips tags and decodes entities so RSS HTML never shows as copy', () => {
+    expect(
+      plainTextFromHtml('<p>Then &amp; Now</p><p>Watch<br>https://youtu.be/1sDFDhRfm38</p>'),
+    ).toBe('Then & Now Watch https://youtu.be/1sDFDhRfm38')
+    expect(plainTextFromHtml('&lt;p&gt;Hello&lt;/p&gt;')).toBe('Hello')
+    expect(plainTextFromHtml(null)).toBe('')
   })
 })
