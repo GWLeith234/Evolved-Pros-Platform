@@ -11,7 +11,6 @@ import {
   fetchPinnedPost,
   fetchLeaderboard,
   fetchActiveMembers,
-  fetchCurrentUserProfile,
 } from '@/lib/community/fetchers'
 import {
   POST_ID_RE,
@@ -49,14 +48,14 @@ export default async function ChannelPage({
   params: { channelSlug: string }
 }) {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  // posts, reactions, bookmarks, and the leaderboard key on public.users.id.
+  // resolveCurrentUser looks up the auth id first, then the session email, so
+  // a drifted or shared email cannot attach this feed to the wrong member.
+  const profile = await resolveCurrentUser(supabase)
+  if (!profile) redirect('/login')
 
   /* ---- Permalink branch ---- */
   if (POST_ID_RE.test(params.channelSlug)) {
-    const profile = await resolveCurrentUser(supabase)
-    if (!profile) redirect('/login')
-
     const post = await fetchPermalinkPost(params.channelSlug, profile.id)
     if (!post) notFound()
 
@@ -91,13 +90,12 @@ export default async function ChannelPage({
     )
   }
 
-  /* ---- Channel feed branch (unchanged) ---- */
-  const [profile, channels, postsResult, pinnedPost, leaderboard, activeMembers] = await Promise.all([
-    fetchCurrentUserProfile(supabase, user.id),
+  /* ---- Channel feed branch ---- */
+  const [channels, postsResult, pinnedPost, leaderboard, activeMembers] = await Promise.all([
     fetchChannels(supabase),
-    fetchPosts(supabase, { channelSlug: params.channelSlug, userId: user.id }),
+    fetchPosts(supabase, { channelSlug: params.channelSlug, userId: profile.id }),
     fetchPinnedPost(supabase, params.channelSlug),
-    fetchLeaderboard(supabase, user.id),
+    fetchLeaderboard(supabase, profile.id),
     fetchActiveMembers(supabase),
   ])
 
@@ -116,10 +114,10 @@ export default async function ChannelPage({
       leaderboard={leaderboard}
       activeMembers={activeMembers}
       currentUser={{
-        id: user.id,
-        displayName: profile?.display_name ?? profile?.full_name ?? null,
-        avatarUrl: profile?.avatar_url ?? null,
-        isAdmin: profile?.role === 'admin',
+        id: profile.id,
+        displayName: profile.display_name ?? profile.full_name ?? null,
+        avatarUrl: profile.avatar_url ?? null,
+        isAdmin: profile.role === 'admin',
       }}
       unreadCounts={{}}
     />
