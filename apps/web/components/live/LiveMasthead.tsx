@@ -1,5 +1,6 @@
+import { LogoMark } from '@/components/ui/LogoMark'
+
 const FB = 'Barlow, sans-serif'
-const FBC = 'Barlow Condensed, sans-serif'
 const FBN = 'Bebas Neue, sans-serif'
 const FP = 'Playfair Display, Georgia, serif'
 
@@ -15,19 +16,7 @@ export function LiveMasthead() {
         fontFamily: FB,
       }}
     >
-      <p
-        style={{
-          margin: 0,
-          fontFamily: FBC,
-          fontWeight: 700,
-          fontSize: 11,
-          letterSpacing: '0.42em',
-          textTransform: 'uppercase',
-          color: 'rgba(201,168,76,0.85)',
-        }}
-      >
-        Evolved Pros
-      </p>
+      <LogoMark variant="light" height={36} />
       <h1
         className="live-masthead-title"
         style={{

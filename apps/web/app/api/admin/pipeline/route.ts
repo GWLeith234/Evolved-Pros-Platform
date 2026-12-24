@@ -107,7 +107,7 @@ export async function GET() {
       stageNote = 'Upgraded to Pro'
     } else if (pillar4Users.has(m.id) && m.tier === 'vip') {
       stage     = 'upgrade_ready'
-      stageNote = 'Hit P4. Ready for Professional'
+      stageNote = 'Hit P4. Ready for The Evolved Pros 99'
     } else if (m.tier === 'vip' && (engLevel === 'Med' || engLevel === 'High')) {
       stage     = 'engaged'
       stageNote = 'VIP. Active'

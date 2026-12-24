@@ -98,17 +98,20 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.apigateway.co https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms",
+              // Datamoon's pixel (app.datamoon.com/script) dynamically loads
+              // LiveIntent from d-code.liadm.com. Keep script-src on that host
+              // only; LiveIntent beacons to other *.liadm.com hosts.
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.apigateway.co https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://app.datamoon.com https://*.datamoon.com https://d-code.liadm.com",
               // Firebase/Firestore + Google hosts: the apigateway webchat widget
               // delivers replies over Firestore's WebChannel (googleapis/firebaseio),
               // resolves an install id (firebaseinstallations), and probes
               // connectivity via www.google.com's long-poll fallback. Without these
               // the reply listener can't connect ("Could not reach Cloud Firestore").
-              // Audience analytics (optional, env-gated): GA4 gtag + Clarity.
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.apigateway.co https://*.apigateway.co wss://*.apigateway.co https://stream.mux.com https://*.mux.com https://*.edgemv.mux.com https://*.fastly.mux.com https://*.googleapis.com wss://*.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com https://*.firebaseio.com wss://*.firebaseio.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.clarity.ms https://*.clarity.ms https://c.bing.com",
-              "frame-src 'self' https://cdn.apigateway.co https://*.apigateway.co https://www.youtube.com https://www.youtube-nocookie.com https://*.heygen.com",
-              "img-src 'self' data: blob: https://*.supabase.co https://image.mux.com https://images.unsplash.com https://*.apigateway.co https://www.google.com https://i.ytimg.com https://img.youtube.com https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://c.bing.com",
-              "media-src 'self' https://stream.mux.com https://*.mux.com https://*.edgemv.mux.com https://*.fastly.mux.com blob:",
+              // Audience analytics: Datamoon (always on) plus optional GA4 gtag + Clarity.
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.apigateway.co https://*.apigateway.co wss://*.apigateway.co https://stream.mux.com https://*.mux.com https://*.edgemv.mux.com https://*.fastly.mux.com https://*.googleapis.com wss://*.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com https://*.firebaseio.com wss://*.firebaseio.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.clarity.ms https://*.clarity.ms https://c.bing.com https://app.datamoon.com https://*.datamoon.com https://*.liadm.com",
+              "frame-src 'self' https://cdn.apigateway.co https://*.apigateway.co https://www.youtube.com https://www.youtube-nocookie.com https://*.heygen.com https://i.liadm.com",
+              "img-src 'self' data: blob: https://*.supabase.co https://image.mux.com https://images.unsplash.com https://*.apigateway.co https://www.google.com https://i.ytimg.com https://img.youtube.com https://d3t3ozftmdmh3i.cloudfront.net https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://c.bing.com https://app.datamoon.com https://*.datamoon.com https://*.liadm.com",
+              "media-src 'self' https://*.supabase.co https://stream.mux.com https://*.mux.com https://*.edgemv.mux.com https://*.fastly.mux.com https://anchor.fm https://d3ctxlq1ktw2nl.cloudfront.net blob:",
               "worker-src 'self' blob:",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.apigateway.co",
               "font-src 'self' https://fonts.gstatic.com https://cdn.apigateway.co",

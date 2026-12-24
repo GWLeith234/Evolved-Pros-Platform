@@ -8,7 +8,7 @@ import { contactPageSchemas } from '@/lib/seo/jsonld'
 
 // Unique title on purpose — this page must NOT inherit the homepage meta.
 export const metadata: Metadata = publicPageMetadata('/contact', {
-  title: 'Contact — Evolved Pros',
+  title: 'Contact | Evolved Pros',
   description:
     'Reach Evolved Pros: support@evolvedpros.com for the platform and membership, speaking@evolvedpros.com for keynote inquiries.',
 })
@@ -41,7 +41,7 @@ export default function ContactPage() {
           </LegalP>
           <LegalP>
             Include the email address on your account and, if it helps, the page you were
-            on — it gets you a faster answer.
+            on. It gets you a faster answer.
           </LegalP>
         </LegalSection>
 

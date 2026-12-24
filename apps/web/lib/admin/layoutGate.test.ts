@@ -41,5 +41,7 @@ describe('admin layout role gate', () => {
     expect(redirectCall).toBeGreaterThan(prefetchReturn)
     expect(children).toBeGreaterThan(redirectCall)
     expect(layoutSrc).toContain("headers().get('Next-Router-Prefetch')")
+    expect(layoutSrc).toContain('resolveAdminProfile(')
+    expect(layoutSrc).not.toMatch(/\.eq\('email', user\.email\)/)
   })
 })

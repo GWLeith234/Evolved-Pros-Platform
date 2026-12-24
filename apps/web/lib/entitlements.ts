@@ -309,3 +309,87 @@ export function canOpenLesson(opts: {
   if (canAccessAcademy(opts.tier, opts.tierStatus)) return false
   return canPlayLesson(opts)
 }
+
+/** Academy course slug for MASTER SALES SERIES by George Leith. */
+export const MASTER_SALES_SERIES_SLUG = 'master-sales-series'
+
+const SERIES_TIERS = new Set(['community', 'vip', 'pro'])
+
+/**
+ * Effective series tier. past_due paid members keep pillar access during
+ * Stripe retry, but Master Sales Series Modules 2 to 5 follow this gate:
+ * past_due falls back to community (Module 1 stays open, Modules 2 to 5 lock).
+ * Unknown tier strings fail closed.
+ */
+export function seriesEffectiveTier(
+  tier: string | null | undefined,
+  tierStatus?: string | null,
+): 'community' | 'vip' | 'pro' | null {
+  if (tier == null || String(tier).trim() === '') return null
+  const raw = String(tier).trim().toLowerCase()
+  const normalized = raw === 'professional' ? 'pro' : raw
+  if (!SERIES_TIERS.has(normalized)) return null
+
+  const status = (tierStatus ?? '').trim().toLowerCase()
+  if (status === 'past_due') return 'community'
+
+  const effective = effectiveTier(normalized, tierStatus)
+  const key = (effective ?? '').trim().toLowerCase()
+  const mapped = key === 'professional' ? 'pro' : key
+  if (!SERIES_TIERS.has(mapped)) return null
+  return mapped as 'community' | 'vip' | 'pro'
+}
+
+/**
+ * Whether this member may open a Master Sales Series lesson.
+ *
+ * Non-series courses keep existing canOpenLesson() behavior.
+ * Series Module 1 opens for signed-in community, vip, and pro.
+ * Series Modules 2 to 5 open for vip and pro only.
+ * Fails closed on anonymous viewers, unknown module numbers, and unknown tiers.
+ */
+export function canOpenSeriesLesson(opts: {
+  tier: string | null | undefined
+  tierStatus?: string | null
+  courseSlug: string | null | undefined
+  moduleNumber: number | null | undefined
+  lessonRequiredTier: string | null | undefined
+  courseRequiredTier: string | null | undefined
+  pillarNumber?: number | null
+  sortOrder?: number | null
+}): boolean {
+  if (opts.courseSlug !== MASTER_SALES_SERIES_SLUG) {
+    return canOpenLesson({
+      tier: opts.tier,
+      tierStatus: opts.tierStatus,
+      requiredTier: opts.courseRequiredTier ?? opts.lessonRequiredTier,
+      courseSlug: opts.courseSlug,
+      pillarNumber: opts.pillarNumber,
+      sortOrder: opts.sortOrder,
+    })
+  }
+
+  const moduleNumber = opts.moduleNumber
+  if (moduleNumber !== 1 && moduleNumber !== 2 && moduleNumber !== 3 && moduleNumber !== 4 && moduleNumber !== 5) {
+    return false
+  }
+
+  const lessonTier = (opts.lessonRequiredTier ?? '').trim().toLowerCase()
+  if (lessonTier && !SERIES_TIERS.has(lessonTier)) return false
+
+  const effective = seriesEffectiveTier(opts.tier, opts.tierStatus)
+  if (!effective) return false
+
+  if (moduleNumber === 1) {
+    if (lessonTier === 'vip' || lessonTier === 'pro') {
+      return effective === 'vip' || effective === 'pro'
+    }
+    return effective === 'community' || effective === 'vip' || effective === 'pro'
+  }
+
+  if (lessonTier === 'community') {
+    return effective === 'community' || effective === 'vip' || effective === 'pro'
+  }
+  if (lessonTier === 'pro') return effective === 'pro'
+  return effective === 'vip' || effective === 'pro'
+}

@@ -3,7 +3,7 @@ import {
   isoDuration,
   summaryText,
   transcriptParagraphs,
-  ytThumb,
+  episodeShareImageUrl,
   type PublicEpisode,
 } from '@/lib/podcast/public'
 import { canonicalUrl } from '@/lib/seo/canonical'
@@ -33,7 +33,7 @@ export function podcastSeriesJsonLd() {
  */
 export function episodeJsonLd(ep: PublicEpisode) {
   const url = canonicalUrl(`/podcast/${ep.slug}`)
-  const image = ytThumb(ep.youtube_id, 'max')
+  const image = episodeShareImageUrl(ep)
   const description = summaryText(ep)
   const duration = isoDuration(ep.duration_seconds)
 

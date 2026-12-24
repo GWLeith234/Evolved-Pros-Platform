@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { clientSafeError } from '@/lib/http/clientError'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 // Brief naming (UI-facing) → DB CHECK-constraint values from Sprint 0 migration.
 // Sprint 0 locked DB values to ('fire','hundred','clap','heart','mind') —
@@ -30,15 +31,6 @@ const DB_TO_EMOJI: Record<string, string> = {
 
 const EMPTY_COUNTS = { fire: 0, hundred: 0, hands: 0, heart: 0, mindblown: 0 }
 
-async function resolveUserId(email: string): Promise<string | null> {
-  const { data } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', email)
-    .single()
-  return data?.id ?? null
-}
-
 async function readCounts(postId: string): Promise<typeof EMPTY_COUNTS> {
   const { data } = await adminClient
     .from('post_reactions')
@@ -59,9 +51,8 @@ export async function POST(
   request: Request,
   { params }: { params: { postId: string } },
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let dbValue: string
   try {
@@ -75,15 +66,12 @@ export async function POST(
     return NextResponse.json({ error: 'Invalid body' }, { status: 400 })
   }
 
-  const userId = await resolveUserId(user.email)
-  if (!userId) return NextResponse.json({ error: 'User not found' }, { status: 404 })
-
   // Composite PK (user_id, post_id) — upsert flips reaction type for the
   // same user without creating duplicates.
   const { error } = await adminClient
     .from('post_reactions')
     .upsert(
-      { user_id: userId, post_id: params.postId, reaction_type: dbValue } as never,
+      { user_id: profile.id, post_id: params.postId, reaction_type: dbValue } as never,
       { onConflict: 'user_id,post_id' } as never,
     )
   if (error) {
@@ -101,17 +89,13 @@ export async function DELETE(
   _request: Request,
   { params }: { params: { postId: string } },
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const userId = await resolveUserId(user.email)
-  if (!userId) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { error } = await adminClient
     .from('post_reactions')
     .delete()
-    .eq('user_id', userId)
+    .eq('user_id', profile.id)
     .eq('post_id', params.postId)
   if (error) {
     return NextResponse.json(

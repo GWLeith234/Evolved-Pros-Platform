@@ -1,5 +1,6 @@
 import { allowedEpisodeStillUrl } from '@/lib/podcast/stillUrl'
 import { stripEmDashCopy } from '@/lib/home/cardImagery'
+import { plainTextFromHtml } from '@/lib/security/html'
 import { isPillarSlug, PILLAR_SLUGS, type PillarSlug } from '@/lib/pillars'
 
 export type PodcastPillar = PillarSlug
@@ -44,6 +45,7 @@ export interface EpisodeRow {
   duration_seconds: number | null
   published_at: string | null
   youtube_url: string | null
+  youtube_id?: string | null
 }
 
 export interface ProgressRow {
@@ -75,16 +77,24 @@ export function dbRowToEpisode(row: EpisodeRow, progress?: ProgressRow): Podcast
     slug: row.slug,
     episode: row.episode_number ?? 0,
     title: stripEmDashCopy(row.title ?? ''),
-    blurb: stripEmDashCopy(row.description ?? ''),
+    blurb: stripEmDashCopy(plainTextFromHtml(row.description ?? '')),
     pillar,
     guest: {
       name: row.guest_name ?? '',
       role: guestRole,
-      photo: row.guest_image_url,
+      photo: allowedEpisodeStillUrl({
+        guest_image_url: row.guest_image_url,
+        thumbnail_url: row.thumbnail_url,
+        youtube_id: row.youtube_id,
+        slug: row.slug,
+        episode_number: row.episode_number,
+        guest_name: row.guest_name,
+      }),
     },
     cover: allowedEpisodeStillUrl({
       guest_image_url: row.guest_image_url,
       thumbnail_url: row.thumbnail_url,
+      youtube_id: row.youtube_id,
       slug: row.slug,
       episode_number: row.episode_number,
       guest_name: row.guest_name,

@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { toPostMedia } from '@/lib/community/media'
 import type { Reply } from '@/lib/community/types'
 import { notifyReply } from '@/lib/notifications/create'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 function toReply(row: {
   id: string
@@ -57,9 +58,9 @@ export async function POST(
   request: Request,
   { params }: { params: { postId: string } }
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // replies.author_id FKs public.users(id).
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: { body?: unknown }
   try {
@@ -72,17 +73,7 @@ export async function POST(
   if (replyBody.length < 1) return NextResponse.json({ error: 'Reply cannot be empty' }, { status: 422 })
   if (replyBody.length > 2000) return NextResponse.json({ error: 'Reply exceeds 2000 characters' }, { status: 422 })
 
-  // RLS-FIX: resolve public.users.id by email (auth.uid() ≠ public.users.id
-  // for many users) — used for FK columns + self-row updates below.
-  const { data: profileRow, error: profileErr } = await adminClient
-    .from('users')
-    .select('id, display_name, full_name, points')
-    .eq('email', user.email)
-    .single()
-  if (profileErr || !profileRow) {
-    return NextResponse.json({ error: 'User profile not found' }, { status: 404 })
-  }
-  const authorId = profileRow.id
+  const authorId = profile.id
 
   // Verify post exists and get author + channel
   const { data: post } = await adminClient
@@ -110,12 +101,12 @@ export async function POST(
   // Award 5 points to reply author
   await adminClient
     .from('users')
-    .update({ points: (profileRow.points ?? 0) + 5 })
+    .update({ points: (profile.points ?? 0) + 5 })
     .eq('id', authorId)
 
   // Notify post author via factory (handles self-reply guard internally)
   {
-    const replierName = profileRow.display_name ?? profileRow.full_name ?? 'Someone'
+    const replierName = profile.display_name ?? profile.full_name ?? 'Someone'
     const channelSlug = (post.channels as { slug: string } | null)?.slug ?? 'general'
 
     void notifyReply({

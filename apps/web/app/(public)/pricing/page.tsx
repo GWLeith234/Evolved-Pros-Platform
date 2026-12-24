@@ -6,12 +6,9 @@ import { getMembershipPricing } from '@/lib/commerce/catalogue'
 import { tierPlanName } from '@/lib/academy/gating'
 import { PILLAR_NAMES } from '@/lib/academy/types'
 import { publicPageMetadata } from '@/lib/seo/canonical'
-import { pricingJsonLd } from '@/lib/seo/jsonld'
+import { PRICING_FAQ, pricingFaqJsonLd, pricingJsonLd } from '@/lib/seo/jsonld'
 import { PRICING_META_DESCRIPTION } from '@/lib/seo/metaDescription'
-import {
-  MUST_CITE_PRICING_DIFFERENTIATOR,
-  MUST_CITE_PRICING_URL,
-} from '@/lib/seo/mustCite'
+import { MUST_CITE_PRICING_DIFFERENTIATOR } from '@/lib/seo/mustCite'
 import { PricingTierCards } from './PricingTierCards'
 
 const RedeemCodeForm = nextDynamic(
@@ -32,7 +29,7 @@ const RedeemCodeForm = nextDynamic(
 )
 
 export const metadata: Metadata = publicPageMetadata('/pricing', {
-  title: 'Pricing — Evolved Pros',
+  title: 'Pricing | Evolved Pros',
   description: PRICING_META_DESCRIPTION,
 })
 
@@ -42,7 +39,9 @@ export const dynamic = 'force-dynamic'
 
 // ── Comparison table ─────────────────────────────────────────────────────────────
 
-type TierSymbol = 'yes' | 'half' | 'no'
+// 'yes' is a tick, 'no' an empty circle labelled "Not included", and a
+// percentage prints as gold text.
+type TierSymbol = 'yes' | 'no' | `${number}%`
 interface ComparisonRow {
   label: string
   community: TierSymbol
@@ -50,30 +49,48 @@ interface ComparisonRow {
   pro: TierSymbol
 }
 
-// SPRINT TIER-1 \u2014 mirrors the approved ladder: the Academy curriculum is the
-// only thing gated. Community/events/podcast/media/habits and the assessment
-// scores are open to every member, free included.
+// Mirrors the live tier cards in PricingTierCards.tsx, row for row. George,
+// Dec 8 2026: "Cards win, rebuild the table to match". Prices are $99 (VIP)
+// and $849 (The Evolved Pros 99). Do not add a row the cards do not make.
 const COMPARISON: ComparisonRow[] = [
-  { label: 'Community feed',                  community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Podcast & media',                 community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Events & registration',           community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Habits / Own the Day',            community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Pillar Assessment (all 6 scores)', community: 'yes', vip: 'yes',  pro: 'yes' },
-  { label: 'Academy Pillar 1: Foundation',    community: 'yes',  vip: 'yes',  pro: 'yes' },
-  { label: 'Academy Pillars 2\u20133 (inner game)', community: 'no', vip: 'yes', pro: 'yes' },
-  { label: 'Academy Pillars 4\u20136 (outer game)', community: 'no', vip: 'no',  pro: 'yes' },
-  { label: 'Full Academy (all 6)',            community: 'no',   vip: 'half', pro: 'yes' },
-  { label: 'Assessment breakdown + pillar plan', community: 'no', vip: 'yes',  pro: 'yes' },
-  { label: 'Monthly mastermind',              community: 'no',   vip: 'yes',  pro: 'yes' },
-  { label: 'Weekly mastermind',               community: 'no',   vip: 'no',   pro: 'yes' },
-  { label: '1:1 time with George',            community: 'no',   vip: 'no',   pro: 'yes' },
-  { label: '10% off LIVE events',             community: 'no',   vip: 'no',   pro: 'yes' },
+  { label: 'Community feed',                       community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Events, podcast & media',              community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Habits & Own the Day',                 community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Academy preview: all six pillars, first lesson playable', community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Pillar Assessment (all 6 scores)',     community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Member directory',                     community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Full Academy, all six pillars',        community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Full Fit library',                     community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Assessment breakdown + pillar plan',   community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Monthly 45-minute mastermind',         community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Bi-weekly 90-minute mastermind with George', community: 'no', vip: 'no', pro: 'yes' },
+  { label: 'Directory visible to all, direct member access', community: 'no', vip: 'no', pro: 'yes' },
+  { label: 'One of only 99 seats',                 community: 'no',  vip: 'no',  pro: 'yes' },
+  { label: 'LIVE events discount',                 community: 'no',  vip: '10%', pro: '20%' },
 ]
 
 function SymbolCell({ value }: { value: TierSymbol }) {
   if (value === 'yes') return <span style={{ color: '#0ABFA3', fontWeight: 700 }}>&#10003;</span>
-  if (value === 'half') return <span style={{ color: '#C9A84C', fontWeight: 600, fontSize: 11 }}>3 of 6</span>
-  return <span style={{ color: 'rgba(245,240,232,0.2)' }}>&ndash;</span>
+  if (value === 'no') return <span aria-label="Not included" style={{ color: 'rgba(245,240,232,0.2)' }}>&#9675;</span>
+  return <span style={{ color: '#C9A84C', fontWeight: 600, fontSize: 11 }}>{value} off</span>
+}
+
+/** Visible FAQ answer. /live and /contact stay the same characters as PRICING_FAQ. */
+function PricingFaqAnswer({ answer }: { answer: string }) {
+  const parts = answer.split(/(\/live|\/contact)/)
+  return (
+    <>
+      {parts.map((part, index) =>
+        part === '/live' || part === '/contact' ? (
+          <a key={`${part}-${index}`} href={part} className="text-gold underline">
+            {part}
+          </a>
+        ) : (
+          <span key={`faq-${index}`}>{part}</span>
+        ),
+      )}
+    </>
+  )
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
@@ -189,6 +206,11 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingJsonLd()) }}
       />
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingFaqJsonLd()) }}
+      />
     <div style={{ backgroundColor: '#0A0F18', minHeight: '100%' }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
         {/* Hero */}
@@ -215,10 +237,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
             Why Evolved Pros
           </h2>
           <p className="font-body text-sm leading-relaxed" style={{ color: 'rgba(245,240,232,0.6)' }}>
-            {MUST_CITE_PRICING_DIFFERENTIATOR.split(MUST_CITE_PRICING_URL)[0]}
-            <a href="/pricing" className="text-gold underline">
-              {MUST_CITE_PRICING_URL}
-            </a>
+            {MUST_CITE_PRICING_DIFFERENTIATOR.replace(/\s*Upgrade path:\s*https:\/\/www\.evolvedpros\.com\/pricing\s*$/u, '')}
           </p>
         </section>
 
@@ -245,7 +264,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
                   <th className="text-left font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 pr-4" style={{ color: 'rgba(245,240,232,0.3)' }}>
                     Feature
                   </th>
-                  {['Community', 'VIP', 'Professional'].map(col => (
+                  {['Community', 'VIP', 'The 99'].map(col => (
                     <th key={col} className="text-center font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 px-4" style={{ color: 'rgba(245,240,232,0.5)' }}>
                       {col}
                     </th>
@@ -281,6 +300,40 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
             </table>
           </div>
         </div>
+
+        {/* Visible FAQ: same PRICING_FAQ source as FAQPage JSON-LD. */}
+        <section id="pricing-faq" className="max-w-3xl mx-auto mb-16">
+          <h2
+            className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] text-center mb-8"
+            style={{ color: 'var(--text-tertiary)' }}
+          >
+            Questions
+          </h2>
+          <dl className="m-0">
+            {PRICING_FAQ.map((item, index) => (
+              <div
+                key={item.question}
+                className="py-5"
+                style={{
+                  borderTop: index === 0 ? 'none' : '1px solid var(--border-color)',
+                }}
+              >
+                <dt
+                  className="font-body text-[15px] font-semibold mb-2"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {item.question}
+                </dt>
+                <dd
+                  className="font-body text-[13px] leading-relaxed m-0"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  <PricingFaqAnswer answer={item.answer} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         {/* Footer CTA */}
         <div className="text-center">

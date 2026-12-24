@@ -22,10 +22,22 @@ const SUPABASE =
   'https://udbwrapkshfjkctylbmm.supabase.co/storage/v1/object/public/Branding/episodes/guest-mentorship-generational-gap-quang-do.jpg'
 
 describe('allowedEpisodeStillUrl', () => {
-  it('blocks the Transistor CloudFront host', () => {
-    expect(isBlockedStillHost(CLOUDFRONT)).toBe(true)
+  it('allows the Transistor CloudFront host and still blocks other CloudFront hosts', () => {
+    expect(isBlockedStillHost(CLOUDFRONT)).toBe(false)
+    expect(isBlockedStillHost('https://other.cloudfront.net/blocked.jpg')).toBe(true)
     expect(isBlockedStillHost(SUPABASE)).toBe(false)
     expect(isBlockedStillHost('/podcast/guests/juan-fernandez.jpg')).toBe(false)
+  })
+
+  it('uses a stored Transistor guest still when that is the only art', () => {
+    expect(
+      allowedEpisodeStillUrl({
+        slug: 'then-now-juan-fernandez-on-rebuilding-from-zero-2023-to-2026',
+        guest_name: null,
+        guest_image_url: CLOUDFRONT,
+        thumbnail_url: CLOUDFRONT,
+      }),
+    ).toBe(CLOUDFRONT)
   })
 
   it('prefers an allowed guest still over a CloudFront thumbnail', () => {
@@ -117,13 +129,25 @@ describe('allowedEpisodeStillUrl', () => {
     expect(mediaRailStillObjectPosition({ slug: 'someone-else', stillUrl: 'https://cdn.example/heather.jpg' })).toBe('50% 12%')
   })
 
-  it('does not emit CloudFront for an unknown episode', () => {
+  it('uses a Transistor thumbnail before the YouTube still', () => {
     expect(
       allowedEpisodeStillUrl({
         slug: 'someone-else',
         episode_number: 11,
         guest_image_url: null,
         thumbnail_url: CLOUDFRONT,
+        youtube_id: 'abcDEFghijk',
+      }),
+    ).toBe(CLOUDFRONT)
+  })
+
+  it('does not emit a non-Transistor CloudFront host', () => {
+    expect(
+      allowedEpisodeStillUrl({
+        slug: 'someone-else',
+        episode_number: 11,
+        guest_image_url: null,
+        thumbnail_url: 'https://other.cloudfront.net/blocked.jpg',
         youtube_id: 'abcDEFghijk',
       }),
     ).toBe('https://i.ytimg.com/vi/abcDEFghijk/hqdefault.jpg')

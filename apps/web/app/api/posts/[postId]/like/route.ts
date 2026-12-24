@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { notifyLike } from '@/lib/notifications/create'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 const VALID_REACTIONS = ['heart', 'thumbs_up', 'clap', 'thumbs_down', 'celebration'] as const
 type ReactionType = typeof VALID_REACTIONS[number]
@@ -12,9 +13,8 @@ export async function POST(
   request: Request,
   { params }: { params: { postId: string } }
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Read reaction_type and optional remove flag from body
   let reactionType: ReactionType = 'thumbs_up'
@@ -27,14 +27,7 @@ export async function POST(
     if (body.remove === true) explicitRemove = true
   } catch { /* no body — use default */ }
 
-  // RLS-FIX: resolve public.users.id by email — post_likes.user_id FKs
-  // public.users(id), and RLS checks auth.uid() which can differ.
-  const { data: profileRow } = await adminClient
-    .from('users')
-    .select('id, display_name, full_name')
-    .eq('email', user.email)
-    .single()
-  const likerId = profileRow?.id ?? user.id
+  const likerId = profile.id
 
   const { data: post } = await adminClient
     .from('posts')
@@ -101,7 +94,7 @@ export async function POST(
       .select('channels(slug)')
       .eq('id', params.postId)
       .single()
-    const likerName = profileRow?.display_name ?? profileRow?.full_name ?? 'Someone'
+    const likerName = profile.display_name ?? profile.full_name ?? 'Someone'
     const channelSlug = (channelData?.channels as { slug: string } | null)?.slug ?? 'general'
     void notifyLike({ postAuthorId: post.author_id, likerUserId: likerId, likerName, channelSlug, postId: params.postId })
   }

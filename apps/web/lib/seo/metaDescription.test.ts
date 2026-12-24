@@ -248,24 +248,24 @@ describe('home and pricing snippets', () => {
     )
 
     const page = readFileSync(resolve(here, '../../app/(public)/pricing/page.tsx'), 'utf8')
-    expect(page).toContain("title: 'Pricing — Evolved Pros'")
+    expect(page).toContain("title: 'Pricing | Evolved Pros'")
     expect(page).toContain('description: PRICING_META_DESCRIPTION')
     expect(page).not.toContain('description: PRICING_PAGE_DESCRIPTION')
     expect(page).toContain('pricingJsonLd()')
 
     const meta = publicPageMetadata('/pricing', {
-      title: 'Pricing — Evolved Pros',
+      title: 'Pricing | Evolved Pros',
       description: PRICING_META_DESCRIPTION,
     })
-    expect(meta.title).toBe('Pricing — Evolved Pros')
+    expect(meta.title).toBe('Pricing | Evolved Pros')
     expect(meta.description).toBe(PRICING_META_DESCRIPTION)
     expect(meta.openGraph?.description).toBe(PRICING_META_DESCRIPTION)
-    expect(meta.openGraph?.title).toBe('Pricing — Evolved Pros')
+    expect(meta.openGraph?.title).toBe('Pricing | Evolved Pros')
     expect(meta.alternates?.canonical).toBe('https://www.evolvedpros.com/pricing')
     expect(meta.openGraph?.url).toBe('https://www.evolvedpros.com/pricing')
     const twitter = meta.twitter as { title?: string; description?: string }
     expect(twitter.description).toBe(PRICING_META_DESCRIPTION)
-    expect(twitter.title).toBe('Pricing — Evolved Pros')
+    expect(twitter.title).toBe('Pricing | Evolved Pros')
   })
 })
 

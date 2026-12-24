@@ -33,6 +33,8 @@ export async function fetchCoursesWithProgress(
       .from('courses')
       .select('id, pillar_number, slug, title, description, required_tier, is_published, sort_order')
       .eq('is_published', true)
+      .gte('pillar_number', 1)
+      .lte('pillar_number', 6)
       .order('sort_order'),
     tierPromise,
   ])
@@ -54,6 +56,8 @@ export async function fetchCoursesWithProgress(
       .from('courses')
       .select('id, pillar_number, slug, title, description, required_tier, is_published, sort_order')
       .eq('is_published', true)
+      .gte('pillar_number', 1)
+      .lte('pillar_number', 6)
       .order('sort_order')
     courses = fallback.data ?? []
   } else if (courses.length === 0) {
@@ -64,6 +68,8 @@ export async function fetchCoursesWithProgress(
       .from('courses')
       .select('id, pillar_number, slug, title, description, required_tier, is_published, sort_order')
       .eq('is_published', true)
+      .gte('pillar_number', 1)
+      .lte('pillar_number', 6)
       .order('sort_order')
     if ((fallback.data?.length ?? 0) > 0) {
       console.warn(
@@ -342,7 +348,7 @@ export async function fetchLessonProgress(
  * Bypasses RLS via the service-role adminClient so reads always succeed.
  * Tries `.eq('id', userId)` first, then falls back to `.eq('email', user.email)`
  * via supabase.auth.getUser() when the id-lookup misses — this is the
- * documented auth.uid() ≠ public.users.id footgun (lib/admin/helpers.ts:18-22)
+ * documented auth.uid() ≠ public.users.id footgun (lib/admin/resolveAdminProfile.ts)
  * that was silently 403'ing admins (B1/B2) and locking every Academy course
  * on PRO accounts (this sprint).
  */

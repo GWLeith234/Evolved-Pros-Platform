@@ -104,11 +104,16 @@ const APPROVED_EXACT_SOURCES = [
   '/privacy',
   '/contact',
   '/sitemap.xml',
+  '/pricing',
+  '/live',
+  '/llms.txt',
+  '/robots.txt',
 ]
 
 const APPROVED_PATTERN_SOURCES = [
   '/media/:path((?!preview$|preview/).*)',
   '/podcast/:path*',
+  '/live/:path*',
 ]
 
 /** Paths that must stay on platform and must not match any redirect rule. */
@@ -140,12 +145,9 @@ const STAY_ON_PLATFORM = [
   '/unsubscribe',
   '/dev-login',
   '/_next/static/chunks/main.js',
-  '/robots.txt',
   '/favicon.ico',
   '/logo_horizontal_navy.png',
-  '/pricing',
   '/fit',
-  '/live',
 ]
 
 describe('appRedirects host policy', () => {
@@ -190,6 +192,11 @@ describe('appRedirects host policy', () => {
       ['/privacy', '/privacy'],
       ['/contact', '/contact'],
       ['/sitemap.xml', '/sitemap.xml'],
+      ['/pricing', '/pricing'],
+      ['/live', '/live'],
+      ['/live/inquire', '/live/inquire'],
+      ['/llms.txt', '/llms.txt'],
+      ['/robots.txt', '/robots.txt'],
     ]
     for (const [path, expectedPath] of cases) {
       const hit = locationFor(PLATFORM_HOST, path, { utm: 'newsletter', ref: '1' })
@@ -212,13 +219,22 @@ describe('appRedirects host policy', () => {
     expect(new URL(withPort!.url).searchParams.get('utm')).toBe('newsletter')
   })
 
-  it('sends platform /sitemap.xml to the www sitemap and leaves robots.txt alone', () => {
+  it('sends platform /sitemap.xml, /llms.txt, and /robots.txt to www', () => {
     const sitemap = locationFor(PLATFORM_HOST, '/sitemap.xml', { x: '1' })
     expect(sitemap?.url).toBe(`${WWW_ORIGIN}/sitemap.xml?x=1`)
     expect(sitemap?.status).toBe(308)
-    expect(locationFor(PLATFORM_HOST, '/robots.txt')).toBeNull()
+    expect(locationFor(PLATFORM_HOST, '/robots.txt')?.url).toBe(`${WWW_ORIGIN}/robots.txt`)
+    expect(locationFor(PLATFORM_HOST, '/llms.txt')?.url).toBe(`${WWW_ORIGIN}/llms.txt`)
     expect(locationFor('www.evolvedpros.com', '/sitemap.xml')).toBeNull()
     expect(locationFor('www.evolvedpros.com', '/media')).toBeNull()
+    expect(locationFor('www.evolvedpros.com', '/robots.txt')).toBeNull()
+  })
+
+  it('308s /book to the EVOLVED book page on www', () => {
+    const hit = locationFor('www.evolvedpros.com', '/book')
+    expect(hit?.url).toBe(`${WWW_ORIGIN}/evolved`)
+    expect(hit?.status).toBe(308)
+    expect(locationFor(PLATFORM_HOST, '/book')?.url).toBe(`${WWW_ORIGIN}/evolved`)
   })
 
   it('does not redirect stay-on-platform paths or the held sell pages', () => {

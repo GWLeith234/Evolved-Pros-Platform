@@ -52,7 +52,7 @@ describe('Media copy hygiene', () => {
     expect(podcast).toMatch(/title: stripEmDashCopy\(String\(chapter\.title/)
     const transforms = readFileSync(resolve(here, '../podcast/transforms.ts'), 'utf8')
     expect(transforms).toMatch(/title: stripEmDashCopy\(row\.title/)
-    expect(transforms).toMatch(/blurb: stripEmDashCopy\(row\.description/)
+    expect(transforms).toMatch(/blurb: stripEmDashCopy\(plainTextFromHtml\(row\.description/)
   })
 
   it('keeps leftover desk copy free of manifesto language and em dashes', () => {

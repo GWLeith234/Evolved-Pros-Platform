@@ -26,6 +26,8 @@ function ep(over: Partial<PublicEpisode> = {}): PublicEpisode {
     published_at: '2026-01-01T00:00:00.000Z',
     updated_at: null,
     youtube_id: 'OWpbcxVKoGg',
+    youtube_url: 'https://youtu.be/OWpbcxVKoGg',
+    audio_url: null,
     spotify_url: null,
     apple_url: null,
     duration_seconds: 3296,
@@ -66,7 +68,9 @@ describe('episodeJsonLdScript', () => {
       'BreadcrumbList',
     ])
     expect(parsed[0].name).toBe(BREAKOUT)
-    expect(parsed[0].description).toBe(`<p>show notes</p>${BREAKOUT}`)
+    // Summary HTML is stripped to plain text before JSON-LD, so tags in the
+    // stored RSS description cannot reach the script payload.
+    expect(parsed[0].description).toBe('show notes')
     expect(parsed[1].transcript).toBe(`Guest: ${BREAKOUT}`)
     const crumbs = parsed[2].itemListElement as Array<{ name: string }>
     expect(crumbs[2].name).toBe(BREAKOUT)

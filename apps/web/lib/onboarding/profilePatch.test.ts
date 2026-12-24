@@ -6,6 +6,7 @@ const filters: { column: string; value: unknown }[] = []
 
 const state = vi.hoisted(() => ({
   user: null as { id: string; email: string | null } | null,
+  profile: null as { id: string; email: string | null } | null,
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -14,6 +15,10 @@ vi.mock('@/lib/supabase/server', () => ({
       getUser: async () => ({ data: { user: state.user } }),
     },
   }),
+}))
+
+vi.mock('@/lib/auth/resolveCurrentUser', () => ({
+  resolveCurrentUser: async () => state.profile,
 }))
 
 vi.mock('@/lib/supabase/admin', () => ({
@@ -98,17 +103,20 @@ describe('PATCH /api/onboarding/profile', () => {
     writes.length = 0
     filters.length = 0
     state.user = { id: 'auth-1', email: 'member@example.com' }
+    state.profile = { id: 'public-1', email: 'member@example.com' }
   })
 
   it('returns 401 when there is no session', async () => {
     state.user = null
+    state.profile = null
     const res = await patch(JSON.stringify({ display_name: 'Ada' }))
     expect(res.status).toBe(401)
     expect(writes).toEqual([])
   })
 
-  it('returns 401 when the session has no email and does not write', async () => {
-    state.user = { id: 'auth-1', email: null }
+  it('returns 401 when the profile lookup misses and does not write a body email', async () => {
+    state.user = { id: 'auth-1', email: 'member@example.com' }
+    state.profile = null
     const res = await patch(JSON.stringify({ display_name: 'Ada', email: 'member@example.com' }))
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -214,7 +222,7 @@ describe('PATCH /api/onboarding/profile', () => {
     }])
   })
 
-  it('scopes the write to the session email and never a body value', async () => {
+  it('scopes the write to the public profile id and never a body value', async () => {
     const res = await patch(JSON.stringify({
       id: 'other-user',
       email: 'other@example.com',
@@ -222,6 +230,6 @@ describe('PATCH /api/onboarding/profile', () => {
     }))
     expect(res.status).toBe(200)
     expect(writes).toEqual([{ display_name: 'Ada' }])
-    expect(filters).toEqual([{ column: 'email', value: 'member@example.com' }])
+    expect(filters).toEqual([{ column: 'id', value: 'public-1' }])
   })
 })

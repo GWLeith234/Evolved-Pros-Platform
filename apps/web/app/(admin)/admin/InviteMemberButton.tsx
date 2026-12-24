@@ -10,7 +10,7 @@ type Tier = 'community' | 'vip' | 'pro'
 const TIER_LABEL: Record<Tier, string> = {
   community: 'Community',
   vip:       'VIP',
-  pro:       'Professional',
+  pro:       'The Evolved Pros 99',
 }
 
 const TIER_BORDER: Record<Tier, string> = {

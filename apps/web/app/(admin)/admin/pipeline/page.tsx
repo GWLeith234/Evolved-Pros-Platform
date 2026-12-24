@@ -93,7 +93,7 @@ export default async function AdminPipelinePage() {
     } else if (recentProIds.has(m.id)) {
       stage = 'closed'; stageNote = 'Upgraded to Pro'
     } else if (pillar4Users.has(m.id) && m.tier === 'vip') {
-      stage = 'upgrade_ready'; stageNote = 'Hit P4. Ready for Professional'
+      stage = 'upgrade_ready'; stageNote = 'Hit P4. Ready for The Evolved Pros 99'
     } else if (m.tier === 'vip' && (engLvl === 'Med' || engLvl === 'High')) {
       stage = 'engaged'; stageNote = 'VIP. Active'
     } else {

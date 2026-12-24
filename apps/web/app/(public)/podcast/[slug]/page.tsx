@@ -15,7 +15,6 @@ import {
   getEpisodeBySlug,
   getPublishedEpisodes,
   getPodcastSponsorPool,
-  ytThumb,
   summaryText,
   transcriptParagraphs,
   hasSegments,
@@ -23,6 +22,7 @@ import {
   formatTimestamp,
   youtubeTimestampUrl,
   episodePosterUrl,
+  episodeShareImageUrl,
 } from '@/lib/podcast/public'
 import { publicPageMetadata } from '@/lib/seo/canonical'
 import { fitDocumentTitle } from '@/lib/seo/documentTitle'
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!ep) notFound()
   const title = fitDocumentTitle(ep.title, null, ep.slug)
   const description = summaryText(ep) || `${ep.title}${ep.guest_name ? ` with ${ep.guest_name}` : ''} on ${SERIES_NAME}.`
-  const image = ytThumb(ep.youtube_id, 'max')
+  const image = episodeShareImageUrl(ep)
   return publicPageMetadata(`/podcast/${ep.slug}`, {
     title,
     description,
@@ -111,7 +111,14 @@ export default async function PublicEpisodePage({ params }: Props) {
           </p>
         </header>
 
-        {/* Player */}
+        {/* Player: audio whenever audio_url is set; YouTube whenever an id resolves. */}
+        {ep.audio_url ? (
+          <div className="mb-6">
+            <audio controls preload="metadata" src={ep.audio_url} className="w-full">
+              Your browser does not support the audio player.
+            </audio>
+          </div>
+        ) : null}
         {ep.youtube_id ? (
           <div className="mb-6">
             <YouTubeFacade
@@ -121,6 +128,16 @@ export default async function PublicEpisodePage({ params }: Props) {
               posterUrl={episodePosterUrl(ep)}
               posterObjectPosition={posterPos}
               playButtonPlacement={posterPos !== '50% 50%' ? 'corner' : 'center'}
+            />
+          </div>
+        ) : episodePosterUrl(ep) ? (
+          <div className="mb-6 overflow-hidden rounded-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={episodePosterUrl(ep) as string}
+              alt=""
+              className="block h-auto w-full object-cover"
+              style={{ aspectRatio: '16 / 9', objectPosition: posterPos }}
             />
           </div>
         ) : null}

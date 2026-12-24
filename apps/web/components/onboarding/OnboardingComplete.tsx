@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { readFailedApiMessage } from '@/lib/onboarding/onboardingStepClient'
 
 interface Props {
   displayName: string
@@ -11,33 +12,43 @@ const TEAL = '#0ABFA3'
 // Land members in Foundation immediately — first lesson of first course.
 const FIRST_COURSE_HREF = '/academy/foundation'
 
-async function finish(destination: string) {
-  await fetch('/api/onboarding/complete', { method: 'PATCH' })
-  window.location.href = destination
-}
-
 export function OnboardingComplete({ displayName }: Props) {
   const [loading, setLoading] = useState<'academy' | 'community' | 'home' | 'scoreboard' | null>(null)
+  const [finishError, setFinishError] = useState<string | null>(null)
+
+  async function finish(destination: string, which: 'academy' | 'community' | 'home' | 'scoreboard') {
+    setLoading(which)
+    setFinishError(null)
+    try {
+      const res = await fetch('/api/onboarding/complete', { method: 'PATCH' })
+      const message = await readFailedApiMessage(res, 'Could not finish onboarding.')
+      if (message) {
+        setFinishError(message)
+        setLoading(null)
+        return
+      }
+      window.location.href = destination
+    } catch {
+      setFinishError('Could not finish onboarding.')
+      setLoading(null)
+    }
+  }
 
   async function handleAcademy() {
-    setLoading('academy')
-    await finish(FIRST_COURSE_HREF)
+    await finish(FIRST_COURSE_HREF, 'academy')
   }
 
   async function handleCommunity() {
-    setLoading('community')
-    await finish('/community')
+    await finish('/community', 'community')
   }
 
   async function handleHome() {
-    setLoading('home')
-    await finish('/home')
+    await finish('/home', 'home')
   }
 
   /** Scoreboard / Daily Pulse now lives on Home (Goals → Home consolidation). */
   async function handleScoreboard() {
-    setLoading('scoreboard')
-    await finish('/home')
+    await finish('/home', 'scoreboard')
   }
 
   return (
@@ -128,6 +139,20 @@ export function OnboardingComplete({ displayName }: Props) {
       }}>
         Foundation · Identity · Mental · Strategy · Accountability · Execution
       </p>
+
+      {finishError && (
+        <p
+          role="alert"
+          style={{
+            fontFamily: 'Barlow, sans-serif',
+            fontSize: '12px',
+            color: '#ef0e30',
+            margin: '0 0 12px',
+          }}
+        >
+          {finishError}
+        </p>
+      )}
 
       {/* Primary — straight into Foundation */}
       <button

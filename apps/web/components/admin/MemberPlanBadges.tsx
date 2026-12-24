@@ -36,7 +36,7 @@ export function MemberPlanBadges({
               key="guest"
               className={pillClass}
               style={{ backgroundColor: GUEST_BADGE.bg, color: GUEST_BADGE.color, border: `1px solid ${GUEST_BADGE.border}` }}
-              title="Podcast/keynote guest — comped Professional access, excluded from MRR"
+              title="Podcast/keynote guest, comped The Evolved Pros 99 access, excluded from MRR"
             >
               {badge.label}
             </span>
