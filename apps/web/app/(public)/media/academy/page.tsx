@@ -16,6 +16,16 @@ import { pickAcademySponsors } from '@/lib/sponsors/partners'
 import { adMatchesSurface } from '@/lib/ads/iab'
 import { ACADEMY_CARDS_PER_AD, interleaveAds } from '@/lib/ads/rhythm'
 import type { SponsorAd } from '@/components/home/HomeSponsorAd'
+import {
+  MASTER_SALES_SERIES_PATH,
+  isMasterSalesSeriesCourse,
+  mediaAcademyCourseBadge,
+  mediaAcademyCourseKicker,
+  mediaAcademyLockCopy,
+  mediaAcademyPreviewFallback,
+  mediaAcademyPreviewHeader,
+  mediaAcademyUnlockHref,
+} from '@/lib/academy/masterSalesSeries'
 
 export const revalidate = 300
 
@@ -117,9 +127,16 @@ export default async function MediaAcademyPage() {
   const courseChunks = interleaveAds(allCourses, courseAds, ACADEMY_CARDS_PER_AD, { trailing: true })
 
   const coursePillar = featured?.courses?.pillar_number ?? null
+  const courseSlug = featured?.courses?.slug ?? null
   const courseTitle = featured?.courses?.title ?? 'Course'
+  const featuredSeries = { slug: courseSlug, pillarNumber: coursePillar }
   const rawPreview = featured?.description ? stripMarkdown(featured.description).slice(0, 400) : ''
-  const previewText = rawPreview || (featured ? `This lesson covers key concepts in the ${pillarName(coursePillar)} pillar of the EVOLVED Architecture\u2122.` : '')
+  const previewText = rawPreview || (featured
+    ? mediaAcademyPreviewFallback({
+        ...featuredSeries,
+        pillarLabel: pillarName(coursePillar),
+      })
+    : '')
   const schemas = mediaSectionCollectionSchemas({
     path: MEDIA_ACADEMY_COLLECTION.path,
     name: MEDIA_ACADEMY_COLLECTION.name,
@@ -150,7 +167,10 @@ export default async function MediaAcademyPage() {
           {/* Header bar */}
           <div style={{ backgroundColor: 'var(--media-ink)', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontFamily: 'var(--font-condensed)', fontWeight: 700, fontSize: 10, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Academy Preview · {pillarName(coursePillar)} Pillar
+              {mediaAcademyPreviewHeader({
+                ...featuredSeries,
+                pillarLabel: pillarName(coursePillar),
+              })}
             </span>
             <span style={{ fontFamily: 'var(--font-condensed)', fontWeight: 700, fontSize: 9, color: 'var(--brand-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', backgroundColor: 'rgba(201,168,76,0.15)', padding: '2px 8px', borderRadius: 2 }}>
               Free this week
@@ -178,10 +198,13 @@ export default async function MediaAcademyPage() {
                 Lesson continues inside
               </p>
               <p style={{ fontSize: 11, color: 'rgba(43,58,90,0.5)', fontFamily: 'var(--font-body)', lineHeight: 1.5, margin: '0 0 12px' }}>
-                Join Evolved Pros to access all lessons in the {pillarName(coursePillar)} pillar, plus 5 more pillars, live events, and the full community.
+                {mediaAcademyLockCopy({
+                  ...featuredSeries,
+                  pillarLabel: pillarName(coursePillar),
+                })}
               </p>
               <Link
-                href="/pricing"
+                href={mediaAcademyUnlockHref(featuredSeries)}
                 style={{ display: 'inline-block', fontFamily: 'var(--font-condensed)', fontWeight: 700, fontSize: 12, color: '#fff', backgroundColor: 'var(--brand-red)', padding: '8px 20px', borderRadius: 3, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.04em' }}
               >
                 Unlock full lesson →
@@ -216,20 +239,49 @@ export default async function MediaAcademyPage() {
                   const pNum = c.pillar_number ?? 1
                   const gradient = PILLAR_GRADIENTS[pNum] ?? PILLAR_GRADIENTS[1]
                   const lessonCount = countMap.get(c.id) ?? 0
-                  return (
-                    <div key={c.id} style={{ backgroundColor: '#fff', border: '1px solid var(--paper-line)', borderRadius: 4, overflow: 'hidden' }}>
+                  const seriesRef = { slug: c.slug, pillarNumber: c.pillar_number }
+                  const isSeries = isMasterSalesSeriesCourse(seriesRef)
+                  const cardStyle = {
+                    backgroundColor: '#fff',
+                    border: '1px solid var(--paper-line)',
+                    borderRadius: 4,
+                    overflow: 'hidden' as const,
+                  }
+                  const cardBody = (
+                    <>
                       <div style={{ aspectRatio: '16/9', background: gradient }} />
                       <div style={{ padding: '9px 10px 11px' }}>
                         <p style={{ fontSize: 8, fontWeight: 700, fontFamily: 'var(--font-condensed)', textTransform: 'uppercase', letterSpacing: '0.06em', color: pillarColor(c.pillar_number), marginBottom: 3 }}>
-                          {pillarName(c.pillar_number)} · {lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}
+                          {mediaAcademyCourseKicker({
+                            ...seriesRef,
+                            pillarLabel: pillarName(c.pillar_number),
+                            lessonCount,
+                          })}
                         </p>
                         <p style={{ fontFamily: 'var(--font-condensed)', fontWeight: 800, fontSize: 14, color: 'var(--media-ink)', lineHeight: 1.25, margin: '0 0 6px' }}>
                           {c.title}
                         </p>
                         <span style={{ fontSize: 8, fontWeight: 700, fontFamily: 'var(--font-condensed)', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(43,58,90,0.35)', backgroundColor: 'rgba(43,58,90,0.06)', padding: '2px 6px', borderRadius: 2 }}>
-                          🔒 Members only
+                          {mediaAcademyCourseBadge(seriesRef)}
                         </span>
                       </div>
+                    </>
+                  )
+                  if (isSeries) {
+                    return (
+                      <Link
+                        key={c.id}
+                        href={MASTER_SALES_SERIES_PATH}
+                        aria-label={`${c.title}, Academy Series, ${lessonCount} ${lessonCount === 1 ? 'lesson' : 'lessons'}, Module 1 free`}
+                        style={{ ...cardStyle, display: 'block', textDecoration: 'none', color: 'inherit' }}
+                      >
+                        {cardBody}
+                      </Link>
+                    )
+                  }
+                  return (
+                    <div key={c.id} style={cardStyle}>
+                      {cardBody}
                     </div>
                   )
                 })}
