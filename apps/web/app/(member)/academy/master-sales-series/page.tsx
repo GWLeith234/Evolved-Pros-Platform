@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { loginHrefFor } from '@/lib/auth/gatedIntent'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
@@ -9,6 +9,8 @@ import { MasterSalesBridgeCard } from '@/components/academy/MasterSalesBridgeCar
 import {
   MASTER_SALES_SERIES_PATH,
   MASTER_SALES_SERIES_TITLE,
+  canViewMasterSalesContent,
+  isMasterSalesAdminRole,
   MSS_MODULES,
   MSS_PRICE_FREE,
   MSS_PRICE_PRO,
@@ -40,8 +42,24 @@ export default async function MasterSalesSeriesPage() {
   if (!profile) redirect(loginHrefFor(MASTER_SALES_SERIES_PATH))
 
   const course = await fetchMasterSalesCourse()
+  const isAdmin = isMasterSalesAdminRole(profile.role)
+  if (!canViewMasterSalesContent({
+    role: profile.role,
+    coursePublished: course?.is_published,
+  })) {
+    notFound()
+  }
+
   const dbLessons = course ? await fetchMasterSalesLessons() : []
-  const lessons = dbLessons.length > 0 ? dbLessons : catalogFallbackLessons()
+  const visibleLessons = isAdmin
+    ? dbLessons
+    : dbLessons.filter(lesson => lesson.is_published)
+  const lessons = visibleLessons.length > 0
+    ? visibleLessons
+    : isAdmin
+      ? catalogFallbackLessons()
+      : []
+  if (!isAdmin && lessons.length === 0) notFound()
   const progress = await fetchMasterSalesProgress(
     profile.id,
     lessons.filter(l => !l.id.startsWith('catalog-')).map(l => l.id),

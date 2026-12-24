@@ -13,6 +13,8 @@ import {
   MASTER_SALES_SERIES_PATH,
   MASTER_SALES_SERIES_SLUG,
   MASTER_SALES_SERIES_TITLE,
+  canViewMasterSalesContent,
+  isMasterSalesAdminRole,
   MSS_CATALOG,
   MSS_PRICE_VIP,
   catalogLesson,
@@ -61,9 +63,20 @@ export default async function MasterSalesLessonPage({ params }: Props) {
 
   const loaded = await fetchMasterSalesLesson(params.moduleSlug, params.lessonSlug)
   const course = loaded?.course ?? (await fetchMasterSalesCourse())
-  const fallback = catalogFallbackLessons().find(l => l.slug === params.lessonSlug) ?? null
+  const isAdmin = isMasterSalesAdminRole(profile.role)
+  if (!canViewMasterSalesContent({
+    role: profile.role,
+    coursePublished: course?.is_published,
+    lessonPublished: loaded?.lesson.is_published,
+  })) {
+    notFound()
+  }
+  const fallback = isAdmin
+    ? catalogFallbackLessons().find(l => l.slug === params.lessonSlug) ?? null
+    : null
   const lesson = loaded?.lesson ?? fallback
   if (!lesson) notFound()
+  if (!isAdmin && !lesson.is_published) notFound()
 
   const open = canOpenSeriesLesson({
     tier: profile.tier,
@@ -75,7 +88,8 @@ export default async function MasterSalesLessonPage({ params }: Props) {
   })
 
   const dbLessons = course ? await fetchMasterSalesLessons() : []
-  const sequence = (dbLessons.length > 0 ? dbLessons : catalogFallbackLessons())
+  const publishedLessons = isAdmin ? dbLessons : dbLessons.filter(row => row.is_published)
+  const sequence = (publishedLessons.length > 0 ? publishedLessons : isAdmin ? catalogFallbackLessons() : [])
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order)
   const idx = sequence.findIndex(l => l.slug === lesson.slug)

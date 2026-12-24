@@ -15,6 +15,7 @@ type Profile = {
   id: string
   tier: string
   tier_status: string | null
+  role?: string | null
 }
 
 type LessonRow = {
@@ -23,7 +24,9 @@ type LessonRow = {
   title: string
   is_published: boolean
   sort_order: number
-  course: { slug: string; pillar_number: number; required_tier: string } | null
+  module_number?: number | null
+  required_tier?: string | null
+  course: { slug: string; pillar_number: number; required_tier: string; is_published?: boolean } | null
 }
 
 const state = vi.hoisted(() => ({
@@ -222,6 +225,70 @@ describe('POST /api/lessons/[lessonId]/progress', () => {
     expect(await res.json()).toEqual({ error: 'Lesson not found' })
     expect(state.writes).toEqual([])
     expect(state.pointAwards).toEqual([])
+  })
+
+  it('returns 404 when a non-admin writes progress on an unpublished series lesson', async () => {
+    state.profile = { id: USER_ID, tier: 'vip', tier_status: 'active', role: 'member' }
+    state.lesson = lesson({
+      title: 'The Perfect Sales Day',
+      is_published: false,
+      module_number: 1,
+      required_tier: 'community',
+      course: {
+        slug: 'master-sales-series',
+        pillar_number: 100,
+        required_tier: 'community',
+        is_published: false,
+      },
+    })
+
+    const res = await call()
+
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({ error: 'Lesson not found' })
+    expect(state.writes).toEqual([])
+  })
+
+  it('records a published series lesson for a signed-in community member', async () => {
+    state.profile = { id: USER_ID, tier: 'community', tier_status: 'active', role: 'member' }
+    state.lesson = lesson({
+      title: 'The Perfect Sales Day',
+      is_published: true,
+      module_number: 1,
+      required_tier: 'community',
+      course: {
+        slug: 'master-sales-series',
+        pillar_number: 100,
+        required_tier: 'community',
+        is_published: true,
+      },
+    })
+
+    const res = await call()
+
+    expect(res.status).toBe(200)
+    expect(state.writes).toHaveLength(1)
+  })
+
+  it('lets an admin preview progress on an unpublished series lesson', async () => {
+    state.profile = { id: USER_ID, tier: 'pro', tier_status: 'active', role: 'admin' }
+    state.lesson = lesson({
+      title: 'The Perfect Sales Day',
+      is_published: false,
+      module_number: 1,
+      required_tier: 'community',
+      course: {
+        slug: 'master-sales-series',
+        pillar_number: 100,
+        required_tier: 'community',
+        is_published: false,
+      },
+    })
+
+    const res = await call()
+
+    expect(res.status).toBe(200)
+    expect(state.writes).toHaveLength(1)
   })
 
   it('returns 401 when nobody is signed in', async () => {

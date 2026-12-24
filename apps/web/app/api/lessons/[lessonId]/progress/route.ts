@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { notifyCourseUnlock } from '@/lib/notifications/create'
 import { canOpenLesson, canOpenSeriesLesson, MASTER_SALES_SERIES_SLUG } from '@/lib/entitlements'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
+import { canViewMasterSalesContent } from '@/lib/academy/masterSalesSeries'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,20 +41,32 @@ export async function POST(
   // the URL is not enough: the caller has to be allowed to open that lesson.
   const { data: lesson } = await adminClient
     .from('lessons')
-    .select('id, course_id, title, is_published, sort_order, module_number, required_tier, course:courses(slug, pillar_number, required_tier)')
+    .select('id, course_id, title, is_published, sort_order, module_number, required_tier, course:courses(slug, pillar_number, required_tier, is_published)')
     .eq('id', params.lessonId)
     .single()
 
   const courseRel = (lesson as {
     course?:
-      | { required_tier?: string | null; slug?: string | null; pillar_number?: number | null }
-      | { required_tier?: string | null; slug?: string | null; pillar_number?: number | null }[]
+      | { required_tier?: string | null; slug?: string | null; pillar_number?: number | null; is_published?: boolean | null }
+      | { required_tier?: string | null; slug?: string | null; pillar_number?: number | null; is_published?: boolean | null }[]
       | null
   } | null)?.course
   const courseRow = Array.isArray(courseRel) ? courseRel[0] : courseRel
   const isSeries = courseRow?.slug === MASTER_SALES_SERIES_SLUG
 
-  if (!lesson || (!lesson.is_published && !isSeries)) {
+  if (!lesson) {
+    return NextResponse.json({ error: 'Lesson not found' }, { status: 404 })
+  }
+
+  if (isSeries) {
+    if (!canViewMasterSalesContent({
+      role: profile.role,
+      coursePublished: courseRow?.is_published,
+      lessonPublished: lesson.is_published,
+    })) {
+      return NextResponse.json({ error: 'Lesson not found' }, { status: 404 })
+    }
+  } else if (!lesson.is_published) {
     return NextResponse.json({ error: 'Lesson not found' }, { status: 404 })
   }
 

@@ -126,6 +126,30 @@ export function parseModuleSlug(slug: string | null | undefined): MssModuleNumbe
   return Number(match[1]) as MssModuleNumber
 }
 
+/** Admin preview only. Non-admins never see unpublished series content. */
+export function isMasterSalesAdminRole(role: string | null | undefined): boolean {
+  return (role ?? '').trim().toLowerCase() === 'admin'
+}
+
+export function canShowMasterSalesCard(opts: {
+  role?: string | null
+  coursePublished?: boolean | null
+}): boolean {
+  if (opts.coursePublished === true) return true
+  return isMasterSalesAdminRole(opts.role)
+}
+
+export function canViewMasterSalesContent(opts: {
+  role?: string | null
+  coursePublished?: boolean | null
+  lessonPublished?: boolean | null
+}): boolean {
+  if (isMasterSalesAdminRole(opts.role)) return true
+  if (opts.coursePublished !== true) return false
+  if (opts.lessonPublished != null && opts.lessonPublished !== true) return false
+  return true
+}
+
 export function parseLessonSlug(slug: string | null | undefined): number | null {
   const match = /^lesson-(\d{2})$/.exec(slug ?? '')
   if (!match) return null
