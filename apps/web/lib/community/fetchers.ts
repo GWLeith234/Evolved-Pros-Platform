@@ -6,15 +6,6 @@ import type { Channel, Post, LeaderboardEntry, MemberSummary, CommunityAd, Weekl
 
 type SB = SupabaseClient<Database>
 
-export async function fetchCurrentUserProfile(supabase: SB, userId: string) {
-  const { data } = await adminClient
-    .from('users')
-    .select('display_name, full_name, avatar_url, tier, points, role, current_pillar')
-    .eq('id', userId)
-    .maybeSingle()
-  return data
-}
-
 export async function fetchChannels(supabase: SB): Promise<Channel[]> {
   const { data } = await supabase
     .from('channels')

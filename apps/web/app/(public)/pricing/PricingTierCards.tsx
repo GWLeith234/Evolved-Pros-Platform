@@ -67,8 +67,7 @@ export function PricingTierCards({
     // Copy + feature lists only — checkout wiring below is untouched.
     {
       name: 'Community',
-      fixedPrice: 'Free',
-      fixedPeriod: 'forever',
+      fixedPrice: '$0 USD',
       badge: 'Community',
       badgeColor: '#60A5FA',
       tagline: 'Everything but the curriculum',
@@ -175,8 +174,8 @@ export function PricingTierCards({
     if (t.fixedPrice || !t.priceKey) return null
     const p = pricing[t.priceKey]
     return {
-      monthly: `$${p.monthly.toLocaleString('en-US')}`,
-      annual: typeof p.annual === 'number' ? `$${p.annual.toLocaleString('en-US')}` : null,
+      monthly: `$${p.monthly.toLocaleString('en-US')} USD/mo`,
+      annual: typeof p.annual === 'number' ? `$${p.annual.toLocaleString('en-US')} USD` : null,
     }
   }
 
@@ -243,6 +242,15 @@ export function PricingTierCards({
                   : '1px solid rgba(245,240,232,0.06)',
               }}
             >
+              {(tier.tierKey === 'vip' || tier.tierKey === 'pro') && (
+                <p
+                  className="font-condensed font-bold uppercase tracking-[0.14em] text-[11px] mb-3"
+                  style={{ color: 'var(--brand-gold)' }}
+                >
+                  Become a member today
+                </p>
+              )}
+
               {/* Badge */}
               <div className="mb-4 flex items-center gap-2">
                 <span
@@ -293,9 +301,6 @@ export function PricingTierCards({
                     <div className={showAnnual ? 'ep-price-monthly' : undefined}>
                       <span className="font-display font-bold text-3xl" style={{ color: '#F5F0E8' }}>
                         {catalogue!.monthly}
-                      </span>
-                      <span className="font-body text-sm ml-1" style={{ color: 'rgba(245,240,232,0.4)' }}>
-                        /month
                       </span>
                       {showAnnual && catalogue!.annual ? (
                         <p

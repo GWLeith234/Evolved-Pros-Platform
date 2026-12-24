@@ -9,8 +9,8 @@
 import { TIERS } from '@/lib/pricing'
 
 export const FIT_VIP_MONTHLY = TIERS.vip.monthly
-export const FIT_VIP_PILL = `VIP $${FIT_VIP_MONTHLY}`
-export const FIT_UNLOCKS_LINE = `Unlocks at VIP $${FIT_VIP_MONTHLY}`
+export const FIT_VIP_PILL = `VIP $${FIT_VIP_MONTHLY} USD`
+export const FIT_UNLOCKS_LINE = `Unlocks at VIP $${FIT_VIP_MONTHLY} USD`
 export const FIT_UPGRADE_CTA = 'Upgrade to VIP'
 export const FIT_JOIN_CTA = 'Join free'
 export const FIT_NEXT_LABEL = 'Next'

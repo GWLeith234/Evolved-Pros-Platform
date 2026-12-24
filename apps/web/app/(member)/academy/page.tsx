@@ -8,6 +8,9 @@ import { AcademyMobileProgress } from '@/components/academy/AcademyMobileProgres
 
 export const metadata: Metadata = { title: 'Academy — Evolved Pros' }
 import { CourseCard } from '@/components/academy/CourseCard'
+import { MasterSalesSeriesCard } from '@/components/academy/MasterSalesSeriesCard'
+import { fetchMasterSalesCourse } from '@/lib/academy/fetchMasterSales'
+import { canShowMasterSalesCard } from '@/lib/academy/masterSalesSeries'
 import { AcademyArchitectureCard } from '@/components/academy/AcademyArchitectureCard'
 import { IabAdvertisementSlot } from '@/components/ads/IabImageAd'
 import {
@@ -59,6 +62,11 @@ export default async function AcademyPage() {
   // by email above), NOT the auth session uid — passing user.id here zeroed
   // every pillar % for accounts where the two UUIDs diverge.
   const courses = await fetchCoursesWithProgress(supabase, profile?.id ?? user.id, profile?.tier as 'community' | 'vip' | 'pro' | null | undefined)
+  const masterSalesCourse = await fetchMasterSalesCourse()
+  const showMasterSalesCard = canShowMasterSalesCard({
+    role: profile?.role,
+    coursePublished: masterSalesCourse?.is_published,
+  })
 
   const totalLessons = courses.reduce((s, c) => s + (c.totalLessons ?? 0), 0)
   const completedLessons = courses.reduce((s, c) => s + c.completedLessons, 0)
@@ -122,10 +130,14 @@ export default async function AcademyPage() {
         courses={courses}
         userTier={profile?.tier ?? null}
         overallPct={overallPct}
+        showMasterSales={showMasterSalesCard}
       />
 
       <div className="px-4 md:px-8 py-6 sm:py-8">
         <div className="ep-stack">
+          {showMasterSalesCard ? (
+            <MasterSalesSeriesCard preview={masterSalesCourse?.is_published !== true} />
+          ) : null}
           {chunks.map((chunk, idx) =>
             chunk.kind === 'ad' ? (
               <AcademyAdBreak key={`${chunk.ad.id}-${idx}`} unit={chunk.ad} />

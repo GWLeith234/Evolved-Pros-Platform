@@ -175,7 +175,7 @@ describe('/evolved JSON-LD', () => {
     expect(EVOLVED_BOOK_NAME).toBe('EVOLVED')
     expect(EVOLVED_AUTHOR_NAME).toBe('George Leith')
     expect(EVOLVED_COVER_ALT).toBe('EVOLVED by George Leith')
-    expect(EVOLVED_PAGE_TITLE).toBe('EVOLVED \u2014 George Leith')
+    expect(EVOLVED_PAGE_TITLE).toBe('EVOLVED | George Leith')
     expect(EVOLVED_PAGE_DESCRIPTION).toBe(
       'Get the book. Leave your name for the EVOLVED preorder list. No charge, no membership.',
     )
@@ -237,11 +237,11 @@ describe('/terms JSON-LD', () => {
       about: { '@id': ORGANIZATION_ID },
       breadcrumb: { '@id': `${url}#breadcrumb` },
     })
-    expect(TERMS_PAGE_TITLE).toBe('Terms of Service \u2014 Evolved Pros')
+    expect(TERMS_PAGE_TITLE).toBe('Terms of Service | Evolved Pros')
     expect(TERMS_PAGE_DESCRIPTION).toBe(
       'The terms that govern membership and use of the Evolved Pros platform, operated by GWLeith Revenue Growth Solutions.',
     )
-    expect(PRIVACY_PAGE_TITLE).toBe('Privacy Policy \u2014 Evolved Pros')
+    expect(PRIVACY_PAGE_TITLE).toBe('Privacy Policy | Evolved Pros')
   })
 })
 

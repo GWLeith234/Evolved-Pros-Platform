@@ -1,33 +1,21 @@
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 export const dynamic = 'force-dynamic'
-
-// RLS-FIX helper: resolve public.users.id by email (auth.uid() ≠ public.users.id).
-async function resolveUserId(email: string): Promise<string | null> {
-  const { data } = await adminClient
-    .from('users')
-    .select('id')
-    .eq('email', email)
-    .single()
-  return data?.id ?? null
-}
 
 export async function GET(
   _req: Request,
   { params }: { params: { lessonId: string } },
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const userId = (await resolveUserId(user.email)) ?? user.id
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { data } = await adminClient
     .from('lesson_progress')
     .select('notes, updated_at')
-    .eq('user_id', userId)
+    .eq('user_id', profile.id)
     .eq('lesson_id', params.lessonId)
     .single()
 
@@ -38,9 +26,8 @@ export async function PATCH(
   req: Request,
   { params }: { params: { lessonId: string } },
 ) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() as { notes?: string }
   const notes = body.notes ?? ''
@@ -52,12 +39,10 @@ export async function PATCH(
     return NextResponse.json({ error: 'Notes too long (max 10,000 chars)' }, { status: 400 })
   }
 
-  const userId = (await resolveUserId(user.email)) ?? user.id
-
   const { data, error } = await adminClient
     .from('lesson_progress')
     .upsert({
-      user_id: userId,
+      user_id: profile.id,
       lesson_id: params.lessonId,
       notes,
       updated_at: new Date().toISOString(),

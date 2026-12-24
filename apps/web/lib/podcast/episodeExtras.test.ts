@@ -37,6 +37,8 @@ function ep(over: Partial<PublicEpisode> = {}): PublicEpisode {
     published_at: '2026-01-01T00:00:00.000Z',
     updated_at: null,
     youtube_id: 'OWpbcxVKoGg',
+    youtube_url: 'https://youtu.be/OWpbcxVKoGg',
+    audio_url: null,
     spotify_url: null,
     apple_url: null,
     duration_seconds: 3296,

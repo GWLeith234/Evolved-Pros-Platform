@@ -4,6 +4,7 @@ export const maxDuration = 60
 import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { requireAdminApi } from '@/lib/admin/helpers'
+import { clientSafeError } from '@/lib/http/clientError'
 import { XMLParser } from 'fast-xml-parser'
 import {
   buildDraftEpisodeRow,
@@ -49,8 +50,10 @@ export async function POST() {
     }
     xml = await res.text()
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
-    return NextResponse.json({ error: `RSS fetch error: ${msg}` }, { status: 502 })
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/admin/podcast/sync] fetch', err, 'RSS fetch failed.') },
+      { status: 502 },
+    )
   }
 
   const parser = new XMLParser({
@@ -64,8 +67,10 @@ export async function POST() {
   try {
     parsed = parser.parse(xml) as RssPayload
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
-    return NextResponse.json({ error: `XML parse error: ${msg}` }, { status: 502 })
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/admin/podcast/sync] parse', err, 'Could not parse the podcast feed.') },
+      { status: 502 },
+    )
   }
 
   const channel = parsed.rss?.channel

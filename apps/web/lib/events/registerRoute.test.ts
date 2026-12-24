@@ -182,6 +182,10 @@ vi.mock('@/lib/resend/emails/event-confirmation', () => ({
   sendEventConfirmationEmail: vi.fn(() => Promise.resolve()),
 }))
 
+vi.mock('@/lib/auth/resolveCurrentUser', () => ({
+  resolveCurrentUser: async () => state.profile,
+}))
+
 import { DELETE, POST } from '@/app/api/events/[eventId]/register/route'
 import { sendEventConfirmationEmail } from '@/lib/resend/emails/event-confirmation'
 
@@ -233,6 +237,7 @@ describe('POST /api/events/[eventId]/register', () => {
 
   it('returns 401 without a session and does not write', async () => {
     state.user = null
+    state.profile = null
     const res = await register()
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -362,6 +367,7 @@ describe('DELETE /api/events/[eventId]/register', () => {
 
   it('returns 401 without a session and does not write', async () => {
     state.user = null
+    state.profile = null
     const res = await unregister()
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })

@@ -177,8 +177,8 @@ export async function LiveUpcomingDates() {
           title="Upcoming speaking events"
           kicker={
             dates.length
-              ? 'Confirmed dates first — holds underneath when we have them.'
-              : 'This is where confirmed dates and holds land — city and country on every row.'
+              ? 'Confirmed dates first, holds underneath when we have them.'
+              : 'This is where confirmed dates and holds land, city and country on every row.'
           }
         />
         <Tooltip content={SEE_EVENTS_TOOLTIP}>
@@ -241,7 +241,7 @@ export async function LiveUpcomingDates() {
             }}
           >
             When a keynote, panel, or workshop is locked, it shows up here with the city.
-            Past stages live on the map below — cities only, no long write-ups.
+            Past stages live on the map below: cities only, no long write-ups.
           </p>
           <InquireBookingButton
             className="ep-pressable ep-touch-target"
@@ -276,7 +276,7 @@ export async function LiveUpcomingDates() {
                 color: 'var(--text-2)',
               }}
             >
-              No confirmed dates yet — holds below.
+              No confirmed dates yet. Holds below.
             </p>
           )}
 
@@ -305,7 +305,7 @@ export async function LiveUpcomingDates() {
                   maxWidth: 480,
                 }}
               >
-                Penciled dates — city locked, final confirmation pending.
+                Penciled dates: city locked, final confirmation pending.
               </p>
               <DateList rows={holds} />
             </div>

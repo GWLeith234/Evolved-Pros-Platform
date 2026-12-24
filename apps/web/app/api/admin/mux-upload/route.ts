@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
+import { clientSafeError } from '@/lib/http/clientError'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,7 +29,9 @@ export async function POST() {
     })
     return NextResponse.json({ uploadUrl: upload.url, uploadId: upload.id })
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Mux upload failed'
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: clientSafeError('[POST /api/admin/mux-upload]', err, 'Mux upload failed') },
+      { status: 500 },
+    )
   }
 }

@@ -1,13 +1,13 @@
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { clientSafeError } from '@/lib/http/clientError'
 import { profilePatchUpdate } from '@/lib/onboarding/profilePatch'
 
 export async function PATCH(req: Request) {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(createClient())
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: unknown
   try {
@@ -25,14 +25,13 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true })
   }
 
-  // Service role bypasses RLS. public.users.id is its own uuid, not
-  // auth.users.id, and guest rows are inserted by email only. Match the
-  // session email. A body email or id is never the filter.
+  // Service role. public.users.id comes from resolveCurrentUser.
+  // A body email or id is never the filter.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (adminClient as any)
     .from('users')
     .update(parsed.update)
-    .eq('email', user.email)
+    .eq('id', profile.id)
 
   if (error) {
     return NextResponse.json(

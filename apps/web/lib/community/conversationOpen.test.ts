@@ -17,12 +17,13 @@ type Row = Record<string, unknown>
 
 const state = vi.hoisted(() => ({
   profile: null as { id: string; tier: string; tier_status: string | null } | null,
-  authUser: null as { id: string; email: string } | null,
+  authUser: null as { id: string; email?: string } | null,
   ors: [] as string[],
   eqs: [] as Eq[],
   inserts: [] as Row[],
   users: [] as Array<{ id: string; email: string }>,
   conversations: [] as Row[],
+  insertError: null as { message: string } | null,
 }))
 
 function match(table: string, eqs: Eq[], inserted: Row | null): Row | null {
@@ -63,6 +64,8 @@ function chain(table: string) {
     return node
   }
   node.insert = (row: Row) => {
+    state.inserts.push(row)
+    if (state.insertError) return node
     inserted = {
       id: '11111111-1111-4111-8111-111111111111',
       participant_one_id: row.participant_one_id,
@@ -70,12 +73,14 @@ function chain(table: string) {
       last_message_at: null,
       created_at: '2026-10-28T00:00:00.000Z',
     }
-    state.inserts.push(row)
     state.conversations.push(inserted)
     return node
   }
   node.maybeSingle = async () => ({ data: match(table, eqs, inserted), error: null })
   node.single = async () => {
+    if (table === 'conversations' && state.insertError) {
+      return { data: null, error: state.insertError }
+    }
     const data = match(table, eqs, inserted)
     return { data, error: data ? null : { message: 'not found' } }
   }
@@ -131,6 +136,7 @@ describe('POST /api/conversations does not read another pair', () => {
       last_message_at: '2026-10-27T00:00:00.000Z',
       created_at: '2026-10-27T00:00:00.000Z',
     }]
+    state.insertError = null
   })
 
   it('rejects a filter-breakout recipient before any conversation query', async () => {
@@ -199,5 +205,60 @@ describe('POST /api/conversations does not read another pair', () => {
     expect(res.status).toBe(403)
     expect(state.eqs).toEqual([])
     expect(state.inserts).toEqual([])
+  })
+
+  it('returns 401 when the session has no email', async () => {
+    state.authUser = { id: 'auth-sender' }
+    const res = await post({ recipientId: OTHER })
+    expect(res.status).toBe(401)
+    expect(await res.json()).toEqual({ error: 'Unauthorized' })
+    expect(state.inserts).toEqual([])
+    expect(state.eqs.filter(eq => eq.table === 'conversations')).toEqual([])
+  })
+
+  it('returns 401 when the caller cannot be resolved', async () => {
+    state.profile = null
+    const res = await post({ recipientId: OTHER })
+    expect(res.status).toBe(401)
+    expect(await res.json()).toEqual({ error: 'Unauthorized' })
+    expect(state.eqs).toEqual([])
+    expect(state.inserts).toEqual([])
+  })
+
+  it('uses the resolved public id when an email lookup would miss', async () => {
+    state.users = state.users.filter(user => user.id !== SENDER)
+    const res = await post({ recipientId: OTHER })
+    const body = await res.json()
+
+    expect(res.status).toBe(201)
+    expect(body.participant_one_id).toBe(SENDER)
+    expect(state.eqs.filter(eq => eq.column === 'email')).toEqual([])
+    expect(JSON.stringify(state.inserts)).not.toContain('auth-sender')
+  })
+
+  it('returns 422 when recipientId is empty', async () => {
+    const res = await post({ recipientId: '   ' })
+    expect(res.status).toBe(422)
+    expect(await res.json()).toEqual({ error: 'recipientId is required' })
+    expect(state.eqs.filter(eq => eq.table === 'users')).toEqual([])
+    expect(state.inserts).toEqual([])
+  })
+
+  it('returns 500 when the conversation cannot be created', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    state.insertError = {
+      message: 'duplicate key value violates unique constraint "conversations_pair_key" email secret@example.com',
+    }
+    const res = await post({ recipientId: OTHER })
+    const body = await res.json()
+
+    expect(res.status).toBe(500)
+    expect(body).toEqual({ error: 'Failed to create conversation' })
+    expect(JSON.stringify(body)).not.toContain('secret@example.com')
+    expect(JSON.stringify(body)).not.toContain(VICTIM_CONV)
+    expect(errorSpy).toHaveBeenCalled()
+    const logged = errorSpy.mock.calls.flat().map(part => JSON.stringify(part)).join(' ')
+    expect(logged).not.toContain('secret@example.com')
+    errorSpy.mockRestore()
   })
 })

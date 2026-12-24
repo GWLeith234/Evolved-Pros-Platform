@@ -18,6 +18,8 @@ describe('guest still order', () => {
   it('listing cover prefers guest_image_url over thumbnail_url', () => {
     const src = readFileSync(resolve(here, 'transforms.ts'), 'utf8')
     expect(src).toMatch(/cover:\s*allowedEpisodeStillUrl\(/)
+    expect(src).toMatch(/photo:\s*allowedEpisodeStillUrl\(/)
+    expect(src).toMatch(/youtube_id:\s*row\.youtube_id/)
   })
 })
 

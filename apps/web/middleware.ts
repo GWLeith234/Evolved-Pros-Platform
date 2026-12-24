@@ -11,6 +11,8 @@ import {
   MEDIA_SLUG_FALLBACK_CACHE,
   mediaSlugCandidate,
 } from '@/lib/media/slugRedirect'
+import { loadMiddlewareProfile } from '@/lib/auth/middlewareProfile'
+import { middlewareUsers } from '@/lib/auth/middlewareProfileQuery'
 import { anonymousWeeklyReportResponse } from '@/lib/reports/http'
 import { isWeeklyReportPath, stripTrailingSlashTarget } from '@/lib/reports/paths'
 
@@ -414,8 +416,8 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse
   }
 
-  // Single admin-client query for both role + onboarding checks.
-  // Previously this was two separate queries — consolidated to halve middleware latency.
+  // Role, beta, and onboarding gates share one public.users row.
+  // Resolve it the same way as resolveCurrentUser: auth id, then session email.
   const isAdminRoute  = ADMIN_ROUTES.some(r => pathname.startsWith(r))
   const isMemberRoute = !pathname.startsWith('/api/') && !pathname.startsWith('/admin') && !pathname.startsWith('/onboarding')
 
@@ -425,11 +427,10 @@ export async function middleware(request: NextRequest) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
-    const { data: profile } = await adminClient
-      .from('users')
-      .select('role, onboarding_completed, access_status, comp_promo_code_id')
-      .eq('email', user.email!)
-      .single()
+    const profile = await loadMiddlewareProfile(middlewareUsers(adminClient), {
+      id: user.id,
+      email: user.email,
+    })
 
     // Admin route guard — JSON 403 for /api/admin/*, redirect for /admin/*
     if (isAdminRoute && profile?.role !== 'admin') {
