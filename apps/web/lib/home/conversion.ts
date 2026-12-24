@@ -53,7 +53,7 @@ export const HOME_SECONDARY_CTA = 'See pricing'
 export const HOME_LADDER_LINE =
   'Start free. Upgrade when the Academy is the next step.'
 export const HOME_LADDER_SUB =
-  'Community is free forever. Step 2 and step 3 are there when you are ready.'
+  'Community is $0 USD forever. Step 2 and step 3 are there when you are ready.'
 
 export const HOME_NAV_LINKS = [
   { label: 'Podcast', href: '/podcast' },
@@ -81,9 +81,9 @@ export const HOME_LADDER: readonly HomeLadderCard[] = [
   {
     step: '01',
     name: 'Community',
-    price: 'FREE',
+    price: '$0 USD',
     tagline: 'Join the room.',
-    body: 'Includes Podcast, Media, LIVE and Pillar 1 Foundation. Free forever, no card.',
+    body: 'Includes Podcast, Media, LIVE and Pillar 1 Foundation. $0 USD forever, no card.',
     cta: 'Join free',
     href: JOIN_FREE_HREF,
     tone: 'primary',
@@ -92,7 +92,7 @@ export const HOME_LADDER: readonly HomeLadderCard[] = [
   {
     step: '02',
     name: 'VIP',
-    price: `$${TIERS.vip.monthly} / mo`,
+    price: `$${TIERS.vip.monthly} USD/mo`,
     tagline: 'Take the whole curriculum.',
     body: 'You are already in the room. This is the step you take on yourself: all six pillars of the Academy, the Fit library, and a monthly 45-minute mastermind.',
     cta: 'Upgrade',
@@ -104,7 +104,7 @@ export const HOME_LADDER: readonly HomeLadderCard[] = [
   {
     step: '03',
     name: 'The Evolved Pros 99',
-    price: `$${TIERS.professional.monthly} / mo`,
+    price: `$${TIERS.professional.monthly} USD/mo`,
     tagline: 'Ninety-nine seats.',
     body: 'Every second week you bring a live deal and the room pressure-tests it for ninety minutes. The member network comes with it. The room stops at 99.',
     cta: 'Take a seat',
@@ -157,7 +157,7 @@ export const HOME_ACADEMY_TOOLTIP =
 export const HOME_SIGN_IN_TOOLTIP = 'Already a member? Sign in to continue.'
 export const HOME_JOIN_FREE_TOOLTIP = 'Free community access. No card required.'
 export const HOME_SEE_PRICING_TOOLTIP =
-  'Community is free forever. See VIP and Professional when you are ready.'
+  'Community is $0 USD forever. See VIP and The Evolved Pros 99 when you are ready.'
 /** Visible Architecture band. Matches the GOLD still lettering. */
 export const HOME_ARCHITECTURE_LABEL = 'THE EVOLVED ARCHITECTURE'
 export const HOME_ARCHITECTURE_TOOLTIP =

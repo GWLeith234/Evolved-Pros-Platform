@@ -213,7 +213,7 @@ export function FriendsClient({
                 {code?.code ?? 'FRIENDSOFGEORGE'}
               </p>
               <p className="font-condensed text-[12px] mt-0.5" style={{ color: SLATE }}>
-                Grants {(code?.grants_tier ?? 'pro') === 'pro' ? 'Professional' : code?.grants_tier} · $0
+                Grants {(code?.grants_tier ?? 'pro') === 'pro' ? 'The Evolved Pros 99' : code?.grants_tier} · $0
                 {code?.max_redemptions != null ? ` · limit ${code.max_redemptions}` : ' · unlimited'}
               </p>
             </div>

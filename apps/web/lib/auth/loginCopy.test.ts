@@ -31,7 +31,7 @@ describe('LOGIN_COPY', () => {
     expect(LOGIN_COPY.signin).toEqual({
       heading: 'Welcome back.',
       submit: 'Sign In →',
-      metaTitle: 'Sign In — Evolved Pros',
+      metaTitle: 'Sign In | Evolved Pros',
     })
   })
 
@@ -43,7 +43,7 @@ describe('LOGIN_COPY', () => {
   it('gives each mode its own <title> so /join does not read "Sign In"', () => {
     expect(LOGIN_COPY.signup.metaTitle).not.toBe(LOGIN_COPY.signin.metaTitle)
     for (const mode of ['signin', 'signup'] as const) {
-      expect(LOGIN_COPY[mode].metaTitle.endsWith(' — Evolved Pros')).toBe(true)
+      expect(LOGIN_COPY[mode].metaTitle.endsWith(' | Evolved Pros')).toBe(true)
     }
   })
 })

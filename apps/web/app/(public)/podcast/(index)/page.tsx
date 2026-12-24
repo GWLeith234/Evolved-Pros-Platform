@@ -40,7 +40,7 @@ export default async function PublicPodcastIndex() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (adminClient as any)
       .from('episodes')
-      .select('id, slug, episode_number, title, description, pillar, pinned, guest_name, guest_title, guest_company, guest_image_url, thumbnail_url, duration_seconds, published_at, youtube_url')
+      .select('id, slug, episode_number, title, description, pillar, pinned, guest_name, guest_title, guest_company, guest_image_url, thumbnail_url, duration_seconds, published_at, youtube_url, youtube_id')
       .eq('is_published', true)
       .order('published_at', { ascending: false })
       .order('episode_number', { ascending: false })

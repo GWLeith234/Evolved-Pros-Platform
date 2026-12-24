@@ -4774,6 +4774,18 @@ html.light-mode .ep-media-share-btn--ghost {
   gap: 12px;
   min-width: 0;
 }
+.ep-global-nav-logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+.ep-global-nav-logo--on-dark { display: inline-flex; }
+.ep-global-nav-logo--on-light { display: none; }
+html.light-mode .ep-global-nav-logo--on-dark { display: none; }
+html.light-mode .ep-global-nav-logo--on-light { display: inline-flex; }
+.ep-force-dark .ep-global-nav-logo--on-dark { display: inline-flex; }
+.ep-force-dark .ep-global-nav-logo--on-light { display: none; }
 .ep-global-nav-list {
   display: flex;
   align-items: center;

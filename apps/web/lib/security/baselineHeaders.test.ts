@@ -53,6 +53,7 @@ describe('baseline security headers', () => {
       'https://www.youtube.com',
       'https://www.youtube-nocookie.com',
       'https://*.heygen.com',
+      'https://i.liadm.com',
       'https://*.clarity.ms',
     ]) {
       expect(csp).toContain(host)
@@ -66,6 +67,7 @@ describe('baseline security headers', () => {
     expect(csp).toMatch(/media-src[^;]*https:\/\/\*\.supabase\.co/)
     expect(csp).toMatch(/img-src[^;]*https:\/\/image\.mux\.com/)
     expect(csp).toMatch(/img-src[^;]*https:\/\/\*\.supabase\.co/)
+    expect(csp).toMatch(/img-src[^;]*https:\/\/d3t3ozftmdmh3i\.cloudfront\.net/)
   })
 
   it('allows the Datamoon pixel hosts in script, connect, and image sources', async () => {

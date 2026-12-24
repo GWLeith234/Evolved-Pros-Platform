@@ -187,7 +187,7 @@ const FIT_URL = canonicalUrl('/fit')
  * "Inquire about booking" and publishes no fee.
  */
 export const LIVE_PAGE_DESCRIPTION =
-  'High-energy keynotes, workshops, and mastermind formats. Upcoming and past speaking events worldwide — powered by the EVOLVED Architecture™.'
+  'High-energy keynotes, workshops, and mastermind formats. Upcoming and past speaking events worldwide, powered by the EVOLVED Architecture™.'
 
 function membershipOffer(name: string, price: string, billingDuration: 'P1M' | 'P1Y') {
   return {
@@ -262,14 +262,14 @@ export function pricingJsonLd() {
         {
           '@type': 'ListItem',
           position: 1,
-          item: membershipProduct('Community', 'Free forever', [
+          item: membershipProduct('Community', '$0 USD', [
             membershipOffer('Community', String(TIERS.community.monthly), 'P1M'),
           ]),
         },
         {
           '@type': 'ListItem',
           position: 2,
-          item: membershipProduct('VIP', `$${TIERS.vip.monthly} /month`, [
+          item: membershipProduct('VIP', `$${TIERS.vip.monthly} USD/mo`, [
             membershipOffer('VIP', String(TIERS.vip.monthly), 'P1M'),
             ...annualOffers('VIP', TIERS.vip.annual),
           ]),
@@ -279,7 +279,7 @@ export function pricingJsonLd() {
           position: 3,
           item: membershipProduct(
             TIER_DISPLAY_NAMES.professional,
-            `$${TIERS.professional.monthly} /month`,
+            `$${TIERS.professional.monthly} USD/mo`,
             [
               membershipOffer(
                 TIER_DISPLAY_NAMES.professional,
@@ -304,7 +304,7 @@ export const PRICING_FAQ = [
   {
     question: 'What is included in the free Community tier?',
     answer:
-      'Free forever access to the Evolved Pros community, Media desk, and daily operating principles. The Academy curriculum and coaching tiers are what you upgrade for.',
+      '$0 USD access to the Evolved Pros community, Media desk, and daily operating principles. The Academy curriculum and coaching tiers are what you upgrade for.',
   },
   {
     question: 'What is the difference between VIP ($99 USD/mo) and The Evolved Pros 99 ($849 USD/mo)?',

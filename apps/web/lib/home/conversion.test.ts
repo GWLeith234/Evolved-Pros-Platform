@@ -74,7 +74,7 @@ describe('conversion homepage locks', () => {
     expect(HOME_SIGN_IN_TOOLTIP).toBe('Already a member? Sign in to continue.')
     expect(HOME_JOIN_FREE_TOOLTIP).toBe('Free community access. No card required.')
     expect(HOME_SEE_PRICING_TOOLTIP).toBe(
-      'Community is free forever. See VIP and Professional when you are ready.',
+      'Community is $0 USD forever. See VIP and The Evolved Pros 99 when you are ready.',
     )
     expect(HOME_ARCHITECTURE_LABEL).toBe('THE EVOLVED ARCHITECTURE')
     expect(HOME_ARCHITECTURE_TOOLTIP).toBe(
@@ -118,8 +118,9 @@ describe('conversion homepage locks', () => {
       'The Evolved Pros 99',
     ])
     expect(HOME_LADDER.some(c => c.name === 'Professional')).toBe(false)
-    expect(HOME_LADDER[1]?.price).toBe('$99 / mo')
-    expect(HOME_LADDER[2]?.price).toBe('$849 / mo')
+    expect(HOME_LADDER[0]?.price).toBe('$0 USD')
+    expect(HOME_LADDER[1]?.price).toBe('$99 USD/mo')
+    expect(HOME_LADDER[2]?.price).toBe('$849 USD/mo')
     expect(HOME_LADDER[0]?.featured).toBe(true)
     expect(HOME_LADDER[1]?.featured).toBe(false)
     expect(HOME_LADDER[2]?.featured).toBe(false)

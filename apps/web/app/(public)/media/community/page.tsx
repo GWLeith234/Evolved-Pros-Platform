@@ -226,7 +226,7 @@ export default async function MediaCommunityPage() {
             letterSpacing: '0.04em',
           }}
         >
-          Join Evolved Pros — Free →
+          Join Evolved Pros - $0 USD →
         </Link>
       </div>
 

@@ -24,7 +24,7 @@ const INK = '#F5F0E8'
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
 function tierDisplayName(tier: string | null | undefined): string {
-  if (tier === 'pro') return 'Professional'
+  if (tier === 'pro') return 'The Evolved Pros 99'
   if (tier === 'vip') return 'VIP'
   if (tier === 'community') return 'Community'
   return tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : 'your new tier'

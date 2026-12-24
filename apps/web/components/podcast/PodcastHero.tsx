@@ -341,10 +341,10 @@ export function PodcastHero({ episode }: PodcastHeroProps) {
           {/* Guest row */}
           {episode.guest.name && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 24 }}>
-              {episode.guest.photo ? (
+              {episode.guest.photo || episode.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={episode.guest.photo}
+                  src={(episode.guest.photo || episode.cover) as string}
                   alt={episode.guest.name}
                   style={{ width: 40, height: 40, borderRadius: '50%', border: '2px solid var(--podcast-border-med2)', objectFit: 'cover', flexShrink: 0 }}
                 />

@@ -68,7 +68,7 @@ export function LivePastSpeaking({ pins }: { pins: SpeakingPin[] }) {
       <LiveSectionHeader
         eyebrow="The Archive"
         title="Cities on the tour"
-        kicker={`${totalCities} cities · ${totalCountries} countries — every name is a pin on the map above.`}
+        kicker={`${totalCities} cities · ${totalCountries} countries. Every name is a pin on the map above.`}
       />
 
       <div

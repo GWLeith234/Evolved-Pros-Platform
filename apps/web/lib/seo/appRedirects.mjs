@@ -10,9 +10,8 @@
  *
  * /login and /auth/callback are not in this table. Middleware 308s those
  * two paths from platform to www so the response can expire legacy
- * host-only auth cookies. Do not add /pricing, /fit, or /live here until
- * CoS says so. Move a held path into PLATFORM_TO_WWW_EXACT_PATHS to start
- * redirecting it.
+ * host-only auth cookies. /pricing, /live, /llms.txt, and /robots.txt
+ * 308 to www (George YES 2026-12-24). /fit stays held.
  *
  * Same-host aliases (/join, /signup) stay relative so they do not invent a
  * www Location. Do not use a `/:path*` pattern: it would catch /login,
@@ -27,15 +26,12 @@ export const RAILWAY_PUBLIC_HOST = 'web-production-db912.up.railway.app'
 /**
  * Public paths that stay on platform.evolvedpros.com until a CoS decision.
  *
- * These stay on platform until a CoS decision. Auth cookies are host-only
- * on www, so a hop here would not carry the session:
- *   /pricing: PricingCtaButton posts to a relative /api/stripe/checkout.
- *   /fit: reads the viewer tier from the session.
- *   /live: held with them for the same CoS decision.
+ * /fit reads the viewer tier from the session. Auth cookies are host-only
+ * on www, so a hop here would not carry the session.
  *
  * One-line change: move a path from this list into PLATFORM_TO_WWW_EXACT_PATHS.
  */
-export const PLATFORM_PUBLIC_HELD = ['/pricing', '/fit', '/live']
+export const PLATFORM_PUBLIC_HELD = ['/fit']
 
 /** Exact public paths that 308 from platform to the same path on www. */
 export const PLATFORM_TO_WWW_EXACT_PATHS = [
@@ -49,6 +45,10 @@ export const PLATFORM_TO_WWW_EXACT_PATHS = [
   '/privacy',
   '/contact',
   '/sitemap.xml',
+  '/pricing',
+  '/live',
+  '/llms.txt',
+  '/robots.txt',
 ]
 
 /**
@@ -64,6 +64,10 @@ export const PLATFORM_TO_WWW_PATTERNS = [
   {
     source: '/podcast/:path*',
     destination: `${WWW_ORIGIN}/podcast/:path*`,
+  },
+  {
+    source: '/live/:path*',
+    destination: `${WWW_ORIGIN}/live/:path*`,
   },
 ]
 
@@ -170,11 +174,15 @@ export function appRedirects() {
     { source: '/signup', destination: '/login?mode=signup', permanent: true },
 
     // /membership was a route file that client-redirected to /pricing.
-    // Config 308 keeps ?checkout= and ?tier= intact. /pricing itself is
-    // held on platform (PLATFORM_PUBLIC_HELD).
+    // Config 308 keeps ?checkout= and ?tier= intact. /pricing on platform
+    // then 308s to www (PLATFORM_TO_WWW_EXACT_PATHS).
     { source: '/membership', destination: '/pricing', permanent: true },
 
     { source: '/academy/strategy', destination: '/academy/strategic-approach', permanent: true },
+
+    // EVOLVED book page. Absolute www dest so platform /book does not 404.
+    { source: '/book', destination: `${WWW_ORIGIN}/evolved`, permanent: true },
+    { source: '/book/', destination: `${WWW_ORIGIN}/evolved`, permanent: true },
 
     ...PLATFORM_TO_WWW_EXACT_PATHS.map((path) => platformToWww(path, wwwDestination(path))),
     ...PLATFORM_TO_WWW_PATTERNS.map((rule) => platformToWww(rule.source, rule.destination)),

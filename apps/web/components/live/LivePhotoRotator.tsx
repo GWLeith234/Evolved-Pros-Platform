@@ -101,7 +101,7 @@ export function LivePhotoRotator() {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {` — ${ROTATOR_PHOTOS[idx].city}, ${ROTATOR_PHOTOS[idx].country}`}
+                  {`, ${ROTATOR_PHOTOS[idx].city}, ${ROTATOR_PHOTOS[idx].country}`}
                 </span>
               )}
             </p>

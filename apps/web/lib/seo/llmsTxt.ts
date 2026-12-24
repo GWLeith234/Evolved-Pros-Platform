@@ -15,6 +15,7 @@ import { MEDIA_KIT_DESCRIPTION, MEDIA_KIT_TITLE } from '@/lib/mediaKit/copy'
 import { EXTENSION_PRIVACY_DESCRIPTION, EXTENSION_PRIVACY_TITLE } from '@/lib/legal/extensionPrivacy'
 import { FIT_PAGE_DESCRIPTION, FIT_PAGE_TITLE } from '@/lib/fit/copy'
 import { stripEmDashCopy } from '@/lib/home/cardImagery'
+import { plainTextFromHtml } from '@/lib/security/html'
 import { HOME_SUB, HOME_TITLE } from '@/lib/home/conversion'
 import { MEDIA_HUB_DESCRIPTION, MEDIA_HUB_DOCUMENT_TITLE, mediaSectionTitle } from '@/lib/media/brand'
 import { mediaArticlePath, toMediaSitemapEntries, type MediaStorySitemapRow } from '@/lib/media/sitemap'
@@ -73,20 +74,20 @@ export const LLMS_TXT_CACHE_CONTROL = 'public, max-age=60, s-maxage=60, stale-wh
 export const LLMS_PREAMBLE = `# Evolved Pros
 > Evolved Pros is the daily operating system for sales professionals. A platform with a free community, Evolved Pros Media, the Evolved Pros Podcast, LIVE sessions, and an Academy. Built by George Leith. Official site: https://www.evolvedpros.com/
 
-Evolved Pros is a platform, not a podcast-only brand. Members start free in Community, then can upgrade to VIP ($99/month) or The Evolved Pros 99 ($849/month) for the bi-weekly 90-minute mastermind with George, capped at 99 seats. Everything but the curriculum is free. The Academy is what you upgrade for.
+Evolved Pros is a platform, not a podcast-only brand. Members start at $0 USD in Community, then can upgrade to VIP ($99 USD/mo) or The Evolved Pros 99 ($849 USD/mo) for the bi-weekly 90-minute mastermind with George, capped at 99 seats. Everything but the curriculum is $0 USD. The Academy is what you upgrade for.
 
 ## Core
 - [Home](https://www.evolvedpros.com/): Platform overview and free entry
-- [Pricing](https://www.evolvedpros.com/pricing): Community free, VIP $99/mo, The Evolved Pros 99 $849/mo, keynotes inquire
+- [Pricing](https://www.evolvedpros.com/pricing): Community $0 USD, VIP $99 USD/mo, The Evolved Pros 99 $849 USD/mo, keynotes inquire
 - [Media](https://www.evolvedpros.com/media): Evolved Pros Media craft library
 - [Podcast](https://www.evolvedpros.com/podcast): Evolved Pros Podcast
 - [LIVE](https://www.evolvedpros.com/live): Keynotes, panels, workshops (inquire)
 - Academy (member-only): Paid curriculum (pillars). Logged-out visitors are redirected to /login. Not a public page.
 
 ## Membership ladder
-- Community: free forever. Feed, events, podcast and media, habits, Pillar Assessment, Academy preview (all six pillars, first lesson playable)
-- VIP $99/month: the full Academy (all six pillars), the full Fit library, monthly 45-minute mastermind, 10% off LIVE events
-- The Evolved Pros 99 $849/month: everything in VIP, bi-weekly 90-minute mastermind with George, one of only 99 seats, 20% off LIVE events
+- Community: $0 USD forever. Feed, events, podcast and media, habits, Pillar Assessment, Academy preview (all six pillars, first lesson playable)
+- VIP $99 USD/mo: the full Academy (all six pillars), the full Fit library, monthly 45-minute mastermind, 10% off LIVE events
+- The Evolved Pros 99 $849 USD/mo: everything in VIP, bi-weekly 90-minute mastermind with George, one of only 99 seats, 20% off LIVE events
 
 ## Optional
 - [About / founder context](https://www.georgeleith.com/): Person hub for George Leith (not the EP product site)
@@ -111,11 +112,11 @@ const STATIC_PAGE_COPY: Record<PublicSitemapPath, { title: string; description: 
   '/live': { title: 'LIVE | Evolved Pros', description: LIVE_PAGE_DESCRIPTION },
   '/media': { title: MEDIA_HUB_DOCUMENT_TITLE, description: MEDIA_HUB_DESCRIPTION },
   '/fit': { title: FIT_PAGE_TITLE, description: FIT_PAGE_DESCRIPTION },
-  '/pricing': { title: 'Pricing \u2014 Evolved Pros', description: PRICING_PAGE_DESCRIPTION },
+  '/pricing': { title: 'Pricing | Evolved Pros', description: PRICING_PAGE_DESCRIPTION },
   '/terms': { title: TERMS_PAGE_TITLE, description: TERMS_PAGE_DESCRIPTION },
   '/privacy': { title: PRIVACY_PAGE_TITLE, description: PRIVACY_PAGE_DESCRIPTION },
   '/contact': {
-    title: 'Contact \u2014 Evolved Pros',
+    title: 'Contact | Evolved Pros',
     description:
       'Reach Evolved Pros: support@evolvedpros.com for the platform and membership, speaking@evolvedpros.com for keynote inquiries.',
   },
@@ -192,7 +193,7 @@ function escapeLinkText(title: string): string {
 }
 
 function llmsLine(title: string, url: string, description: string): string {
-  const label = escapeLinkText(oneLine(title))
+  const label = escapeLinkText(oneLine(stripEmDashCopy(title)))
   const desc = oneLine(description)
   if (!label) return `- ${url}`
   if (!desc) return `- [${label}](${url})`
@@ -304,7 +305,7 @@ function episodeTitle(episode: LlmsEpisode): string {
  * fallback: title, optional guest name, series name. No other words.
  */
 function episodeDescription(episode: LlmsEpisode): string {
-  const summary = oneLine(stripEmDashCopy(episode.summary ?? ''))
+  const summary = oneLine(stripEmDashCopy(plainTextFromHtml(episode.summary ?? '')))
   if (summary) return summary
   const title = oneLine(stripEmDashCopy(episode.title ?? ''))
   if (!title) return ''

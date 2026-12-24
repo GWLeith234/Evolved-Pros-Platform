@@ -79,7 +79,7 @@ export default async function WelcomePage({
               </h1>
               <p className="font-body text-[15px] leading-relaxed mb-2" style={{ color: 'rgba(245,240,232,0.65)' }}>
                 George Leith invited you to Evolved Pros with full{' '}
-                <span style={{ color: '#F5F0E8', fontWeight: 600 }}>Professional</span> access —
+                <span style={{ color: '#F5F0E8', fontWeight: 600 }}>The Evolved Pros 99</span> access,
                 the complete 6-Pillar Academy, the accountability system, and the bi-weekly
                 mastermind.
               </p>
