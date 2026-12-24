@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { generateMuxToken } from '@/lib/mux/client'
-import { canOpenLesson } from '@/lib/entitlements'
+import { canOpenLesson, canOpenSeriesLesson, MASTER_SALES_SERIES_SLUG } from '@/lib/entitlements'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { NextResponse } from 'next/server'
 
@@ -23,7 +23,7 @@ export async function GET(
   // only AFTER auth, and still fail-closed on tier below.
   const { data: lesson } = await adminClient
     .from('lessons')
-    .select('mux_playback_id, is_published, sort_order, course:courses(slug, pillar_number, required_tier)')
+    .select('mux_playback_id, is_published, sort_order, module_number, required_tier, course:courses(slug, pillar_number, required_tier)')
     .eq('id', params.lessonId)
     .maybeSingle()
 
@@ -53,14 +53,24 @@ export async function GET(
   // otherwise read as open. Fall back to 'pro' — the same posture as the
   // courses.required_tier column default in 078. The teaser exception still
   // applies, so Foundation lesson 1 can sign a token for the free tier.
-  if (!canOpenLesson({
-    tier: profile.tier,
-    tierStatus: profile.tier_status,
-    requiredTier: requiredTier ?? 'pro',
-    courseSlug,
-    pillarNumber: courseRow?.pillar_number,
-    sortOrder: (lesson as { sort_order?: number | null }).sort_order,
-  })) {
+  const allowed = courseSlug === MASTER_SALES_SERIES_SLUG
+    ? canOpenSeriesLesson({
+        tier: profile.tier,
+        tierStatus: profile.tier_status,
+        courseSlug,
+        moduleNumber: (lesson as { module_number?: number | null }).module_number,
+        lessonRequiredTier: (lesson as { required_tier?: string | null }).required_tier,
+        courseRequiredTier: requiredTier,
+      })
+    : canOpenLesson({
+        tier: profile.tier,
+        tierStatus: profile.tier_status,
+        requiredTier: requiredTier ?? 'pro',
+        courseSlug,
+        pillarNumber: courseRow?.pillar_number,
+        sortOrder: (lesson as { sort_order?: number | null }).sort_order,
+      })
+  if (!allowed) {
     return NextResponse.json({ error: 'Upgrade required' }, { status: 403 })
   }
 

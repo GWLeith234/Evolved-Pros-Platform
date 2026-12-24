@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { notifyCourseUnlock } from '@/lib/notifications/create'
-import { canOpenLesson } from '@/lib/entitlements'
+import { canOpenLesson, canOpenSeriesLesson, MASTER_SALES_SERIES_SLUG } from '@/lib/entitlements'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 export const dynamic = 'force-dynamic'
@@ -40,31 +40,41 @@ export async function POST(
   // the URL is not enough: the caller has to be allowed to open that lesson.
   const { data: lesson } = await adminClient
     .from('lessons')
-    .select('id, course_id, title, is_published, sort_order, course:courses(slug, pillar_number, required_tier)')
+    .select('id, course_id, title, is_published, sort_order, module_number, required_tier, course:courses(slug, pillar_number, required_tier)')
     .eq('id', params.lessonId)
     .single()
-
-  if (!lesson || !lesson.is_published) {
-    return NextResponse.json({ error: 'Lesson not found' }, { status: 404 })
-  }
 
   const courseRel = (lesson as {
     course?:
       | { required_tier?: string | null; slug?: string | null; pillar_number?: number | null }
       | { required_tier?: string | null; slug?: string | null; pillar_number?: number | null }[]
       | null
-  }).course
+  } | null)?.course
   const courseRow = Array.isArray(courseRel) ? courseRel[0] : courseRel
-  // Missing course fails closed (required tier 'pro'). Foundation lesson 1
-  // stays open for the free tier via the teaser exception.
-  if (!canOpenLesson({
-    tier: profile.tier,
-    tierStatus: profile.tier_status,
-    requiredTier: courseRow?.required_tier ?? 'pro',
-    courseSlug: courseRow?.slug ?? null,
-    pillarNumber: courseRow?.pillar_number,
-    sortOrder: lesson.sort_order,
-  })) {
+  const isSeries = courseRow?.slug === MASTER_SALES_SERIES_SLUG
+
+  if (!lesson || (!lesson.is_published && !isSeries)) {
+    return NextResponse.json({ error: 'Lesson not found' }, { status: 404 })
+  }
+
+  const allowed = isSeries
+    ? canOpenSeriesLesson({
+        tier: profile.tier,
+        tierStatus: profile.tier_status,
+        courseSlug: courseRow?.slug,
+        moduleNumber: (lesson as { module_number?: number | null }).module_number,
+        lessonRequiredTier: (lesson as { required_tier?: string | null }).required_tier,
+        courseRequiredTier: courseRow?.required_tier,
+      })
+    : canOpenLesson({
+        tier: profile.tier,
+        tierStatus: profile.tier_status,
+        requiredTier: courseRow?.required_tier ?? 'pro',
+        courseSlug: courseRow?.slug ?? null,
+        pillarNumber: courseRow?.pillar_number,
+        sortOrder: lesson.sort_order,
+      })
+  if (!allowed) {
     return NextResponse.json({ error: 'Upgrade required' }, { status: 403 })
   }
 

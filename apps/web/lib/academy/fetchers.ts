@@ -33,6 +33,8 @@ export async function fetchCoursesWithProgress(
       .from('courses')
       .select('id, pillar_number, slug, title, description, required_tier, is_published, sort_order')
       .eq('is_published', true)
+      .gte('pillar_number', 1)
+      .lte('pillar_number', 6)
       .order('sort_order'),
     tierPromise,
   ])
@@ -54,6 +56,8 @@ export async function fetchCoursesWithProgress(
       .from('courses')
       .select('id, pillar_number, slug, title, description, required_tier, is_published, sort_order')
       .eq('is_published', true)
+      .gte('pillar_number', 1)
+      .lte('pillar_number', 6)
       .order('sort_order')
     courses = fallback.data ?? []
   } else if (courses.length === 0) {
@@ -64,6 +68,8 @@ export async function fetchCoursesWithProgress(
       .from('courses')
       .select('id, pillar_number, slug, title, description, required_tier, is_published, sort_order')
       .eq('is_published', true)
+      .gte('pillar_number', 1)
+      .lte('pillar_number', 6)
       .order('sort_order')
     if ((fallback.data?.length ?? 0) > 0) {
       console.warn(

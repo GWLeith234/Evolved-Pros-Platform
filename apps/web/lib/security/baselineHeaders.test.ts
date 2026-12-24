@@ -63,6 +63,7 @@ describe('baseline security headers', () => {
     expect(csp).toMatch(/connect-src[^;]*https:\/\/\*\.fastly\.mux\.com/)
     expect(csp).toMatch(/media-src[^;]*https:\/\/\*\.edgemv\.mux\.com/)
     expect(csp).toMatch(/media-src[^;]*https:\/\/\*\.fastly\.mux\.com/)
+    expect(csp).toMatch(/media-src[^;]*https:\/\/\*\.supabase\.co/)
     expect(csp).toMatch(/img-src[^;]*https:\/\/image\.mux\.com/)
     expect(csp).toMatch(/img-src[^;]*https:\/\/\*\.supabase\.co/)
   })

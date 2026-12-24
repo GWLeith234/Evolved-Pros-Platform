@@ -8,6 +8,7 @@ import { AcademyMobileProgress } from '@/components/academy/AcademyMobileProgres
 
 export const metadata: Metadata = { title: 'Academy — Evolved Pros' }
 import { CourseCard } from '@/components/academy/CourseCard'
+import { MasterSalesSeriesCard } from '@/components/academy/MasterSalesSeriesCard'
 import { AcademyArchitectureCard } from '@/components/academy/AcademyArchitectureCard'
 import { IabAdvertisementSlot } from '@/components/ads/IabImageAd'
 import {
@@ -126,6 +127,7 @@ export default async function AcademyPage() {
 
       <div className="px-4 md:px-8 py-6 sm:py-8">
         <div className="ep-stack">
+          <MasterSalesSeriesCard />
           {chunks.map((chunk, idx) =>
             chunk.kind === 'ad' ? (
               <AcademyAdBreak key={`${chunk.ad.id}-${idx}`} unit={chunk.ad} />
