@@ -1216,6 +1216,11 @@ export type Database = {
           thumbnail_url: string | null
           title: string
           transcript: Json | null
+          audio_path: string | null
+          required_tier: string | null
+          playbook: Json | null
+          evolved_update: string | null
+          worksheet_path: string | null
         }
         Insert: {
           checkin_type?: string | null
@@ -1241,6 +1246,11 @@ export type Database = {
           thumbnail_url?: string | null
           title: string
           transcript?: Json | null
+          audio_path?: string | null
+          required_tier?: string | null
+          playbook?: Json | null
+          evolved_update?: string | null
+          worksheet_path?: string | null
         }
         Update: {
           checkin_type?: string | null
@@ -1266,6 +1276,11 @@ export type Database = {
           thumbnail_url?: string | null
           title?: string
           transcript?: Json | null
+          audio_path?: string | null
+          required_tier?: string | null
+          playbook?: Json | null
+          evolved_update?: string | null
+          worksheet_path?: string | null
         }
         Relationships: [
           {
@@ -1430,6 +1445,74 @@ export type Database = {
           {
             foreignKeyName: "messages_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mss_lead_optins: {
+        Row: {
+          id: string
+          user_id: string | null
+          name: string | null
+          email: string | null
+          company: string | null
+          role_type: string | null
+          team_size: string | null
+          note: string | null
+          consent: boolean
+          consent_text: string | null
+          consented_at: string | null
+          qualified: boolean
+          source_placement: string | null
+          source_content_id: string | null
+          utm: Json | null
+          notified_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          name?: string | null
+          email?: string | null
+          company?: string | null
+          role_type?: string | null
+          team_size?: string | null
+          note?: string | null
+          consent?: boolean
+          consent_text?: string | null
+          consented_at?: string | null
+          qualified?: boolean
+          source_placement?: string | null
+          source_content_id?: string | null
+          utm?: Json | null
+          notified_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          name?: string | null
+          email?: string | null
+          company?: string | null
+          role_type?: string | null
+          team_size?: string | null
+          note?: string | null
+          consent?: boolean
+          consent_text?: string | null
+          consented_at?: string | null
+          qualified?: boolean
+          source_placement?: string | null
+          source_content_id?: string | null
+          utm?: Json | null
+          notified_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mss_lead_optins_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]

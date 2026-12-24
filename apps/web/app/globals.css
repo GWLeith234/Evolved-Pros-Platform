@@ -11,6 +11,7 @@
   --teal:         #68a2b9;
   --teal-light:   #a8cdd9;
   --off-white:    #faf9f7;
+  --ivory:        #f7f4ec;
   --muted:        #7a8a96;
   --border:       rgba(27,60,90,0.12);
   --border-light: rgba(255,255,255,0.06);
@@ -5777,3 +5778,98 @@ html:not(.light-mode) .ep-public-shell:has(.ep-about) {
   font-size: 12px;
   padding: 8px 10px;
 }
+
+.mss-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  color: var(--navy);
+  background: var(--ivory);
+  min-height: 100%;
+}
+.mss-hero, .mss-lesson-hero, .mss-modules, .mss-lesson-list, .mss-worksheets, .mss-tiers, .mss-bridge, .mss-upgrade {
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.mss-kicker {
+  margin: 0 0 8px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--teal);
+}
+.mss-page h1, .mss-page h2, .mss-page h3 { color: var(--navy); margin: 0 0 8px; }
+.mss-lede, .mss-page p { line-height: 1.5; }
+.mss-preview-note { color: var(--red); font-weight: 600; }
+.mss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  background: var(--red);
+  color: #fff;
+  border: 0;
+  text-decoration: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mss-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.mss-academy-card {
+  display: block;
+  padding: 20px;
+  background: var(--ivory);
+  border: 1px solid color-mix(in srgb, var(--navy) 16%, transparent);
+  color: var(--navy);
+  text-decoration: none;
+}
+.mss-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 8px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mss-module-block ul, .mss-lesson-list ul, .mss-worksheets ul { list-style: none; padding: 0; margin: 0; }
+.mss-module-block li, .mss-lesson-list li { border-top: 1px solid color-mix(in srgb, var(--navy) 10%, transparent); }
+.mss-module-block a, .mss-lesson-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  color: var(--navy);
+  text-decoration: none;
+}
+.mss-lock { color: var(--red); font-weight: 700; }
+.mss-tiers table { width: 100%; border-collapse: collapse; }
+.mss-tiers th, .mss-tiers td { text-align: left; padding: 8px; border-bottom: 1px solid color-mix(in srgb, var(--navy) 12%, transparent); }
+.mss-player audio { width: 100%; }
+.mss-speed { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.mss-speed button {
+  border: 1px solid var(--navy);
+  background: #fff;
+  color: var(--navy);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.mss-speed button.is-active { background: var(--navy); color: #fff; }
+.mss-bridge-form { display: grid; gap: 12px; margin-top: 12px; }
+.mss-bridge-form label { display: grid; gap: 4px; font-size: 14px; }
+.mss-bridge-form input, .mss-bridge-form select, .mss-bridge-form textarea {
+  min-height: 40px;
+  border: 1px solid color-mix(in srgb, var(--navy) 20%, transparent);
+  padding: 8px;
+}
+.mss-consent { display: flex !important; gap: 8px; align-items: flex-start; }
+.mss-honeypot { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+.mss-error { color: var(--red); }
+.mss-crumb { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; }
+.mss-crumb a { color: var(--navy); }
+.mss-next { margin: 16px 0; }
+.mss-player-empty { padding: 16px; background: #fff; }
