@@ -1,7 +1,8 @@
 /**
  * Public episode stills must load under the platform CSP img-src allow-list.
- * Transistor's CloudFront host is not allowed. Prefer the guest still, then a
- * known rehosted asset, then an allowed thumbnail, then YouTube.
+ * Transistor's CloudFront host is allowed so stored guest_image_url and
+ * thumbnail_url can render. Prefer the guest still, then a known rehosted
+ * asset, then an allowed thumbnail, then YouTube.
  */
 
 export const JUAN_EP010_STILL = '/podcast/guests/juan-fernandez.jpg'
@@ -28,7 +29,10 @@ export type EpisodeStillSource = {
 export function isBlockedStillHost(url: string): boolean {
   try {
     const host = new URL(url, 'https://www.evolvedpros.com').hostname.toLowerCase()
-    return host === TRANSISTOR_CDN_HOST || host.endsWith('.cloudfront.net')
+    // Transistor episode art is stored on this host. CSP img-src allows it
+    // so /podcast can render guest_image_url / thumbnail_url instead of initials.
+    if (host === TRANSISTOR_CDN_HOST) return false
+    return host.endsWith('.cloudfront.net')
   } catch {
     return false
   }

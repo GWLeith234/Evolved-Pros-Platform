@@ -6,6 +6,7 @@ import { adMatchesSurface, filterLiveAds } from '@/lib/ads/iab'
 import { canonicalUrl } from '@/lib/seo/canonical'
 import { allowedEpisodeStillUrl } from '@/lib/podcast/stillUrl'
 import { stripEmDashCopy } from '@/lib/home/cardImagery'
+import { plainTextFromHtml } from '@/lib/security/html'
 
 // ---------------------------------------------------------------------------
 // Public podcast data + SEO helpers (SPRINT — Public SEO Podcast Pages).
@@ -40,6 +41,8 @@ export interface PublicEpisode {
   /** episodes.updated_at. Sitemap lastmod prefers this over published_at. */
   updated_at: string | null
   youtube_id: string | null
+  youtube_url: string | null
+  audio_url: string | null
   spotify_url: string | null
   apple_url: string | null
   duration_seconds: number | null
@@ -59,7 +62,7 @@ export interface PublicEpisode {
 const SELECT_COLS =
   'id, slug, episode_number, title, guest_name, guest_bio, guest_title, guest_company, ' +
   'guest_image_url, thumbnail_url, published_at, updated_at, ' +
-  'youtube_id, youtube_url, spotify_url, apple_url, duration_seconds, location, ' +
+  'youtube_id, youtube_url, audio_url, spotify_url, apple_url, duration_seconds, location, ' +
   'summary, description, tags, pillar, pillars, chapters, pull_quotes, transcript_text, transcript, transcript_segments'
 
 const YT_ID_RE = /^[A-Za-z0-9_-]{8,15}$/
@@ -68,6 +71,7 @@ const YT_ID_RE = /^[A-Za-z0-9_-]{8,15}$/
 export function parseYouTubeId(idOrUrl: string | null | undefined): string | null {
   if (!idOrUrl) return null
   const raw = idOrUrl.trim()
+  if (!raw) return null
   if (YT_ID_RE.test(raw) && !raw.includes('/') && !raw.includes('.')) return raw
   const candidates = /^https?:\/\//i.test(raw) ? [raw] : [`https://${raw}`]
   for (const c of candidates) {
@@ -85,7 +89,32 @@ export function parseYouTubeId(idOrUrl: string | null | undefined): string | nul
       if (seg.length >= 2 && ['embed', 'shorts', 'v', 'live'].includes(seg[0]) && YT_ID_RE.test(seg[1])) return seg[1]
     }
   }
-  return null
+  return extractYouTubeIdFromText(raw)
+}
+
+const YT_IN_TEXT_RE =
+  /(?:https?:\/\/)?(?:www\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^&\s]*&)*v=|embed\/|shorts\/|v\/|live\/))([A-Za-z0-9_-]{8,15})/i
+
+/** Find a YouTube id inside a longer description, including RSS HTML leftovers. */
+export function extractYouTubeIdFromText(text: string | null | undefined): string | null {
+  if (!text) return null
+  const match = YT_IN_TEXT_RE.exec(plainTextFromHtml(text))
+  const id = match?.[1]
+  return id && YT_ID_RE.test(id) ? id : null
+}
+
+function resolveEpisodeYouTubeId(row: {
+  youtube_id?: string | null
+  youtube_url?: string | null
+  summary?: string | null
+  description?: string | null
+}): string | null {
+  return (
+    parseYouTubeId(row.youtube_id) ||
+    parseYouTubeId(row.youtube_url) ||
+    extractYouTubeIdFromText(row.summary) ||
+    extractYouTubeIdFromText(row.description)
+  )
 }
 
 /** jsonb columns arrive parsed; a placeholder string (early payloads) must not
@@ -112,12 +141,14 @@ function normalize(row: any): PublicEpisode {
     thumbnail_url: row.thumbnail_url ?? null,
     published_at: row.published_at ?? null,
     updated_at: row.updated_at ?? null,
-    youtube_id: parseYouTubeId(row.youtube_id ?? row.youtube_url),
+    youtube_id: resolveEpisodeYouTubeId(row),
+    youtube_url: row.youtube_url ?? null,
+    audio_url: typeof row.audio_url === 'string' && row.audio_url.trim() ? row.audio_url.trim() : null,
     spotify_url: row.spotify_url ?? null,
     apple_url: row.apple_url ?? null,
     duration_seconds: row.duration_seconds ?? null,
     location: row.location ?? null,
-    summary: stripEmDashCopy(row.summary ?? row.description ?? '') || null,
+    summary: stripEmDashCopy(plainTextFromHtml(row.summary ?? row.description ?? '')) || null,
     tags: asArray<string>(row.tags),
     pillar: row.pillar ?? null,
     // `pillars` is string[] | null in the schema — coerce the null to [].
@@ -191,7 +222,14 @@ export function episodePosterUrl(
 }
 
 export function summaryText(ep: PublicEpisode): string {
-  return (ep.summary ?? '').trim()
+  return plainTextFromHtml(ep.summary ?? '')
+}
+
+/** Cover / og:image: guest still, then thumbnail, then YouTube, then null. */
+export function episodeShareImageUrl(
+  ep: Pick<PublicEpisode, 'thumbnail_url' | 'guest_image_url' | 'youtube_id' | 'slug' | 'episode_number' | 'guest_name'>,
+): string | null {
+  return episodePosterUrl(ep)
 }
 
 /** Real transcript body → paragraphs, or [] when only a placeholder/empty. */

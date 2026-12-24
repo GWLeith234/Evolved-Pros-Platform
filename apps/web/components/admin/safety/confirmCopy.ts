@@ -33,7 +33,7 @@ export const CONFIRM = {
   revokeFriend: (email: string, redeemed: boolean): ConfirmRequest => ({
     title: 'Revoke friend access?',
     consequence: redeemed
-      ? `Revoke ${email}? This removes their Professional access immediately and reverts them to Community.`
+      ? `Revoke ${email}? This removes The Evolved Pros 99 access immediately and reverts them to Community.`
       : `Revoke the invite for ${email}? They will not be able to redeem this link.`,
     emphasis: email,
   }),

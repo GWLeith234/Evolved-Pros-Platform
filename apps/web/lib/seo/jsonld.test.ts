@@ -161,7 +161,7 @@ describe('live JSON-LD', () => {
     expect(schema.url).toBe('https://www.evolvedpros.com/live')
     expect(schema.description).toBe(LIVE_PAGE_DESCRIPTION)
     expect(schema.description).toBe(
-      'High-energy keynotes, workshops, and mastermind formats. Upcoming and past speaking events worldwide — powered by the EVOLVED Architecture™.',
+      'High-energy keynotes, workshops, and mastermind formats. Upcoming and past speaking events worldwide, powered by the EVOLVED Architecture™.',
     )
     expect(schema.publisher).toEqual(publisher)
     expect(publisher['@type']).toBe('Organization')
@@ -318,8 +318,8 @@ describe('pricing JSON-LD', () => {
     expect(blob).toContain('Offer')
     expect(blob).toContain(`"${vipMonthly}"`)
     expect(blob).toContain(`"${proMonthly}"`)
-    expect(blob).toContain('$99 /month')
-    expect(blob).toContain('$849 /month')
+    expect(blob).toContain('$99 USD/mo')
+    expect(blob).toContain('$849 USD/mo')
     // No trace of the retired ladder in the indexed blob.
     expect(blob).not.toContain('$49 /month')
     expect(blob).not.toContain('$249 /month')
@@ -586,7 +586,7 @@ describe('JSON-LD page wiring', () => {
     expect(about).toContain('description: ABOUT_DESCRIPTION')
     expect(contact).toContain('contactPageSchemas()')
     expect(contact).toContain('LdJsonGraph')
-    expect(contact).toContain("title: 'Contact — Evolved Pros'")
+    expect(contact).toContain("title: 'Contact | Evolved Pros'")
     expect(contact).toContain(
       'Reach Evolved Pros: support@evolvedpros.com for the platform and membership, speaking@evolvedpros.com for keynote inquiries.',
     )

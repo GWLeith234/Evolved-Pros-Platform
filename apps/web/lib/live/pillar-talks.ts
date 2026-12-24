@@ -16,9 +16,9 @@ export const PILLAR_TALKS: PillarTalk[] = [
     tag: 'Foundation',
     color: '#FFA538',
     img: `${SUPABASE_BRANDING}/pillar-1-foundation.jpg`,
-    format: 'Keynote · 60–90 min',
+    format: 'Keynote · 60-90 min',
     title: 'Building the Foundation',
-    blurb: 'Why most sales teams plateau — and the structural fix that finally moves the numbers. The opening pillar of the EVOLVED Architecture™.',
+    blurb: 'Why most sales teams plateau, and the structural fix that finally moves the numbers. The opening pillar of the EVOLVED Architecture™.',
   },
   {
     num: '02',
@@ -27,7 +27,7 @@ export const PILLAR_TALKS: PillarTalk[] = [
     img: `${SUPABASE_BRANDING}/pillar-2-identity.jpg`,
     format: 'Keynote or breakout · 60 min',
     title: 'Identity-Driven Performance',
-    blurb: 'The gap between your reps’ results and their self-image — and how to close it for good.',
+    blurb: 'The gap between your reps’ results and their self-image, and how to close it for good.',
   },
   {
     num: '03',

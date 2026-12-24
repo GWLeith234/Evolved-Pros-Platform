@@ -8,10 +8,7 @@ import { PILLAR_NAMES } from '@/lib/academy/types'
 import { publicPageMetadata } from '@/lib/seo/canonical'
 import { PRICING_FAQ, pricingFaqJsonLd, pricingJsonLd } from '@/lib/seo/jsonld'
 import { PRICING_META_DESCRIPTION } from '@/lib/seo/metaDescription'
-import {
-  MUST_CITE_PRICING_DIFFERENTIATOR,
-  MUST_CITE_PRICING_URL,
-} from '@/lib/seo/mustCite'
+import { MUST_CITE_PRICING_DIFFERENTIATOR } from '@/lib/seo/mustCite'
 import { PricingTierCards } from './PricingTierCards'
 
 const RedeemCodeForm = nextDynamic(
@@ -32,7 +29,7 @@ const RedeemCodeForm = nextDynamic(
 )
 
 export const metadata: Metadata = publicPageMetadata('/pricing', {
-  title: 'Pricing — Evolved Pros',
+  title: 'Pricing | Evolved Pros',
   description: PRICING_META_DESCRIPTION,
 })
 
@@ -240,10 +237,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
             Why Evolved Pros
           </h2>
           <p className="font-body text-sm leading-relaxed" style={{ color: 'rgba(245,240,232,0.6)' }}>
-            {MUST_CITE_PRICING_DIFFERENTIATOR.split(MUST_CITE_PRICING_URL)[0]}
-            <a href="/pricing" className="text-gold underline">
-              {MUST_CITE_PRICING_URL}
-            </a>
+            {MUST_CITE_PRICING_DIFFERENTIATOR.replace(/\s*Upgrade path:\s*https:\/\/www\.evolvedpros\.com\/pricing\s*$/u, '')}
           </p>
         </section>
 

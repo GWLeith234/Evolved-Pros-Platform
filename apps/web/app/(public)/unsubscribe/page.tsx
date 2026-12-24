@@ -4,7 +4,7 @@ import { suppressProspect } from '@/lib/email/suppression'
 import { ResubscribeButton } from './ResubscribeButton'
 
 export const metadata: Metadata = {
-  title: 'Unsubscribe — Evolved Pros',
+  title: 'Unsubscribe | Evolved Pros',
   // Never let an unsubscribe URL (which contains a live token) into an index.
   robots: { index: false, follow: false },
 }

@@ -324,7 +324,7 @@ export function AdminEditProfileModal({ member, onClose, onSaved }: Props) {
                         color: tier === t ? (t === 'pro' ? '#C9302A' : '#a07c1e') : '#7a8a96',
                       }}
                     >
-                      {t === 'pro' ? 'Professional' : 'VIP'}
+                      {t === 'pro' ? 'The Evolved Pros 99' : 'VIP'}
                     </button>
                   ))}
                 </div>

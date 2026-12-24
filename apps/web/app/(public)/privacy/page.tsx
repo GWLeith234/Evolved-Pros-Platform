@@ -63,12 +63,12 @@ export default function PrivacyPage() {
       <LegalSection title="What we collect">
         <LegalList
           items={[
-            'Account information — the name and email address you register with, and your authentication credentials.',
-            'Profile information — anything you choose to add to your profile, such as a photo, title, company, or bio.',
-            'Membership information — your plan, tier, and membership status.',
-            'Content you create — community posts, comments, messages, event registrations, assessment answers, and course progress.',
-            'Support correspondence — the messages you send us and our replies.',
-            'Technical and usage data — IP address, browser and device type, pages viewed, and referring page.',
+            'Account information: the name and email address you register with, and your authentication credentials.',
+            'Profile information: anything you choose to add to your profile, such as a photo, title, company, or bio.',
+            'Membership information: your plan, tier, and membership status.',
+            'Content you create: community posts, comments, messages, event registrations, assessment answers, and course progress.',
+            'Support correspondence: the messages you send us and our replies.',
+            'Technical and usage data: IP address, browser and device type, pages viewed, and referring page.',
           ]}
         />
         <LegalP>
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
           the platform to work.
         </LegalP>
         <LegalP>
-          We also use analytics to understand how the site is used in aggregate —
+          We also use analytics to understand how the site is used in aggregate:
           Google Analytics and Microsoft Clarity. These are enabled only when they are
           configured for the environment you are visiting, and we use them to measure
           traffic and diagnose usability problems, not to build advertising profiles.
@@ -113,11 +113,11 @@ export default function PrivacyPage() {
         </LegalP>
         <LegalList
           items={[
-            'Supabase — authentication, database, and file storage.',
-            'Stripe — payment processing.',
-            'Resend — transactional and membership email.',
-            'Mux — video hosting and playback.',
-            'Google Analytics and Microsoft Clarity — site analytics, where enabled.',
+            'Supabase: authentication, database, and file storage.',
+            'Stripe: payment processing.',
+            'Resend: transactional and membership email.',
+            'Mux: video hosting and playback.',
+            'Google Analytics and Microsoft Clarity: site analytics, where enabled.',
           ]}
         />
         <LegalP>
@@ -127,8 +127,8 @@ export default function PrivacyPage() {
         <LegalP>
           <strong style={{ color: 'var(--text-primary)' }}>Your rights.</strong> You can
           ask us to give you a copy of the personal information we hold about you,
-          correct it, or delete it, and you can ask us to stop sending marketing email —
-          every marketing email also carries an unsubscribe link. Write to{' '}
+          correct it, or delete it, and you can ask us to stop sending marketing email.
+          Every marketing email also carries an unsubscribe link. Write to{' '}
           <LegalMail address={SUPPORT_EMAIL} /> and we will action the request.
         </LegalP>
       </LegalSection>

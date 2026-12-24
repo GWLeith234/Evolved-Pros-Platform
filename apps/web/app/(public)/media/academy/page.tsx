@@ -85,8 +85,9 @@ export default async function MediaAcademyPage() {
   const [{ data: lessons }, { data: courses }] = await Promise.all([
     adminClient
       .from('lessons')
-      .select('id, title, description, course_id, sort_order, created_at, courses(title, pillar_number, slug)')
+      .select('id, title, description, course_id, sort_order, created_at, required_tier, courses(title, pillar_number, slug)')
       .eq('is_published', true)
+      .eq('required_tier', 'community')
       .order('created_at', { ascending: false })
       .limit(1),
     adminClient
@@ -177,7 +178,7 @@ export default async function MediaAcademyPage() {
                 Lesson continues inside
               </p>
               <p style={{ fontSize: 11, color: 'rgba(43,58,90,0.5)', fontFamily: 'var(--font-body)', lineHeight: 1.5, margin: '0 0 12px' }}>
-                Join Evolved Pros to access all lessons in the {pillarName(coursePillar)} pillar — plus 5 more pillars, live events, and the full community.
+                Join Evolved Pros to access all lessons in the {pillarName(coursePillar)} pillar, plus 5 more pillars, live events, and the full community.
               </p>
               <Link
                 href="/pricing"
