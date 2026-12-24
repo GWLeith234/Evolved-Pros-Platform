@@ -130,6 +130,7 @@ export default async function AcademyPage() {
         courses={courses}
         userTier={profile?.tier ?? null}
         overallPct={overallPct}
+        showMasterSales={showMasterSalesCard}
       />
 
       <div className="px-4 md:px-8 py-6 sm:py-8">

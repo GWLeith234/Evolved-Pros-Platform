@@ -23,6 +23,83 @@ export const MSS_PRICE_FREE = '$0 USD'
 export const MSS_PRICE_VIP = '$99 USD/mo'
 export const MSS_PRICE_PRO = '$849 USD/mo'
 
+export const MSS_MEDIA_SERIES_LABEL = 'Academy Series'
+export const MSS_MEDIA_LOCK_PHRASE = 'in the Master Sales Series'
+export const MSS_MEDIA_CARD_BADGE = 'Module 1 free'
+export const MSS_LESSON_COUNT = 43
+export const MSS_MOBILE_PROGRESS_LABEL = 'Master Sales Series'
+export const MSS_MOBILE_PROGRESS_META = 'Module 1 free'
+
+export function isMasterSalesSeriesCourse(opts: {
+  slug?: string | null
+  pillarNumber?: number | null
+}): boolean {
+  return (
+    opts.slug === MASTER_SALES_SERIES_SLUG ||
+    opts.pillarNumber === MASTER_SALES_PILLAR_NUMBER
+  )
+}
+
+export function mediaAcademyPreviewHeader(opts: {
+  slug?: string | null
+  pillarNumber?: number | null
+  pillarLabel: string
+}): string {
+  if (isMasterSalesSeriesCourse(opts)) {
+    return `Academy Preview · ${MSS_MEDIA_SERIES_LABEL}`
+  }
+  return `Academy Preview · ${opts.pillarLabel} Pillar`
+}
+
+export function mediaAcademyPreviewFallback(opts: {
+  slug?: string | null
+  pillarNumber?: number | null
+  pillarLabel: string
+}): string {
+  if (isMasterSalesSeriesCourse(opts)) {
+    return 'This lesson covers key concepts in the Master Sales Series.'
+  }
+  return `This lesson covers key concepts in the ${opts.pillarLabel} pillar of the EVOLVED Architecture\u2122.`
+}
+
+export function mediaAcademyLockCopy(opts: {
+  slug?: string | null
+  pillarNumber?: number | null
+  pillarLabel: string
+}): string {
+  if (isMasterSalesSeriesCourse(opts)) {
+    return `Join Evolved Pros to access all lessons ${MSS_MEDIA_LOCK_PHRASE}, plus 5 more pillars, live events, and the full community.`
+  }
+  return `Join Evolved Pros to access all lessons in the ${opts.pillarLabel} pillar, plus 5 more pillars, live events, and the full community.`
+}
+
+export function mediaAcademyUnlockHref(opts: {
+  slug?: string | null
+  pillarNumber?: number | null
+}): string {
+  return isMasterSalesSeriesCourse(opts) ? MASTER_SALES_SERIES_PATH : '/pricing'
+}
+
+export function mediaAcademyCourseKicker(opts: {
+  slug?: string | null
+  pillarNumber?: number | null
+  pillarLabel: string
+  lessonCount: number
+}): string {
+  const unit = opts.lessonCount === 1 ? 'lesson' : 'lessons'
+  const label = isMasterSalesSeriesCourse(opts)
+    ? MSS_MEDIA_SERIES_LABEL
+    : opts.pillarLabel
+  return `${label} · ${opts.lessonCount} ${unit}`
+}
+
+export function mediaAcademyCourseBadge(opts: {
+  slug?: string | null
+  pillarNumber?: number | null
+}): string {
+  return isMasterSalesSeriesCourse(opts) ? MSS_MEDIA_CARD_BADGE : '🔒 Members only'
+}
+
 export const MSS_MODULES = [
   { number: 1, slug: 'module-1', name: 'Mindset & Daily Operating System', lessonStart: 1, lessonEnd: 11 },
   { number: 2, slug: 'module-2', name: 'Targeting & Prospecting', lessonStart: 12, lessonEnd: 20 },

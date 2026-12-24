@@ -67,6 +67,7 @@ describe('Master Sales Series unpublished launch gate', () => {
     const academy = read('app/(member)/academy/page.tsx')
     expect(academy).toContain('canShowMasterSalesCard')
     expect(academy).toContain('showMasterSalesCard')
+    expect(academy).toContain('showMasterSales={showMasterSalesCard}')
     expect(academy).not.toMatch(/<MasterSalesSeriesCard\s*\/>/)
 
     const overview = read('app/(member)/academy/master-sales-series/page.tsx')
