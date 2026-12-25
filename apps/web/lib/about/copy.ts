@@ -6,7 +6,7 @@
  * rival-entity names, keynote sell, or em dashes.
  *
  * Join free matches the home primary door (JOIN_FREE_HREF). Footer Join free
- * stays /pricing and is not reused here.
+ * goes to Community signup and is not reused here.
  */
 
 import { BOOK_PREORDER_PATH } from '@/lib/book/preorder'
@@ -82,9 +82,9 @@ export const ABOUT_SURFACES: readonly AboutSurface[] = [
   {
     n: '01',
     title: 'Book',
-    body: 'EVOLVED names the transition: leave the old game on purpose and run a system. On Amazon Oct 15.',
+    body: 'EVOLVED by George Leith names the transition: leave the old game on purpose and run a system.',
     href: BOOK_PREORDER_PATH,
-    link: 'Pre-order',
+    link: 'Explore the book',
   },
   {
     n: '02',
@@ -103,7 +103,7 @@ export const ABOUT_SURFACES: readonly AboutSurface[] = [
   {
     n: '04',
     title: 'Academy',
-    body: 'Paid curriculum on the six craft pillars (Foundation, Identity, Mental Toughness, Strategy, Accountability, Execution).',
+    body: 'Community members can play the first Foundation lesson and Master Sales Series Module 1, 11 free audio lessons. VIP opens the six craft pillars.',
     href: '/media/academy',
     link: 'See the Academy pillars',
   },

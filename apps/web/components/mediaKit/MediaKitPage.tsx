@@ -34,7 +34,7 @@ export function MediaKitPage() {
             <Link href="/home" className="ep-media-masthead-back">
               Back to platform
             </Link>
-            <Link href="/pricing" className="ep-media-masthead-join">
+            <Link href="/signup?tier=community&source=media_kit" className="ep-media-masthead-join">
               Join Evolved Pros
             </Link>
           </div>

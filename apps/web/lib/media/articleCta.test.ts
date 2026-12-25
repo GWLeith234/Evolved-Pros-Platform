@@ -10,7 +10,11 @@ const read = (rel: string) => readFileSync(resolve(here, rel), 'utf8')
 describe('articleCtaCopy', () => {
   it('sells the free door to a signed-out reader', () => {
     const copy = articleCtaCopy('anon')
-    expect(copy?.primary).toEqual({ label: 'Join free', href: '/pricing' })
+    expect(copy?.primary).toEqual({
+      label: 'Join free',
+      href: '/signup?tier=community&source=article_cta',
+    })
+    expect(copy?.body).toContain('$99 USD')
   })
 
   it('sells the upgrade to a signed-in free-tier member', () => {

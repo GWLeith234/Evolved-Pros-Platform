@@ -29,6 +29,7 @@ import { resolveStripePriceId } from '@/lib/commerce/catalogue'
 import { joinSeatWaitlist, seatStatusForTier } from '@/lib/commerce/seats'
 import { annualBillingAvailable } from '@/lib/pricing'
 import { getAppUrl } from '@/lib/urls'
+import { readRequestAttribution, stripeAttributionMetadata } from '@/lib/analytics/attribution'
 
 const APP_URL = getAppUrl()
 
@@ -152,7 +153,10 @@ export async function POST(request: Request) {
 
     // 5. Create the subscription Checkout Session. Tier is carried in metadata
     //    (belt) and re-derived from the price id in the webhook (braces).
-    const meta = { user_id: profile.id, tier: PLAN_CATALOG[plan].tier, plan }
+    const attribution = stripeAttributionMetadata(
+      readRequestAttribution(request.headers.get('cookie')),
+    )
+    const meta = { user_id: profile.id, tier: PLAN_CATALOG[plan].tier, plan, ...attribution }
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: customerId,
@@ -161,7 +165,7 @@ export async function POST(request: Request) {
       metadata: meta,
       subscription_data: { metadata: meta },
       allow_promotion_codes: true,
-      success_url: `${APP_URL}/membership?checkout=success`,
+      success_url: `${APP_URL}/membership?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${APP_URL}/membership?checkout=cancelled`,
     })
 

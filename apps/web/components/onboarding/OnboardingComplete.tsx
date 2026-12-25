@@ -2,6 +2,10 @@
 
 import { useState } from 'react'
 import { readFailedApiMessage } from '@/lib/onboarding/onboardingStepClient'
+import {
+  clearClientPostOnboardingRedirect,
+  readClientPostOnboardingRedirect,
+} from '@/lib/onboarding/postOnboardingRedirect'
 
 interface Props {
   displayName: string
@@ -27,7 +31,9 @@ export function OnboardingComplete({ displayName }: Props) {
         setLoading(null)
         return
       }
-      window.location.href = destination
+      const intended = readClientPostOnboardingRedirect()
+      clearClientPostOnboardingRedirect()
+      window.location.href = intended ?? destination
     } catch {
       setFinishError('Could not finish onboarding.')
       setLoading(null)

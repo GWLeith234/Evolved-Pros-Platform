@@ -6433,3 +6433,63 @@ html:not(.light-mode) .ep-public-shell:has(.ep-about) {
   .mss-page :is(a, button):active { transform: none; }
   .mss-hero-portrait img { transform: none; }
 }
+
+/* Public Module 1 opt-in on /media/academy. Reuses PR #335 mss tokens. */
+.mss-optin {
+  --mss-navy: var(--navy);
+  --mss-navy-deep: #132C43;
+  --mss-red: var(--red);
+  --mss-red-hover: #D40B29;
+  --mss-teal: var(--teal);
+  --mss-ivory: var(--ivory);
+  --mss-white: var(--white);
+  --mss-line: color-mix(in srgb, var(--mss-navy) 12%, transparent);
+  background: var(--mss-ivory);
+  color: var(--mss-navy);
+  border: 1px solid var(--mss-line);
+  padding: 24px 20px;
+  margin: 0 0 24px;
+}
+.mss-optin h2 { color: var(--mss-navy); margin: 0 0 8px; font-size: 24px; }
+.mss-optin-lede { margin: 0 0 16px; }
+.mss-optin-lessons {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mss-optin-lessons li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+.mss-optin-lessons span { color: var(--mss-teal); font-weight: 700; }
+.mss-optin-form { display: grid; gap: 12px; max-width: 420px; }
+.mss-optin-form label { display: grid; gap: 4px; font-weight: 600; }
+.mss-optin-form input {
+  border: 1px solid var(--mss-line);
+  background: var(--mss-white);
+  color: var(--mss-navy);
+  padding: 10px 12px;
+}
+.mss-optin .mss-btn {
+  background: var(--mss-red);
+  color: var(--mss-white);
+  border: 0;
+  padding: 12px 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.mss-optin .mss-btn:hover { background: var(--mss-red-hover); }
+.mss-optin-done { color: var(--mss-navy); font-weight: 600; }
+@media (min-width: 1440px) {
+  .mss-optin { padding: 32px 28px; }
+  .mss-optin-lessons { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 390px) {
+  .mss-optin { padding: 20px 16px; }
+  .mss-optin h2 { font-size: 22px; }
+}

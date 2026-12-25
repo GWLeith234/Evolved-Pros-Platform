@@ -8,6 +8,8 @@ import { hasTierAccess } from '@/lib/tier'
 import { buildUpgradeHref, tierBadgeLabel } from '@/lib/academy/gating'
 import type { HeroEvent } from './CinematicHero'
 import { withoutConquerLocal } from '@/lib/events/nextEvent'
+import { formatEventDateBadgeCst } from '@/lib/events/eventTime'
+import { trackEventRsvp } from '@/lib/analytics/events'
 
 interface UpcomingEventsListProps {
   events: HeroEvent[]
@@ -28,20 +30,8 @@ interface DateBadge {
 }
 
 function formatDateBadge(iso: string): DateBadge {
-  // SPRINT O Pattern B / Fix 2 Option A: pin every field to timeZone: 'UTC'
-  // so server (UTC) and client (local TZ) produce identical strings. The
-  // viewer-local time format was the last unguarded source of #425/#422 on
-  // /events — even with a mount gate the function still ran in render scope
-  // and returned a TZ-dependent object. Pinning UTC eliminates the diff and
-  // lets the time render unconditionally; timeZoneName: 'short' surfaces the
-  // "UTC" suffix so users know the zone (the CountdownTimer in the hero
-  // remains the primary actionable display).
-  const d = new Date(iso)
-  return {
-    month: d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase(),
-    day: d.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'UTC' }),
-    time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' }),
-  }
+  const badge = formatEventDateBadgeCst(iso)
+  return { month: badge.month, day: badge.day, time: badge.time }
 }
 
 export function UpcomingEventsList({ events, registeredIds, viewerTier }: UpcomingEventsListProps) {
@@ -71,6 +61,7 @@ export function UpcomingEventsList({ events, registeredIds, viewerTier }: Upcomi
         method: wasRegistered ? 'DELETE' : 'POST',
       })
       if (!res.ok) throw new Error(`rsvp failed: ${res.status}`)
+      if (!wasRegistered) trackEventRsvp({ event_id: eventId, surface: 'upcoming_list' })
     } catch (err) {
       console.error('[UpcomingEventsList] rsvp failed:', err)
       setRegistered(prev => {

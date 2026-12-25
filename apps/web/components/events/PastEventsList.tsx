@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { PILLAR_CONFIG } from '@/lib/pillar-colors'
 import { eventTypeBadge } from '@/lib/events/types'
 import type { HeroEvent } from './CinematicHero'
+import { formatEventDateBadgeCst } from '@/lib/events/eventTime'
 
 interface PastEventsListProps {
   /** Already filtered to past + sorted most-recent-first by the page. */
@@ -19,12 +20,8 @@ interface DateBadge {
 // archive surface carries no user-state or countdown, so it renders on the
 // server unlike the upcoming list — but the UTC pin is kept for consistency.
 function formatDateBadge(iso: string): DateBadge {
-  const d = new Date(iso)
-  return {
-    month: d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase(),
-    day: d.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'UTC' }),
-    year: d.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'UTC' }),
-  }
+  const badge = formatEventDateBadgeCst(iso)
+  return { month: badge.month, day: badge.day, year: badge.year }
 }
 
 export function PastEventsList({ events }: PastEventsListProps) {

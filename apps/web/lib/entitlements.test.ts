@@ -272,7 +272,8 @@ describe('no tier logic lives outside the matrix', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '')
     expect(cards).not.toContain('Academy Pillar 1: Foundation')
-    expect(cards).toContain('first lesson playable')
+    expect(cards).toContain('first Foundation lesson playable')
+    expect(cards).toContain('11 free audio lessons')
     // VIP carries the whole curriculum now, and the 99 carries the room.
     expect(cards).toContain('The full Academy, all six pillars')
     expect(cards).toContain('10% off LIVE events')

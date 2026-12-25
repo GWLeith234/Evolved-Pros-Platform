@@ -20,7 +20,7 @@ describe('login honeypot', () => {
     expect(loginForm).toContain('aria-hidden="true"')
     expect(loginForm).toContain('website: trap')
     expect(loginForm).toContain("fetch('/api/auth/signup'")
-    expect(loginForm).toContain('requestJoinProvision(emailNorm, trap)')
+    expect(loginForm).toContain('requestJoinProvision(emailNorm, trap')
     expect(loginForm).not.toContain('supabase.auth.signUp')
     expect(loginForm.indexOf("trap.trim() !== ''")).toBeLessThan(
       loginForm.indexOf("fetch('/api/auth/signup'"),

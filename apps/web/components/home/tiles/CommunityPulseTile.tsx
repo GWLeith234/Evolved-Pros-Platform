@@ -10,6 +10,7 @@
 import { useState } from 'react'
 import { TileCard } from './TileCard'
 import { TileRow, TileFooterLink } from './TileRow'
+import { trackEventRsvp } from '@/lib/analytics/events'
 
 const ACCENT = 'var(--tile-community)'
 
@@ -71,6 +72,7 @@ export function CommunityPulseTile({ posts, pinnedEvent }: CommunityPulseTilePro
         method: wasRsvpd ? 'DELETE' : 'POST',
       })
       if (!res.ok) throw new Error('rsvp failed')
+      if (!wasRsvpd) trackEventRsvp({ event_id: event.id, surface: 'community_pulse' })
     } catch {
       // Rollback
       setEvent(prev => prev && {

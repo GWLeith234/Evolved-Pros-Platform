@@ -15,6 +15,8 @@ interface LoginSearchParams {
   redirect?: string | string[]
   next?: string | string[]
   mode?: string | string[]
+  tier?: string | string[]
+  source?: string | string[]
 }
 
 /**
@@ -31,7 +33,7 @@ export function generateMetadata({
   searchParams: LoginSearchParams
 }): Metadata {
   return {
-    title: loginCopyFor(searchParams.mode).metaTitle,
+    title: loginCopyFor(searchParams.mode, searchParams.tier).metaTitle,
     robots: LOGIN_DOCUMENT_ROBOTS,
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { formatLessonDuration } from '@/lib/academy/masterSalesSeries'
+import { trackLessonAudioPlay } from '@/lib/analytics/events'
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2]
 
@@ -20,6 +21,10 @@ export function MasterSalesAudioPlayer({
   prevHref,
   nextHref,
   nextLocked = false,
+  courseSlug = 'master-sales-series',
+  moduleNumber = 1,
+  lessonSlug = '',
+  tier = 'community',
 }: {
   lessonId: string
   initialProgress: number
@@ -28,6 +33,10 @@ export function MasterSalesAudioPlayer({
   prevHref?: string | null
   nextHref?: string | null
   nextLocked?: boolean
+  courseSlug?: string
+  moduleNumber?: number
+  lessonSlug?: string
+  tier?: string
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [src, setSrc] = useState<string | null>(null)
@@ -40,6 +49,7 @@ export function MasterSalesAudioPlayer({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const lastSent = useRef(0)
+  const playedOnce = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -115,6 +125,15 @@ export function MasterSalesAudioPlayer({
     if (!el) return
     if (el.paused) {
       await el.play().catch(() => undefined)
+      if (!playedOnce.current) {
+        playedOnce.current = true
+        trackLessonAudioPlay({
+          course_slug: courseSlug,
+          module_number: moduleNumber,
+          lesson_slug: lessonSlug || lessonId,
+          tier,
+        })
+      }
     } else {
       el.pause()
     }

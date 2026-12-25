@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow'
 import { readOnboardingProfile } from '@/lib/onboarding/saveOnboardingProgress'
+import { cookies } from 'next/headers'
+import { POST_ONBOARDING_COOKIE, safePostOnboardingPath } from '@/lib/onboarding/postOnboardingRedirect'
 
 export default async function OnboardingPage() {
   const supabase = createClient()
@@ -14,7 +16,10 @@ export default async function OnboardingPage() {
   // row or a lookup error renders step 1 and does not redirect to /home.
   const profile = await readOnboardingProfile({ id: user.id, email: user.email ?? null })
 
-  if (profile?.onboarding_completed === true) redirect('/home')
+  if (profile?.onboarding_completed === true) {
+    const intended = safePostOnboardingPath(cookies().get(POST_ONBOARDING_COOKIE)?.value)
+    redirect(intended ?? '/home')
+  }
 
   const initialStep = profile?.onboarding_step ?? 1
   const displayName = profile?.display_name ?? profile?.full_name ?? ''

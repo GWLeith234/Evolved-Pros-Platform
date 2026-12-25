@@ -177,7 +177,7 @@ describe('/evolved JSON-LD', () => {
     expect(EVOLVED_COVER_ALT).toBe('EVOLVED by George Leith')
     expect(EVOLVED_PAGE_TITLE).toBe('EVOLVED | George Leith')
     expect(EVOLVED_PAGE_DESCRIPTION).toBe(
-      'Get the book. Leave your name for the EVOLVED preorder list. No charge, no membership.',
+      'Get notified. Leave your name for EVOLVED by George Leith. No charge, no membership.',
     )
   })
 })
@@ -263,7 +263,7 @@ describe('page wiring', () => {
     expect(evolved).toContain('alt={EVOLVED_COVER_ALT}')
     expect(evolved).toContain('{EVOLVED_BOOK_NAME}')
     expect(evolved).toContain('{EVOLVED_AUTHOR_NAME}')
-    expect(evolved).toContain('New book')
+    expect(evolved).toContain('EVOLVED by George Leith')
     expect(evolved).toContain('No charge. No membership.')
 
     expect(privacy).toContain('privacyPageJsonLd()')

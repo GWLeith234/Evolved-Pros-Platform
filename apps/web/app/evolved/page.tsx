@@ -126,7 +126,7 @@ export default function EvolvedBookPage({
               color: GOLD,
             }}
           >
-            New book
+            EVOLVED by George Leith
           </p>
           <h1
             style={{
@@ -167,7 +167,7 @@ export default function EvolvedBookPage({
               maxWidth: 460,
             }}
           >
-            Leave your name. We&rsquo;ll hold your place for the book. No charge. No membership.
+            Get notified. Leave your name for EVOLVED by George Leith. No charge. No membership.
           </p>
           <BookPreorderForm utm={utm} />
         </div>

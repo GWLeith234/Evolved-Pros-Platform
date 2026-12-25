@@ -7,6 +7,7 @@ import {
 } from '@/lib/events/types'
 import type { EventItem } from '@/lib/events/types'
 import { buildUpgradeHref, tierBadgeLabel, tierPlanName } from '@/lib/academy/gating'
+import { trackEventRsvp } from '@/lib/analytics/events'
 
 interface EventDetailHeroProps {
   event: EventItem
@@ -35,6 +36,7 @@ export function EventDetailHero({ event }: EventDetailHeroProps) {
         const data = await res.json()
         throw new Error(data.error ?? (registered ? 'Unregister failed' : 'Registration failed'))
       }
+      if (!registered) trackEventRsvp({ event_id: event.id, surface: 'event_detail' })
       setRegistered(prev => !prev)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong')
@@ -147,7 +149,7 @@ export function EventDetailHero({ event }: EventDetailHeroProps) {
               </div>
               <div>
                 <p className="font-condensed font-bold uppercase tracking-[0.18em] text-[12px] text-[#7a8a96] mb-0.5">Time</p>
-                <p className="font-body font-semibold text-[13px] text-[#1b3c5a]">{time}{event.endsAt ? ` – ${formatEventDate(event.endsAt).time}` : ''}</p>
+                <p className="font-body font-semibold text-[13px] text-[#1b3c5a]">{time}{event.endsAt ? ` to ${formatEventDate(event.endsAt).time}` : ''}</p>
               </div>
               <div>
                 <p className="font-condensed font-bold uppercase tracking-[0.18em] text-[12px] text-[#7a8a96] mb-0.5">Duration</p>

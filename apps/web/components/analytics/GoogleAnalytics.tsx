@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Script from 'next/script'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { flushGaQueue, installGaFlush } from '@/lib/analytics/events'
 
 /**
  * Official Next.js App Router pattern: `next/script` + gtag.js.
@@ -13,6 +14,17 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const skipFirstNavigation = useRef(true)
+
+  useEffect(() => {
+    installGaFlush()
+    const timer = window.setInterval(() => {
+      if (typeof window.gtag === 'function') {
+        flushGaQueue()
+        window.clearInterval(timer)
+      }
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     if (skipFirstNavigation.current) {
@@ -40,6 +52,7 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
           window.gtag = gtag;
           gtag('js', new Date());
           gtag('config', ${idLiteral});
+          if (typeof window.__ep_ga_flush === 'function') window.__ep_ga_flush();
         `}
       </Script>
     </>

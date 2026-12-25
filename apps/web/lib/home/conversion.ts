@@ -118,9 +118,9 @@ export const HOME_LADDER: readonly HomeLadderCard[] = [
 export const HOME_BOOK = {
   kicker: 'The book',
   title: 'EVOLVED',
-  release: 'On Amazon Oct 15.',
+  release: 'EVOLVED by George Leith',
   body: 'I left the old game on purpose. EVOLVED is the transition I designed: Book, Podcast, Platform, Academy, Fit & Health, LIVE. Learn the system before the room fills.',
-  cta: 'Pre-order now',
+  cta: 'Explore the book',
   href: BOOK_PREORDER_PATH,
 } as const
 
@@ -153,7 +153,7 @@ export const HOME_JOIN_FREE = 'Join free'
 export const HOME_PODCAST_TOOLTIP = 'The Evolved Pros Podcast. Free for everyone.'
 export const HOME_MEDIA_TOOLTIP = 'Evolved Media. Essays and stories from the desk.'
 export const HOME_ACADEMY_TOOLTIP =
-  'Academy curriculum is for members. Preview the pillars or sign in to continue.'
+  'Community members can play the first Foundation lesson and Master Sales Series Module 1, 11 free audio lessons.'
 export const HOME_SIGN_IN_TOOLTIP = 'Already a member? Sign in to continue.'
 export const HOME_JOIN_FREE_TOOLTIP = 'Free community access. No card required.'
 export const HOME_SEE_PRICING_TOOLTIP =

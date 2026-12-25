@@ -186,6 +186,10 @@ export default async function MasterSalesLessonPage({ params }: Props) {
                 prevHref={prevHref}
                 nextHref={nextHref}
                 nextLocked={!!next && !nextOpen}
+                courseSlug="master-sales-series"
+                moduleNumber={catalog.moduleNumber}
+                lessonSlug={lesson.slug}
+                tier={profile.tier ?? 'community'}
               />
             )}
 

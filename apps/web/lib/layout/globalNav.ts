@@ -50,8 +50,11 @@ export const PUBLIC_GLOBAL_NAV_LINKS: readonly GlobalNavLink[] = GLOBAL_NAV_LINK
   link.label === 'Academy' ? { ...link, href: PUBLIC_ACADEMY_HREF } : link,
 )
 
-/** The single CTA on the rail. Lands on the live sell page, never /join. */
-export const GLOBAL_NAV_CTA: GlobalNavLink = { label: 'Join free', href: '/pricing' }
+/** The single CTA on the rail. Direct Community signup, never /join or /pricing. */
+export const GLOBAL_NAV_CTA: GlobalNavLink = {
+  label: 'Join free',
+  href: '/signup?tier=community&source=global_nav',
+}
 
 /**
  * Which rail entry is the section the visitor is already in. Exact match, or a

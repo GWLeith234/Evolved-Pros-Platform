@@ -9,7 +9,7 @@
 export const LAUNCH_EVENT_TITLE =
   'Evolved Pros launches April 28 in Las Vegas with special guest Dennis Yu'
 
-export const BOOK_EVENT_TITLE = 'EVOLVED book launches October 15'
+export const BOOK_EVENT_TITLE = 'EVOLVED by George Leith'
 
 export const MASTERMIND_EVENT_TITLE = 'AI Masterminds for Senior Execs'
 

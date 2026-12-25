@@ -60,10 +60,10 @@ export const PRODUCT_MILESTONES: ProductMilestone[] = [
   {
     id: 'book-evolved-2026',
     date: new Date(2026, 9, 15),
-    title: BOOK_EVENT_TITLE,
-    detail: 'Hardcover, ebook, and audio. Search Evolved by George Leith.',
-    linkLabel: 'Find on Amazon',
-    linkUrl: AMAZON_BOOK_SEARCH_URL,
+    title: 'EVOLVED by George Leith',
+    detail: 'EVOLVED by George Leith. Explore the book.',
+    linkLabel: 'Explore the book',
+    linkUrl: '/evolved',
   },
 ]
 
