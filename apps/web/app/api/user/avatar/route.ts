@@ -20,7 +20,7 @@ import { ADMIN_IMAGE_MAX_BYTES, safeStorageSegment, validateImageBytes } from '@
 
 export async function POST(request: Request) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const profile = await resolveCurrentUser(supabase)
     if (!profile) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

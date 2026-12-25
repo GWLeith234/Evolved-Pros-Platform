@@ -34,11 +34,9 @@ async function syncRegistrationCount(eventId: string): Promise<number | null> {
   }
 }
 
-export async function POST(
-  _request: Request,
-  { params }: { params: { eventId: string } }
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function POST(_request: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const userId = profile.id
 
@@ -131,11 +129,9 @@ export async function POST(
   return NextResponse.json({ registered: true, registrationCount })
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { eventId: string } }
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function DELETE(_request: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const userId = profile.id
 

@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
-export default async function MyProfileRedirectPage({
-  searchParams,
-}: {
-  searchParams?: Record<string, string | string[] | undefined>
-}) {
+export default async function MyProfileRedirectPage(
+  props: {
+    searchParams?: Promise<Record<string, string | string[] | undefined>>
+  }
+) {
+  const searchParams = await props.searchParams;
   const profile = await resolveCurrentUser()
   if (!profile) redirect('/login')
 

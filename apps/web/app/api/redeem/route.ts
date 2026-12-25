@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 // POST /api/redeem — member-facing comp/access code redemption.
 // Requires an authenticated session; grants the code's tier to the caller.
 export async function POST(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

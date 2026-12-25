@@ -13,11 +13,9 @@ import { clientSafeError } from '@/lib/http/clientError'
  * Log progress on a quarterly goal. Body: { progress_pct: number (0–100) }.
  * Ownership is enforced against public.users.id (profile.id).
  */
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
-  const supabase = createClient()
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

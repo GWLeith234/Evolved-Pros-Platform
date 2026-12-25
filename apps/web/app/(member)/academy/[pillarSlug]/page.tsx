@@ -3,9 +3,10 @@ export const dynamic = 'force-dynamic'
 import { PillarPageShell } from '@/components/academy/PillarPageShell'
 
 interface Props {
-  params: { pillarSlug: string }
+  params: Promise<{ pillarSlug: string }>
 }
 
-export default function CourseDetailPage({ params }: Props) {
+export default async function CourseDetailPage(props: Props) {
+  const params = await props.params;
   return <PillarPageShell pillarSlug={params.pillarSlug} />
 }

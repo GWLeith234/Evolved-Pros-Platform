@@ -4,11 +4,9 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
 export const dynamic = 'force-dynamic'
 
-export async function PATCH(
-  _req: Request,
-  { params }: { params: { notifId: string } },
-) {
-  const supabase = createClient()
+export async function PATCH(_req: Request, props: { params: Promise<{ notifId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

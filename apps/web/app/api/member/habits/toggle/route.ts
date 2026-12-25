@@ -9,7 +9,7 @@ import { clientSafeError } from '@/lib/http/clientError'
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 export async function POST(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   // habits / habit_completions FK their user_id to public.users.id, so key on
   // the email-resolved profile id — not the raw auth UID (auth.uid() ===
   // public.users.id is not guaranteed for every signup path).

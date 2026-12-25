@@ -9,10 +9,8 @@ import { notifyLessonPublished } from '@/lib/notifications/fanout'
 
 export const dynamic = 'force-dynamic'
 
-export async function PATCH(
-  req: Request,
-  { params }: { params: { lessonId: string } },
-) {
+export async function PATCH(req: Request, props: { params: Promise<{ lessonId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 
@@ -108,10 +106,8 @@ export async function PATCH(
   return NextResponse.json({ lesson: data })
 }
 
-export async function DELETE(
-  _req: Request,
-  { params }: { params: { lessonId: string } },
-) {
+export async function DELETE(_req: Request, props: { params: Promise<{ lessonId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { redirect, notFound } from 'next/navigation'
+import Link from 'next/link'
 import { EventDetailHero } from '@/components/events/EventDetailHero'
 import { hasTierAccess } from '@/lib/tier'
 import type { EventItem, EventType } from '@/lib/events/types'
@@ -12,11 +13,12 @@ import { eventCityFromRow, privilegedEventUrls } from '@/lib/events/privilegedUr
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  params: { eventId: string }
+  params: Promise<{ eventId: string }>
 }
 
-export default async function EventDetailPage({ params }: Props) {
-  const supabase = createClient()
+export default async function EventDetailPage(props: Props) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect(loginHrefFor(`/events/${params.eventId}`))
 
@@ -65,12 +67,12 @@ export default async function EventDetailPage({ params }: Props) {
   return (
     <div className="ep-page-pad px-8 pb-6 max-w-4xl mx-auto w-full" style={{ backgroundColor: '#faf9f7', minHeight: '100%' }}>
       <div className="mb-4">
-        <a
+        <Link
           href="/events"
           className="font-condensed font-semibold uppercase tracking-wide text-[11px] text-[#7a8a96] hover:text-[#1b3c5a] transition-colors"
         >
           ← Back to Events
-        </a>
+        </Link>
       </div>
       <EventDetailHero event={event} />
     </div>

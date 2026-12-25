@@ -20,7 +20,7 @@ export async function POST(request: Request) {
 
   // invited_by references auth.users — use the admin's auth id, not the
   // public.users id requireAdminApi returns (the two can diverge).
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user: adminUser },
   } = await supabase.auth.getUser()

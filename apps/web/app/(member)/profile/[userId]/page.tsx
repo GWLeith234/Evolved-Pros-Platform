@@ -8,7 +8,8 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { directoryDetail } from '@/lib/entitlements'
 import { firstNameOf, shapeProfileForViewer } from '@/lib/community/directory'
 
-export async function generateMetadata({ params }: { params: { userId: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ userId: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const { data } = await adminClient
     .from('users')
     .select('display_name, full_name')
@@ -26,13 +27,14 @@ export async function generateMetadata({ params }: { params: { userId: string } 
   return { title: `${name} — Evolved Pros` }
 }
 
-export default async function MemberProfilePage({
-  params,
-  searchParams,
-}: {
-  params: { userId: string }
-  searchParams?: { edit?: string }
-}) {
+export default async function MemberProfilePage(
+  props: {
+    params: Promise<{ userId: string }>
+    searchParams?: Promise<{ edit?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { data: profile } = await adminClient
     .from('users')
     .select(

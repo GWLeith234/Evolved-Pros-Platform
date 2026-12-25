@@ -6,7 +6,7 @@ import { clientSafeError } from '@/lib/http/clientError'
 import { profilePatchUpdate } from '@/lib/onboarding/profilePatch'
 
 export async function PATCH(req: Request) {
-  const profile = await resolveCurrentUser(createClient())
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: unknown

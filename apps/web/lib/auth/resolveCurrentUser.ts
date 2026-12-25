@@ -45,7 +45,7 @@ export type CurrentUserProfile = Database['public']['Tables']['users']['Row']
  * fold them onto resolveCurrentUser.
  */
 const resolveCurrentUserCached = cache(async (): Promise<CurrentUserProfile | null> => {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
 

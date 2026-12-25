@@ -193,7 +193,7 @@ describe('post bookmark uses the public profile id', () => {
     state.profile = null
     const res = await postBookmark(
       new Request(`http://localhost/api/posts/${POST_ID}/bookmark`, { method: 'POST' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -203,7 +203,7 @@ describe('post bookmark uses the public profile id', () => {
   it('saves and removes a bookmark under the public profile id', async () => {
     const saved = await postBookmark(
       new Request(`http://localhost/api/posts/${POST_ID}/bookmark`, { method: 'POST' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(saved.status).toBe(200)
     expect(await saved.json()).toEqual({ bookmarked: true })
@@ -219,7 +219,7 @@ describe('post bookmark uses the public profile id', () => {
     state.bookmarked = true
     const removed = await postBookmark(
       new Request(`http://localhost/api/posts/${POST_ID}/bookmark`, { method: 'POST' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(removed.status).toBe(200)
     expect(await removed.json()).toEqual({ bookmarked: false })
@@ -236,7 +236,7 @@ describe('post bookmark uses the public profile id', () => {
     state.profile = null
     const res = await postBookmark(
       new Request(`http://localhost/api/posts/${POST_ID}/bookmark`, { method: 'POST' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -260,7 +260,7 @@ describe('post reply uses the public profile id', () => {
     state.profile = null
     const res = await postReply(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/replies`, 'POST', { body: 'nice work' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -270,7 +270,7 @@ describe('post reply uses the public profile id', () => {
   it('creates a reply under the public profile id', async () => {
     const res = await postReply(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/replies`, 'POST', { body: 'nice work' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(201)
     expect(await res.json()).toEqual({
@@ -314,7 +314,7 @@ describe('post reply uses the public profile id', () => {
     state.profile = null
     const res = await postReply(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/replies`, 'POST', { body: 'drift' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -339,7 +339,7 @@ describe('post delete uses the public profile id', () => {
     state.profile = null
     const res = await deletePost(
       new Request(`http://localhost/api/posts/${POST_ID}`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -349,7 +349,7 @@ describe('post delete uses the public profile id', () => {
   it('deletes the caller\'s post under the public profile id', async () => {
     const res = await deletePost(
       new Request(`http://localhost/api/posts/${POST_ID}`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(204)
     const deleted = state.calls.find(call => call.table === 'posts' && call.action === 'delete')
@@ -361,7 +361,7 @@ describe('post delete uses the public profile id', () => {
     state.postAuthorId = AUTH_ID
     const res = await deletePost(
       new Request(`http://localhost/api/posts/${POST_ID}`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(403)
     expect(await res.json()).toEqual({ error: 'Forbidden' })
@@ -373,7 +373,7 @@ describe('post delete uses the public profile id', () => {
     state.postAuthorId = OTHER_ID
     const res = await deletePost(
       new Request(`http://localhost/api/posts/${POST_ID}`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(204)
     expect(state.calls.some(call => call.table === 'posts' && call.action === 'delete')).toBe(true)
@@ -385,7 +385,7 @@ describe('post delete uses the public profile id', () => {
     state.profile = null
     const res = await deletePost(
       new Request(`http://localhost/api/posts/${POST_ID}`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })

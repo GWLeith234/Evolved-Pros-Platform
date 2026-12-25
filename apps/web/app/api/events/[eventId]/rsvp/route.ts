@@ -18,11 +18,9 @@ async function readAttendingCount(eventId: string): Promise<number> {
   return data?.attending_count ?? 0
 }
 
-export async function POST(
-  _request: Request,
-  { params }: { params: { eventId: string } },
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function POST(_request: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Idempotent — clicking "Add to my events" twice doesn't error.
@@ -46,11 +44,9 @@ export async function POST(
   return NextResponse.json({ ok: true, attending_count })
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { eventId: string } },
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function DELETE(_request: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

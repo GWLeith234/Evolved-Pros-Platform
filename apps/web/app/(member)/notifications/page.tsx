@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 type NotifType = Database['public']['Tables']['notifications']['Row']['type']
 
 export default async function NotificationsPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

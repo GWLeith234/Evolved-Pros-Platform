@@ -18,7 +18,7 @@ import { clientSafeError } from '@/lib/http/clientError'
  */
 
 export async function GET() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -26,7 +26,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

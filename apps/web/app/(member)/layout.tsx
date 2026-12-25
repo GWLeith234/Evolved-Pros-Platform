@@ -25,7 +25,7 @@ export default async function MemberLayout({ children }: { children: React.React
   // Gate strictly on Next-Router-Prefetch so real navigations re-run the full
   // layout. Middleware (middleware.ts:36-41) still lets prefetch through, so
   // skipping here can't 503.
-  const h = headers()
+  const h = await headers()
   const isPrefetch = h.get('Next-Router-Prefetch') === '1'
   if (isPrefetch) {
     return <>{children}</>
@@ -33,7 +33,7 @@ export default async function MemberLayout({ children }: { children: React.React
 
   // Dev bypass: skip Supabase when a dev_session cookie is present
   if (process.env.NODE_ENV === 'development') {
-    const cookieStore = cookies()
+    const cookieStore = await cookies()
     const devSession = cookieStore.get('dev_session')?.value
     if (devSession) {
       const profile = JSON.parse(devSession) as {
@@ -67,7 +67,7 @@ export default async function MemberLayout({ children }: { children: React.React
     }
   }
 
-  const supabase = createClient()
+  const supabase = await createClient()
   // Use the canonical id-then-email resolver so a transient miss on the
   // brittle .eq('email', user.email).single() doesn't bounce the user to
   // /login — the bug QA hit on /podcast nav. resolveCurrentUser also goes

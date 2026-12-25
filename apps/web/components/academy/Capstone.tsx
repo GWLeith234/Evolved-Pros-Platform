@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { PILLAR_CONFIG } from '@/lib/pillar-colors'
 
 interface Props {
@@ -184,7 +185,7 @@ export function Capstone({ courseId, pillarNumber, memberName }: Props) {
           </a>
 
           {/* Back to academy */}
-          <a
+          <Link
             href="/academy"
             style={{
               marginTop: '16px', fontSize: '12px',
@@ -194,7 +195,7 @@ export function Capstone({ courseId, pillarNumber, memberName }: Props) {
             }}
           >
             Back to Academy
-          </a>
+          </Link>
         </div>
       </div>
     )

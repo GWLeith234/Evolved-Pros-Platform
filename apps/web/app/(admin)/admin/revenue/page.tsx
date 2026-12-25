@@ -54,7 +54,7 @@ function fmtDate(iso: string): string {
 }
 
 export default async function AdminRevenuePage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

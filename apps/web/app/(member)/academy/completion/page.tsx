@@ -16,7 +16,7 @@ const PILLAR_BADGES = [
 ]
 
 export default async function CompletionPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

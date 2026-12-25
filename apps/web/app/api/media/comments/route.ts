@@ -58,7 +58,7 @@ export async function GET(request: Request) {
 
 // POST /api/media/comments
 export async function POST(request: Request) {
-  const profile = await resolveCurrentUser(createClient())
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let payload: Record<string, unknown>

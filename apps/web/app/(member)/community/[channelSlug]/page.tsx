@@ -29,9 +29,8 @@ import {
  * A uuid is never a channel slug, so the split is unambiguous.
  */
 
-export async function generateMetadata(
-  { params }: { params: { channelSlug: string } },
-): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ channelSlug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   if (!POST_ID_RE.test(params.channelSlug)) return {}
   const row = await fetchPermalinkRow(params.channelSlug)
   if (!row) return { title: 'Post — Evolved Pros' }
@@ -42,12 +41,13 @@ export async function generateMetadata(
   }
 }
 
-export default async function ChannelPage({
-  params,
-}: {
-  params: { channelSlug: string }
-}) {
-  const supabase = createClient()
+export default async function ChannelPage(
+  props: {
+    params: Promise<{ channelSlug: string }>
+  }
+) {
+  const params = await props.params;
+  const supabase = await createClient()
   // posts, reactions, bookmarks, and the leaderboard key on public.users.id.
   // resolveCurrentUser looks up the auth id first, then the session email, so
   // a drifted or shared email cannot attach this feed to the wrong member.

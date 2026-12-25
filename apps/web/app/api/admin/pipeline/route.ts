@@ -29,7 +29,7 @@ export async function GET() {
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const now = new Date()
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const monthStart    = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()

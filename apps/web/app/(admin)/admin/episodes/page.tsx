@@ -38,7 +38,7 @@ const PILLAR_META: Record<string, { label: string; color: string }> = {
 }
 
 export default async function AdminEpisodesPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

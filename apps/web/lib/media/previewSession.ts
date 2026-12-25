@@ -6,7 +6,7 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 /** Admin role for preview routes. Development also honors the dev_session cookie. */
 export async function isSignedInAdmin(): Promise<boolean> {
   if (process.env.NODE_ENV === 'development') {
-    const raw = cookies().get('dev_session')?.value
+    const raw = (await cookies()).get('dev_session')?.value
     if (raw) {
       try {
         const profile = JSON.parse(raw) as { role?: string }

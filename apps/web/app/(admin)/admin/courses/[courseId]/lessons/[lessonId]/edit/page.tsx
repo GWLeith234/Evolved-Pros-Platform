@@ -6,11 +6,12 @@ import { LessonForm } from '../../../LessonForm'
 import { asKeyTakeaways } from '@/lib/academy/takeaways'
 
 interface Props {
-  params: { courseId: string; lessonId: string }
+  params: Promise<{ courseId: string; lessonId: string }>
 }
 
-export default async function EditLessonPage({ params }: Props) {
-  const h = headers()
+export default async function EditLessonPage(props: Props) {
+  const params = await props.params;
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

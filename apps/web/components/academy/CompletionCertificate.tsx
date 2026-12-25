@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 interface CompletionCertificateProps {
   courseTitle: string
   courseSlug: string
@@ -79,13 +81,13 @@ export function CompletionCertificate({
             Continue to Next Pillar →
           </a>
         )}
-        <a
+        <Link
           href="/academy"
           className="font-condensed font-semibold uppercase tracking-wide text-[12px] transition-colors text-center"
           style={{ color: 'rgba(250,249,247,0.4)' }}
         >
           Back to Academy
-        </a>
+        </Link>
       </div>
     </div>
   )

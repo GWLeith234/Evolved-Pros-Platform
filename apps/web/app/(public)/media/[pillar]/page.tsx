@@ -51,9 +51,8 @@ const fetchSectionOverflow = cache(async (pillar: string): Promise<NewspaperStor
   return sectionHubLinkPlan(await fetchPublishedRows(pillar)).overflow
 })
 
-export async function generateMetadata(
-  { params }: { params: { pillar: string } },
-): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ pillar: string }> }): Promise<Metadata> {
+  const params = await props.params;
   if (!isKnownPillar(params.pillar)) notFound()
   const label = params.pillar === 'general' ? 'Original' : getPillarLabel(params.pillar)
   const articles = await fetchArticles(params.pillar)
@@ -64,11 +63,12 @@ export async function generateMetadata(
   })
 }
 
-export default async function MediaPillarPage({
-  params,
-}: {
-  params: { pillar: string }
-}) {
+export default async function MediaPillarPage(
+  props: {
+    params: Promise<{ pillar: string }>
+  }
+) {
+  const params = await props.params;
   if (!isKnownPillar(params.pillar)) return notFound()
   const articles = await fetchArticles(params.pillar)
   const overflow = await fetchSectionOverflow(params.pillar)

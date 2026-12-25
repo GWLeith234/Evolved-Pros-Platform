@@ -101,7 +101,7 @@ vi.mock('@/lib/notifications/create', () => ({
 import { GET, POST } from '@/app/api/conversations/[id]/messages/route'
 
 function get(id: string) {
-  return GET(new Request(`http://localhost/api/conversations/${id}/messages`), { params: { id } })
+  return GET(new Request(`http://localhost/api/conversations/${id}/messages`), { params: Promise.resolve({ id }) })
 }
 
 function post(id: string, body: unknown) {
@@ -109,7 +109,7 @@ function post(id: string, body: unknown) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  }), { params: { id } })
+  }), { params: Promise.resolve({ id }) })
 }
 
 describe('conversation message handlers', () => {

@@ -146,7 +146,7 @@ const P6_MCQ_QUESTIONS: ComponentProps<typeof ScenarioMCQ>['questions'] = [
 ]
 
 export default async function Page() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

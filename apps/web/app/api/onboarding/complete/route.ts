@@ -11,7 +11,7 @@ import {
 import { saveOnboardingProgress } from '@/lib/onboarding/saveOnboardingProgress'
 
 export async function PATCH() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

@@ -62,7 +62,7 @@ export default async function LivePage() {
   const pinStats = statsFromPins(pins)
   const tourTitle = `${SPEAKING_STATS.talks}+ stages. ${pinStats.countries} countries. ${SPEAKING_STATS.yearsActive} years.`
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

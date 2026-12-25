@@ -11,7 +11,7 @@ import {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminCrmPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('Next-Router-Prefetch') === '1') {
     return null
   }

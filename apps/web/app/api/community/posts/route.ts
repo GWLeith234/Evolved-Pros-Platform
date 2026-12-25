@@ -32,7 +32,7 @@ const VALID_TYPES = ['update', 'win', 'question'] as const
 type PostKind = (typeof VALID_TYPES)[number]
 
 export async function POST(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   /* Two ids, deliberately: auth.uid() owns the storage path (that is what the
      storage.objects policy checks), public.users.id owns the FK. They drift on

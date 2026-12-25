@@ -24,13 +24,14 @@ export const dynamic = 'force-dynamic'
  * one for an id that no longer exists — the page must never reveal whether a
  * given prospect id is real.
  */
-export default async function UnsubscribePage({
-  searchParams,
-}: {
-  // Next hands a repeated ?token= through as string[]; typing it honestly
-  // keeps the runtime shape and the compiler in agreement.
-  searchParams: { token?: string | string[] }
-}) {
+export default async function UnsubscribePage(
+  props: {
+    // Next hands a repeated ?token= through as string[]; typing it honestly
+    // keeps the runtime shape and the compiler in agreement.
+    searchParams: Promise<{ token?: string | string[] }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const raw = searchParams.token
   const token = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : undefined
 

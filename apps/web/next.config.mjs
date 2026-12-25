@@ -22,13 +22,14 @@ const nextConfig = {
   typescript: { ignoreBuildErrors: true },
 
   // Sprint 4C — tree-shake barrel imports from the design system.
+  // Next 15.5 still reads optimizePackageImports from experimental.
   experimental: {
     optimizePackageImports: ['@evolved-pros/ui'],
-    outputFileTracingIncludes: {
-      '/api/admin/thanks/send': ['./lib/resend/emails/community-thanks/v12/**/*'],
-      '/api/admin/thanks/batch': ['./lib/resend/emails/community-thanks/v12/**/*'],
-      '/admin/reports/[[...asset]]': ['./weekly-reports/**/*'],
-    },
+  },
+  outputFileTracingIncludes: {
+    '/api/admin/thanks/send': ['./lib/resend/emails/community-thanks/v12/**/*'],
+    '/api/admin/thanks/batch': ['./lib/resend/emails/community-thanks/v12/**/*'],
+    '/admin/reports/[[...asset]]': ['./weekly-reports/**/*'],
   },
 
   images: {
@@ -146,7 +147,8 @@ const nextConfig = {
         ],
       },
       {
-        source: '/logo_:path*',
+        // Next 15 path-to-regexp rejects `/logo_:path*` (repeat without prefix/suffix).
+        source: '/logo_:path(.*)',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],

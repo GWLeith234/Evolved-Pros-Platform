@@ -7,7 +7,7 @@ import { AdsResultsDashboard } from './AdsResultsDashboard'
 import { aggregateAdResults, type AdEventRow } from '@/lib/ads/results'
 
 export default async function AdminAdsPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

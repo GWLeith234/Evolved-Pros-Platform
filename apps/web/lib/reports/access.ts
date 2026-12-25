@@ -43,7 +43,7 @@ function cleanIds(ids: string[]): string[] {
  */
 export async function loadReportCaller(): Promise<ReportCaller | null> {
   if (process.env.NODE_ENV === 'development') {
-    const raw = cookies().get('dev_session')?.value
+    const raw = (await cookies()).get('dev_session')?.value
     if (raw) {
       try {
         const profile = JSON.parse(raw) as { id?: string; role?: string | null }
@@ -56,7 +56,7 @@ export async function loadReportCaller(): Promise<ReportCaller | null> {
     }
   }
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

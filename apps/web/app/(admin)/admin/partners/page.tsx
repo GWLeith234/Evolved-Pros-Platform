@@ -16,7 +16,7 @@ const TYPE_STYLE: Record<string, { bg: string; color: string }> = {
 }
 
 export default async function AdminPartnersPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('Next-Router-Prefetch') === '1') return null
 
   const { data: sponsors } = await adminClient

@@ -6,9 +6,9 @@ import { buildPreviewToken, isPreviewSlug, previewStoryUrl } from '@/lib/media/p
 
 export const dynamic = 'force-dynamic'
 
-function devAdminBypass(): boolean {
+async function devAdminBypass(): Promise<boolean> {
   if (process.env.NODE_ENV !== 'development') return false
-  const raw = cookies().get('dev_session')?.value
+  const raw = (await cookies()).get('dev_session')?.value
   if (!raw) return false
   try {
     return (JSON.parse(raw) as { role?: string }).role === 'admin'
@@ -17,11 +17,9 @@ function devAdminBypass(): boolean {
   }
 }
 
-export async function POST(
-  _req: Request,
-  { params }: { params: { id: string } },
-) {
-  if (!devAdminBypass()) {
+export async function POST(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  if (!(await devAdminBypass())) {
     const check = await requireAdminApi()
     if (check instanceof Response) return check
   }

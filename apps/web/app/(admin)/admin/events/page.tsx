@@ -6,7 +6,7 @@ import { AdminEventsTable } from './AdminEventsTable'
 export const dynamic = 'force-dynamic'
 
 export default async function AdminEventsPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

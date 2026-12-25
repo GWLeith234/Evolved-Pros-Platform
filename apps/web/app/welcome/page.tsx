@@ -15,11 +15,12 @@ export const dynamic = 'force-dynamic'
 // (not in the middleware matcher). Resolves the invite token via the
 // SECURITY DEFINER RPC and lets the invitee claim in one click. This page is
 // committed to the dark marketing palette (no theme toggle), matching /pricing.
-export default async function WelcomePage({
-  searchParams,
-}: {
-  searchParams: { token?: string }
-}) {
+export default async function WelcomePage(
+  props: {
+    searchParams: Promise<{ token?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const token = typeof searchParams.token === 'string' ? searchParams.token.trim() : ''
 
   let invite:

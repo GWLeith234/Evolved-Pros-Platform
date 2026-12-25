@@ -48,11 +48,12 @@ async function fetchAcademyLessonCatalog(): Promise<SponsorAd[]> {
 }
 
 interface Props {
-  params: { pillarSlug: string; lessonSlug: string }
+  params: Promise<{ pillarSlug: string; lessonSlug: string }>
 }
 
-export default async function LessonPage({ params }: Props) {
-  const supabase = createClient()
+export default async function LessonPage(props: Props) {
+  const params = await props.params;
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 

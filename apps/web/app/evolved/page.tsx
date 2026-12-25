@@ -61,11 +61,12 @@ function oneParam(value: string | string[] | undefined): string | undefined {
   return undefined
 }
 
-export default function EvolvedBookPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>
-}) {
+export default async function EvolvedBookPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+  }
+) {
+  const searchParams = await props.searchParams;
   const utm: BookPreorderUtm = {
     utm_source: oneParam(searchParams.utm_source),
     utm_medium: oneParam(searchParams.utm_medium),

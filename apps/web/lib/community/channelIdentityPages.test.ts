@@ -143,7 +143,7 @@ function findElement(
 }
 
 async function renderChannel() {
-  return ChannelPage({ params: { channelSlug: 'general' } })
+  return ChannelPage({ params: Promise.resolve({ channelSlug: 'general' }) })
 }
 
 beforeEach(() => {
@@ -218,7 +218,7 @@ describe('/community/[channelSlug] viewer identity', () => {
   it('keys a permalink on the resolved public id after email fallback', async () => {
     state.rows = [row({ id: PUBLIC_ID })]
 
-    const page = await ChannelPage({ params: { channelSlug: POST_ID } })
+    const page = await ChannelPage({ params: Promise.resolve({ channelSlug: POST_ID }) })
     const permalink = findElement(page, CommunityPermalinkClient)
     expect(permalink?.props.currentUser).toMatchObject({ id: PUBLIC_ID })
     expect(state.permalinkUserId).toBe(PUBLIC_ID)

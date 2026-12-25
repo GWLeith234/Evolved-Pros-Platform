@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic'
  * number the checkout guard uses can never disagree.
  */
 export default async function MemberDirectoryPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

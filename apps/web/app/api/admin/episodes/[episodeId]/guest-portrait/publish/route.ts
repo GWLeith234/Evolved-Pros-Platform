@@ -23,10 +23,8 @@ import { clientSafeError } from '@/lib/http/clientError'
 // Copies the chosen candidate to the canonical Branding/ep<NN>-<slug>.jpg,
 // sets episodes.guest_image_url (the art layer — NEVER thumbnail_url), then
 // deletes the other candidates and the uploaded reference photo.
-export async function POST(
-  request: Request,
-  { params }: { params: { episodeId: string } },
-) {
+export async function POST(request: Request, props: { params: Promise<{ episodeId: string }> }) {
+  const params = await props.params;
   const guard = await requireAdminApi()
   if (guard instanceof Response) return guard
 

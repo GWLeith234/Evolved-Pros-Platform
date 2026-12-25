@@ -20,11 +20,9 @@ import { notifyReply } from '@/lib/notifications/create'
  * Author is ALWAYS the signed-in member resolved from the session.
  * Reads still go through GET /api/posts/:postId/replies.
  */
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
-  const supabase = createClient()
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'You need to be signed in to reply.' }, { status: 401 })

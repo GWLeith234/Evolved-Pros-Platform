@@ -32,11 +32,12 @@ function weekHref(week: string, token: string | null): string {
   return `/media/preview?${query.toString()}`
 }
 
-export default async function MediaPreviewIndexPage({
-  searchParams,
-}: {
-  searchParams: { week?: string | string[]; token?: string | string[] }
-}) {
+export default async function MediaPreviewIndexPage(
+  props: {
+    searchParams: Promise<{ week?: string | string[]; token?: string | string[] }>
+  }
+) {
+  const searchParams = await props.searchParams;
   noStore()
   const token = firstSearchParam(searchParams.token)
   const rawWeek = firstSearchParam(searchParams.week)

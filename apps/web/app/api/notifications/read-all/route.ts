@@ -5,7 +5,7 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 export const dynamic = 'force-dynamic'
 
 export async function POST() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

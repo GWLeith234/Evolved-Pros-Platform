@@ -39,10 +39,8 @@ function stamp(): string {
 // Generates ONE watercolour candidate from a reference photo. Not batched — a
 // single edit call is slow and batching risks a timeout; the UI offers a
 // "Generate another" button instead (which re-posts referencePath, no re-crop).
-export async function POST(
-  request: Request,
-  { params }: { params: { episodeId: string } },
-) {
+export async function POST(request: Request, props: { params: Promise<{ episodeId: string }> }) {
+  const params = await props.params;
   const guard = await requireAdminApi()
   if (guard instanceof Response) return guard
 

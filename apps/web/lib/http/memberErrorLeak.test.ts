@@ -136,7 +136,7 @@ describe('member routes hide provider error text', () => {
     queue('post_reactions', { data: null, error: LEAK })
     const failed = await postReact(
       jsonRequest('http://localhost/api/posts/post-1/react', 'POST', { emoji: 'fire' }),
-      { params: { postId: 'post-1' } },
+      { params: Promise.resolve({ postId: 'post-1' }) },
     )
     const failedBody = await jsonBody(failed)
     expect(failed.status).toBe(500)
@@ -148,7 +148,7 @@ describe('member routes hide provider error text', () => {
     queue('post_reactions', { data: null, error: LEAK })
     const removed = await deleteReact(
       new Request('http://localhost/api/posts/post-1/react', { method: 'DELETE' }),
-      { params: { postId: 'post-1' } },
+      { params: Promise.resolve({ postId: 'post-1' }) },
     )
     const removedBody = await jsonBody(removed)
     expect(removed.status).toBe(500)
@@ -164,7 +164,7 @@ describe('member routes hide provider error text', () => {
     )
     const ok = await postReact(
       jsonRequest('http://localhost/api/posts/post-1/react', 'POST', { emoji: 'fire' }),
-      { params: { postId: 'post-1' } },
+      { params: Promise.resolve({ postId: 'post-1' }) },
     )
     expect(ok.status).toBe(200)
     expect(await jsonBody(ok)).toEqual({
@@ -179,7 +179,7 @@ describe('member routes hide provider error text', () => {
     queue('event_rsvps', { data: null, error: LEAK })
     const failed = await postRsvp(
       new Request('http://localhost/api/events/event-1/rsvp', { method: 'POST' }),
-      { params: { eventId: 'event-1' } },
+      { params: Promise.resolve({ eventId: 'event-1' }) },
     )
     const failedBody = await jsonBody(failed)
     expect(failed.status).toBe(500)
@@ -191,7 +191,7 @@ describe('member routes hide provider error text', () => {
     queue('event_rsvps', { data: null, error: LEAK })
     const removed = await deleteRsvp(
       new Request('http://localhost/api/events/event-1/rsvp', { method: 'DELETE' }),
-      { params: { eventId: 'event-1' } },
+      { params: Promise.resolve({ eventId: 'event-1' }) },
     )
     const removedBody = await jsonBody(removed)
     expect(removed.status).toBe(500)
@@ -204,7 +204,7 @@ describe('member routes hide provider error text', () => {
     queue('events', { data: { attending_count: 4 }, error: null })
     const ok = await postRsvp(
       new Request('http://localhost/api/events/event-1/rsvp', { method: 'POST' }),
-      { params: { eventId: 'event-1' } },
+      { params: Promise.resolve({ eventId: 'event-1' }) },
     )
     expect(ok.status).toBe(200)
     expect(await jsonBody(ok)).toEqual({ ok: true, attending_count: 4 })
@@ -215,7 +215,7 @@ describe('member routes hide provider error text', () => {
     queue('quarterly_goals', { data: null, error: LEAK })
     const selected = await patchGoal(
       jsonRequest('http://localhost/api/goals/goal-1', 'PATCH', { progress_pct: 40 }),
-      { params: { id: 'goal-1' } },
+      { params: Promise.resolve({ id: 'goal-1' }) },
     )
     const selectedBody = await jsonBody(selected)
     expect(selected.status).toBe(500)
@@ -230,7 +230,7 @@ describe('member routes hide provider error text', () => {
     )
     const updated = await patchGoal(
       jsonRequest('http://localhost/api/goals/goal-1', 'PATCH', { progress_pct: 40 }),
-      { params: { id: 'goal-1' } },
+      { params: Promise.resolve({ id: 'goal-1' }) },
     )
     const updatedBody = await jsonBody(updated)
     expect(updated.status).toBe(500)

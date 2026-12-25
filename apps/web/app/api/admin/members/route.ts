@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const { searchParams } = new URL(request.url)
   const search  = searchParams.get('search') ?? ''
   const tier    = searchParams.get('tier') ?? ''

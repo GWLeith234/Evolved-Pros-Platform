@@ -6,10 +6,8 @@ import { notifyLessonPublished } from '@/lib/notifications/fanout'
 
 export const dynamic = 'force-dynamic'
 
-export async function PATCH(
-  _req: Request,
-  { params }: { params: { lessonId: string } },
-) {
+export async function PATCH(_req: Request, props: { params: Promise<{ lessonId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 

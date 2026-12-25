@@ -60,7 +60,7 @@ function readyMove() {
 
 async function call() {
   return GET(new Request('http://localhost/api/fit/move/mux-token'), {
-    params: { moveId: MOVE_ID },
+    params: Promise.resolve({ moveId: MOVE_ID }),
   })
 }
 

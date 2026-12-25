@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-async function fetchCourseProgress(supabase: ReturnType<typeof createClient>, userId: string) {
+async function fetchCourseProgress(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
   const [courses, lessonsResult, progress] = await Promise.all([
     supabase.from('courses').select('id, title, slug, sort_order, pillar_number').eq('is_published', true).order('sort_order'),
     // adminClient: bypasses the lessons RLS policy
@@ -511,7 +511,7 @@ export default async function MemberHomePage() {
   if (!profile) permanentRedirect('/')
 
   const weekStart = getCurrentMonday()
-  const supabase = createClient()
+  const supabase = await createClient()
 
   const [
     courseProgress,

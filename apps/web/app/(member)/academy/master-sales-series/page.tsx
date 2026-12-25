@@ -33,7 +33,7 @@ export const metadata: Metadata = publicPageMetadata(MASTER_SALES_SERIES_PATH, {
 })
 
 export default async function MasterSalesSeriesPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(loginHrefFor(MASTER_SALES_SERIES_PATH))
 

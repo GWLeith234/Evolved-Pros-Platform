@@ -52,7 +52,7 @@ function AcademyAdBreak({ unit }: { unit: AcademyUnit }) {
 }
 
 export default async function AcademyPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(loginHrefFor('/academy'))
 

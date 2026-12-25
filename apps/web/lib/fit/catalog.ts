@@ -11,7 +11,7 @@ import { PUBLIC_FIT_MOVE_COLUMNS, resolvePublishedFitMoves, type FitMoveRow } fr
  */
 export async function loadPublishedFitMoves(): Promise<FitMove[]> {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('fit_moves')
       .select(PUBLIC_FIT_MOVE_COLUMNS)
