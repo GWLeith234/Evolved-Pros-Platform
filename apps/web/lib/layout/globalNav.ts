@@ -8,8 +8,8 @@
  *
  * Deliberately session-blind. All three sections are ISR/statically rendered
  * for anonymous crawlers; reading the session here would force them dynamic.
- * The member destinations (/home, /community, /academy) are guarded by
- * middleware, which sends a signed-out visitor to /login - a door, not a wall.
+ * Signed-out Academy on this public rail lands on /media/academy, the public
+ * catalog. Signed-in member chrome keeps /academy.
  *
  * Extracted from the component for the same reason as lib/layout/publicFooter:
  * vitest only collects lib/**, and the label/href contract is the part worth a
@@ -39,6 +39,17 @@ export const GLOBAL_NAV_LINKS: readonly GlobalNavLink[] = [
   { label: 'Fit', href: '/fit' },
 ]
 
+/** Public catalog door for signed-out Academy. Never /academy (login wall). */
+export const PUBLIC_ACADEMY_HREF = '/media/academy' as const
+
+/**
+ * Public rail hrefs. Academy is the public catalog so a signed-out visitor
+ * is not bounced to /login. Member TopNav keeps GLOBAL_NAV_LINKS /academy.
+ */
+export const PUBLIC_GLOBAL_NAV_LINKS: readonly GlobalNavLink[] = GLOBAL_NAV_LINKS.map(link =>
+  link.label === 'Academy' ? { ...link, href: PUBLIC_ACADEMY_HREF } : link,
+)
+
 /** The single CTA on the rail. Lands on the live sell page, never /join. */
 export const GLOBAL_NAV_CTA: GlobalNavLink = { label: 'Join free', href: '/pricing' }
 
@@ -48,5 +59,20 @@ export const GLOBAL_NAV_CTA: GlobalNavLink = { label: 'Join free', href: '/prici
  */
 export function isGlobalNavCurrent(href: string, pathname: string): boolean {
   if (!pathname || pathname === '/') return false
+  if (href === '/media') {
+    if (pathname === PUBLIC_ACADEMY_HREF || pathname.startsWith(`${PUBLIC_ACADEMY_HREF}/`)) {
+      return false
+    }
+  }
+  if (href === PUBLIC_ACADEMY_HREF || href === '/academy') {
+    return (
+      pathname === href ||
+      pathname.startsWith(`${href}/`) ||
+      pathname === PUBLIC_ACADEMY_HREF ||
+      pathname.startsWith(`${PUBLIC_ACADEMY_HREF}/`) ||
+      pathname === '/academy' ||
+      pathname.startsWith('/academy/')
+    )
+  }
   return pathname === href || pathname.startsWith(`${href}/`)
 }

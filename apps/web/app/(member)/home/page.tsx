@@ -15,6 +15,9 @@ import { HomeEpisodeCard } from '@/components/home/HomeEpisodeCard'
 import { type PulsePost, type PulseEvent } from '@/components/home/tiles/CommunityPulseTile'
 import { HomeContentAdGrid } from '@/components/home/HomeContentAdGrid'
 import { HomeFitTeaseBand } from '@/components/home/HomeFitTeaseBand'
+import { MasterSalesSeriesCard } from '@/components/academy/MasterSalesSeriesCard'
+import { fetchMasterSalesCourse } from '@/lib/academy/fetchMasterSales'
+import { canShowMasterSalesCard } from '@/lib/academy/masterSalesSeries'
 import { loadViewerFitMoves } from '@/lib/fit/posters'
 import { type DailyPulseHabit, type DailyPulseCommitment } from '@/components/home/DailyPulseCard'
 import { type SponsorAd } from '@/components/home/HomeSponsorAd'
@@ -522,6 +525,7 @@ export default async function MemberHomePage() {
     weeklyWins,
     sponsors,
     fitMoves,
+    masterSalesCourse,
   ] = await Promise.all([
     fetchCourseProgress(supabase, profile.id),
     supabase.from('member_badges').select('pillar_number').eq('user_id', profile.id),
@@ -540,7 +544,13 @@ export default async function MemberHomePage() {
     fetchWeeklyWins(profile.id),
     fetchHomeSponsors(),
     loadViewerFitMoves(profile.tier),
+    fetchMasterSalesCourse(),
   ])
+
+  const showMasterSalesCard = canShowMasterSalesCard({
+    role: profile.role,
+    coursePublished: masterSalesCourse?.is_published,
+  })
 
   const quarterlyGoals = (quarterlyGoalsResult.data ?? []) as GoalForCard[]
   const dailyHabits = habitsResult.habits
@@ -674,6 +684,10 @@ export default async function MemberHomePage() {
           checkedInToday={habitsResult.checkedInToday}
           wins={weeklyWins}
         />
+
+        {showMasterSalesCard ? (
+          <MasterSalesSeriesCard preview={masterSalesCourse?.is_published !== true} />
+        ) : null}
 
         <HomeAccountabilityBand
           habits={dailyHabits}

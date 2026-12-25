@@ -59,12 +59,14 @@ export const MEDIA_ON_AIR: ReadonlyArray<{ label: string; href: string }> = [
 ]
 
 /**
- * Community and Events are not pillars. They follow the pillar doors in the
- * section rail so every /media page links both URLs in server HTML.
+ * Community, Events, and Academy are not pillars. They follow the pillar
+ * doors in the section rail so every /media page links those URLs in
+ * server HTML. Academy lands on the public catalog at /media/academy.
  */
 export const MEDIA_COLLECTION_NAV: readonly DeskSectionDef[] = [
   { id: 'community', label: 'Community', pillar: 'community', href: '/media/community' },
   { id: 'events', label: 'Events', pillar: 'events', href: '/media/events' },
+  { id: 'academy', label: 'Academy', pillar: 'academy', href: '/media/academy' },
 ]
 
 export type DeskStory = {

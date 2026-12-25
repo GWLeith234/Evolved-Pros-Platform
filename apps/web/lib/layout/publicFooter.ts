@@ -57,6 +57,7 @@ export const FOOTER_LINK_GROUPS: readonly FooterLinkGroup[] = [
       { label: 'Pricing', href: '/pricing' },
       { label: 'Podcast', href: '/podcast' },
       { label: 'Media', href: '/media' },
+      { label: 'Academy', href: '/media/academy' },
       { label: 'Fit', href: '/fit' },
       { label: 'Live', href: '/live' },
     ],

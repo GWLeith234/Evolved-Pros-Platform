@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { GlobalNavList } from '@/components/layout/GlobalNavList'
 import { LogoMark } from '@/components/ui/LogoMark'
-import { GLOBAL_NAV_CTA, GLOBAL_NAV_LINKS, isGlobalNavCurrent } from '@/lib/layout/globalNav'
+import { GLOBAL_NAV_CTA, PUBLIC_GLOBAL_NAV_LINKS, isGlobalNavCurrent } from '@/lib/layout/globalNav'
 
 /**
  * Persistent global nav for the public sections (SPRINT M).
@@ -50,7 +50,7 @@ export function PublicGlobalNav({
           )}
         </Link>
         <GlobalNavList>
-          {GLOBAL_NAV_LINKS.map(link => {
+          {PUBLIC_GLOBAL_NAV_LINKS.map(link => {
             const isCurrent = current
               ? isGlobalNavCurrent(link.href, current)
               : false

@@ -14,7 +14,7 @@ const tabs = src('components/layout/BottomTabBar.tsx')
 const topnav = src('components/layout/TopNav.tsx')
 const css = src('app/globals.css')
 
-describe('member drawer + 4-slot footer (George IA relock — Community + LIVE in tray)', () => {
+describe('member drawer + 5-slot footer (Home, Academy, Fit, Media, Pods)', () => {
   it('puts EpWordmark EVOLVED·PROS (red ·) in the more drawer, never a circle mark', () => {
     expect(drawer).toContain('EpWordmark')
     expect(drawer).toContain('data-testid="ep-drawer-wordmark"')
@@ -43,9 +43,12 @@ describe('member drawer + 4-slot footer (George IA relock — Community + LIVE i
     expect(drawer).not.toMatch(/href="\/podcast"/)
   })
 
-  it('uses the locked 4-slot bar Home | Fit | Media | Pods', () => {
+  it('uses the locked 5-slot bar Home, Academy, Fit, Media, Pods', () => {
     expect(tabs).toContain('data-testid="ep-footer-tabs"')
     expect(tabs).toContain("label: 'Home'")
+    expect(tabs).toContain("label: 'Academy'")
+    expect(tabs).toContain("href: '/academy'")
+    expect(tabs).toContain("match: /^\\/academy/")
     expect(tabs).toContain("label: 'Fit'")
     expect(tabs).toContain("href: '/fit'")
     expect(tabs).toContain("label: 'Media'")
@@ -54,13 +57,22 @@ describe('member drawer + 4-slot footer (George IA relock — Community + LIVE i
     expect(tabs).toContain("href: '/podcast'")
     expect(tabs).toContain('FIT_BARBELL_DISC')
     expect(FIT_BARBELL_DISC).toBe('/brand/masthead/barbell-disc.png')
+    const homeAt = tabs.indexOf("label: 'Home'")
+    const academyAt = tabs.indexOf("label: 'Academy'")
+    const fitAt = tabs.indexOf("label: 'Fit'")
+    const mediaAt = tabs.indexOf("label: 'Media'")
+    const podsAt = tabs.indexOf("label: 'Pods'")
+    expect(homeAt).toBeGreaterThan(-1)
+    expect(academyAt).toBeGreaterThan(homeAt)
+    expect(fitAt).toBeGreaterThan(academyAt)
+    expect(mediaAt).toBeGreaterThan(fitAt)
+    expect(podsAt).toBeGreaterThan(mediaAt)
     expect(tabs).not.toContain("label: 'LIVE'")
     expect(tabs).not.toContain("href: '/live'")
     expect(tabs).not.toContain("label: 'More'")
     expect(tabs).not.toContain('MoreDrawer')
     expect(tabs).not.toContain('FOOTER_LANES')
     expect(tabs).not.toContain("label: 'Community'")
-    expect(tabs).not.toContain("label: 'Academy'")
     expect(tabs).not.toContain("label: 'Team'")
   })
 

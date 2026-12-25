@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { loginHrefFor } from '@/lib/auth/gatedIntent'
 import { LogoMark } from '@/components/ui/LogoMark'
 import { Tooltip } from '@/components/ui/Tooltip'
 import {
@@ -366,7 +365,7 @@ function homeNavHref(
   link: (typeof HOME_NAV_LINKS)[number],
   signedIn: boolean,
 ): string {
-  if (link.label === 'Academy' && !signedIn) return loginHrefFor('/academy')
+  if (link.label === 'Academy' && !signedIn) return '/media/academy'
   return link.href
 }
 

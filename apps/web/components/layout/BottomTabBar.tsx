@@ -42,6 +42,15 @@ function MicIcon() {
   )
 }
 
+function AcademyIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    </svg>
+  )
+}
+
 function FitBarbellIcon() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -63,12 +72,13 @@ interface TabItem {
   icon: ReactNode
 }
 
-// George IA relock: Home | Fit | Media | Pods only. LIVE lives in the tray.
+// Signed-in mobile tabs: Home, Academy, Fit, Media, Pods. LIVE lives in the tray.
 const TABS: TabItem[] = [
-  { label: 'Home',  href: '/home',    match: /^\/home$/,   icon: <HomeIcon /> },
-  { label: 'Fit',   href: '/fit',     match: /^\/fit/,     icon: <FitBarbellIcon /> },
-  { label: 'Media', href: '/media',   match: /^\/media/,   icon: <NewspaperIcon /> },
-  { label: 'Pods',  href: '/podcast', match: /^\/podcast/, icon: <MicIcon /> },
+  { label: 'Home',    href: '/home',    match: /^\/home$/,    icon: <HomeIcon /> },
+  { label: 'Academy', href: '/academy', match: /^\/academy/,  icon: <AcademyIcon /> },
+  { label: 'Fit',     href: '/fit',     match: /^\/fit/,      icon: <FitBarbellIcon /> },
+  { label: 'Media',   href: '/media',   match: /^\/media/,    icon: <NewspaperIcon /> },
+  { label: 'Pods',    href: '/podcast', match: /^\/podcast/,  icon: <MicIcon /> },
 ]
 
 function tabChrome(active: boolean) {
@@ -102,16 +112,16 @@ export function BottomTabBar(_props: BottomTabBarProps) {
           <Link
             key={tab.href}
             href={tab.href}
-            className="flex-1 flex flex-col items-center justify-center gap-0.5 relative ep-touch-target"
+            className="flex-1 flex flex-col items-center justify-center gap-0.5 relative ep-touch-target min-w-0"
             aria-current={tab.match.test(pathname) ? 'page' : undefined}
-            style={tabChrome(tab.match.test(pathname))}
+            style={{ ...tabChrome(tab.match.test(pathname)), minWidth: 0 }}
           >
             <span className="relative" aria-hidden="true">
               {tab.icon}
             </span>
             <span
               className="font-condensed font-semibold uppercase tracking-wide"
-              style={{ fontSize: '9px', letterSpacing: '0.06em' }}
+              style={{ fontSize: '9px', letterSpacing: '0.04em', maxWidth: '100%' }}
             >
               {tab.label}
             </span>

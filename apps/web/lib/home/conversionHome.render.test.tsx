@@ -78,6 +78,17 @@ describe('conversion home fold CTAs', () => {
     expect(ctas.indexOf(HOME_OPEN_PLATFORM)).toBeLessThan(ctas.indexOf(HOME_JOIN_FREE))
     expect(html).toContain(HOME_OPEN_PLATFORM)
   })
+
+  it('sends signed-out Academy to the public catalog and keeps signed-in Academy on /academy', () => {
+    const signedOut = renderToStaticMarkup(
+      <ConversionHome signedIn={false} episodes={[]} stories={[]} />,
+    )
+    expect(signedOut).toContain('href="/media/academy"')
+    const signedIn = renderToStaticMarkup(
+      <ConversionHome signedIn episodes={[]} stories={[]} />,
+    )
+    expect(signedIn).toContain('href="/academy"')
+  })
 })
 
 describe('home footer', () => {

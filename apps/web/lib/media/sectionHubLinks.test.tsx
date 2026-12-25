@@ -252,11 +252,13 @@ describe('section hub crawl links', () => {
       '/media/execution',
       '/media/community',
       '/media/events',
+      '/media/academy',
     ])
     expect(html).toContain('aria-label="Media sections"')
     expect(html).toContain('>Foundation<')
     expect(html).toContain('>Community<')
     expect(html).toContain('>Events<')
+    expect(html).toContain('>Academy<')
     expect(layout).toContain('...(await getMediaIndexSections()), ...MEDIA_COLLECTION_NAV')
   })
 })

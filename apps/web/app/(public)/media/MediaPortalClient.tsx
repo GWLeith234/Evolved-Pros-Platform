@@ -409,6 +409,12 @@ export function MediaPortalClient({
         {bands.includes('after-podcast') ? (
           <MediaScrollRect ad={podcastRectAd} locationId="media-home-rect-podcast" />
         ) : null}
+
+        <section className="ep-media-academy-banner" aria-label="Evolved Pros Academy">
+          <p className="ep-media-kicker">Evolved Pros Academy</p>
+          <h2>Preview the pillars and this week&apos;s free lesson.</h2>
+          <Link href="/media/academy">Open the Academy catalog</Link>
+        </section>
       </div>
     </div>
   )
