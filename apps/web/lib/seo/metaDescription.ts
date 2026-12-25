@@ -153,9 +153,14 @@ function descriptionPath(pathname: string): string {
  * mid-sentence, and for deks that were stored already cut off. The older
  * sitemap rows are 120–155 characters. A finished sentence may run to 160.
  * The stored-cut media rows are 150–160. Each one ends on a sentence and
- * uses only claims already on the page.
+ * uses only claims already on the page. The pilot row is already in
+ * range: stripEmDashCopy publishes "podcast. why", and this sentence
+ * puts a colon there. It does not change the stored summary.
  */
 export const META_DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
+  // In-range summary. The only edit is the colon before "why".
+  '/podcast/evolved-pros-pilot-episode':
+    "George Leith launches the Evolved Pros podcast: why professionals must reinvent in the AI era, the story behind his book EVOLVED, and what's coming.",
   '/podcast/evolved-pros-podcast-ep-010-juan-fernandez':
     'Channel veteran Juan Fernandez on taking MSPs from managed to modern: outcome-based buying, the hot pan risks of ungoverned AI, and betting on humans.',
   '/podcast/trust-credibility-cold-calling-jim-thompson':
@@ -180,6 +185,15 @@ export const META_DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
   // 80% of searches, under 1% in one 100-site study, plan for both.
   '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan':
     "AI Overviews now show on about 80% of Google searches, yet ChatGPT sent under 1% of Google's traffic in one 100-site study. Here's how to plan for both.",
+  // Finished stored dek. Rewritten so the snippet leads with Google Ads
+  // review summaries. Title, H1, canonical, and JSON-LD stay on the article.
+  '/media/accountability/google-ads-ai-review-summaries-owner':
+    "Google Ads now shows AI-written, positive-only review summaries in Search ads, and advertisers can't edit them. Here's who should own what they say.",
+  // Stored dek already cut mid-phrase. Rewritten so the snippet leads with
+  // the 2021 exit Digiday reported. Title, H1, canonical, and JSON-LD stay
+  // on the article.
+  '/media/strategy/lush-owned-audience-no-paid-social':
+    'In 2021 Lush left Instagram, Facebook, TikTok and Snapchat, per Digiday. Why owned audience beat rented reach, and what to count instead.',
   '/media/foundation/cooking-with-tallow-three-recipes':
     "Beef tallow is stable and full of flavour. Here's what it is, an honest word on the saturated-fat question, and three recipes that earn their place.",
   '/media/strategy/agentic-buying-proof-gap':
@@ -193,12 +207,9 @@ export const META_DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
   // Stored deks already cut mid-phrase under 155 characters. The last full
   // sentence in that dek ends before 150, so the sentence window cannot
   // finish them. Each value is 150–160 characters and ends on a sentence.
-  // The Lush row is a hand-written snippet of facts already on that page.
-  // The others are stored copy from the article.
+  // These are stored copy from the article.
   '/media/strategy/ai-readable-pages-author-date':
     'A local business does not need an API. On the five pages that sell, put the main text in the page, name the author or owner, and show a last-updated date.',
-  '/media/strategy/lush-owned-audience-no-paid-social':
-    'Lush left Instagram, Facebook, TikTok and Snapchat in 2021, per Digiday. What that says about owned audience versus rented reach, and what to count instead.',
   '/media/strategy/october-24-ranking-drop-rank-tracker-bad-data':
     'Search Engine Roundtable reported "significant ranking volatility" on Saturday, Oct 24, 2026 across many third-party tracking tools, plus heavy SEO chatter.',
   '/media/strategy/pay-for-ai-output-not-usage':

@@ -8,6 +8,7 @@ import { mediaStoryTitle } from '@/lib/media/brand'
 import type { MediaStoryRecord } from '@/lib/media/storyRecord'
 import { mediaStorySocialMetadata, publishedStoryDescription } from '@/lib/media/storyMeta'
 import { publicPageMetadata } from '@/lib/seo/canonical'
+import { fitDocumentTitle } from '@/lib/seo/documentTitle'
 import { articleJsonLd, ORGANIZATION_ID, PRICING_PAGE_DESCRIPTION } from '@/lib/seo/jsonld'
 import { mediaPillarCollectionDescription } from '@/lib/seo/mediaCollectionJsonLd'
 import {
@@ -351,6 +352,13 @@ describe('sitemap descriptions do not end mid-sentence', () => {
         ...STORED_CUT_META_DESCRIPTIONS.map(item => item.path),
         // Finished 156-character dek, rewritten for the SERP. Not a mid-sentence cut.
         '/media/strategy/ai-overviews-80-percent-chatgpt-traffic-plan',
+        // Finished stored dek, rewritten so the snippet leads with the query.
+        '/media/accountability/google-ads-ai-review-summaries-owner',
+        // Stored dek cut mid-phrase. The replacement is under the 150-character
+        // sentence window, so it is not a stored-sentence extension.
+        '/media/strategy/lush-owned-audience-no-paid-social',
+        // In-range pilot summary. stripEmDashCopy publishes "podcast. why".
+        '/podcast/evolved-pros-pilot-episode',
       ].sort(),
     )
 
@@ -782,6 +790,64 @@ describe('podcast host credit does not publish a period before with', () => {
   })
 })
 
+const JUAN_PATH = '/podcast/evolved-pros-podcast-ep-010-juan-fernandez'
+const JUAN_H1 = 'From Managed to Modern: Evolving the MSP Channel with Juan Fernandez'
+const JUAN_TITLE = 'Juan Fernandez: From Managed to Modern | Evolved Pros'
+const JUAN_DESCRIPTION =
+  'Channel veteran Juan Fernandez on taking MSPs from managed to modern: outcome-based buying, the hot pan risks of ungoverned AI, and betting on humans.'
+const PILOT_PATH = '/podcast/evolved-pros-pilot-episode'
+const PILOT_H1 = 'Evolved Pros Pilot Episode'
+const PILOT_TITLE = 'Evolved Pros Podcast Pilot Episode with George Leith'
+const PILOT_STORED =
+  "George Leith launches the Evolved Pros podcast. why professionals must reinvent in the AI era, the story behind his book EVOLVED, and what's coming."
+const PILOT_DESCRIPTION =
+  "George Leith launches the Evolved Pros podcast: why professionals must reinvent in the AI era, the story behind his book EVOLVED, and what's coming."
+
+describe('podcast episode search titles', () => {
+  it('writes the Juan Fernandez and pilot titles, and only rewrites the pilot description', () => {
+    expect(JUAN_TITLE.length).toBe(53)
+    expect(PILOT_TITLE.length).toBe(52)
+    expect(PILOT_DESCRIPTION.length).toBe(PILOT_STORED.length)
+    expect(PILOT_DESCRIPTION).toBe(PILOT_STORED.replace('podcast. why', 'podcast: why'))
+    expect(metaDescriptionOverride(JUAN_PATH)).toBe(JUAN_DESCRIPTION)
+    expect(metaDescriptionOverride(PILOT_PATH)).toBe(PILOT_DESCRIPTION)
+    expect(articleSearchSnippet(JUAN_PATH)).toBeUndefined()
+    expect(articleSearchSnippet(PILOT_PATH)).toBeUndefined()
+    expect(fitDocumentTitle(JUAN_H1, null, 'evolved-pros-podcast-ep-010-juan-fernandez')).toBe(JUAN_TITLE)
+    expect(fitDocumentTitle(PILOT_H1, null, 'evolved-pros-pilot-episode')).toBe(PILOT_TITLE)
+
+    const juan = publicPageMetadata(JUAN_PATH, {
+      title: fitDocumentTitle(JUAN_H1, null, 'evolved-pros-podcast-ep-010-juan-fernandez'),
+      description: JUAN_DESCRIPTION,
+      openGraph: { title: JUAN_TITLE, description: JUAN_DESCRIPTION },
+      twitter: { title: JUAN_TITLE, description: JUAN_DESCRIPTION },
+    })
+    expect(juan.title).toBe(JUAN_TITLE)
+    expect(juan.openGraph?.title).toBe(JUAN_TITLE)
+    expect((juan.twitter as { title?: string }).title).toBe(JUAN_TITLE)
+    expect(juan.description).toBe(JUAN_DESCRIPTION)
+    expect(juan.openGraph?.description).toBe(JUAN_DESCRIPTION)
+    expect((juan.twitter as { description?: string }).description).toBe(JUAN_DESCRIPTION)
+    expect(juan.alternates?.canonical).toBe(`https://www.evolvedpros.com${JUAN_PATH}`)
+    expect(juan.openGraph?.url).toBe(`https://www.evolvedpros.com${JUAN_PATH}`)
+
+    const pilot = publicPageMetadata(PILOT_PATH, {
+      title: fitDocumentTitle(PILOT_H1, null, 'evolved-pros-pilot-episode'),
+      description: PILOT_STORED,
+      openGraph: { title: PILOT_TITLE, description: PILOT_STORED },
+      twitter: { title: PILOT_TITLE, description: PILOT_STORED },
+    })
+    expect(pilot.title).toBe(PILOT_TITLE)
+    expect(pilot.openGraph?.title).toBe(PILOT_TITLE)
+    expect((pilot.twitter as { title?: string }).title).toBe(PILOT_TITLE)
+    expect(pilot.description).toBe(PILOT_DESCRIPTION)
+    expect(pilot.openGraph?.description).toBe(PILOT_DESCRIPTION)
+    expect((pilot.twitter as { description?: string }).description).toBe(PILOT_DESCRIPTION)
+    expect(pilot.alternates?.canonical).toBe(`https://www.evolvedpros.com${PILOT_PATH}`)
+    expect(pilot.openGraph?.url).toBe(`https://www.evolvedpros.com${PILOT_PATH}`)
+  })
+})
+
 const AGENCY_SEO = 'Agencies are rethinking how AI shows up on the bill. If your AI product is the tool plus a markup, the client can buy the tool. Sell the judgment around'
 const AGENCY_EXCERPT = `${AGENCY_SEO} it.`
 const OVERVIEWS_SEO = "Google now shows an AI answer on most searches, and ChatGPT still sends a sliver of Google's traffic. The work is winning the citation on Google's own"
@@ -803,12 +869,6 @@ const STORED_CUT_META_DESCRIPTIONS: ReadonlyArray<{
     before: 'People Inc. is building APIs that hand AI agents clean text plus who wrote it and when it was updated. A local business does not need an API. It needs',
     after: 'A local business does not need an API. On the five pages that sell, put the main text in the page, name the author or owner, and show a last-updated date.',
     chars: 154,
-  },
-  {
-    path: '/media/strategy/lush-owned-audience-no-paid-social',
-    before: 'Lush stopped paying the big social platforms in 2021 and put the money into its app, email, creators and events. Revenue still grew. Here is the',
-    after: 'Lush left Instagram, Facebook, TikTok and Snapchat in 2021, per Digiday. What that says about owned audience versus rented reach, and what to count instead.',
-    chars: 156,
   },
   {
     path: '/media/strategy/october-24-ranking-drop-rank-tracker-bad-data',
@@ -935,6 +995,194 @@ describe('AI Overviews search snippet', () => {
     expect(schema.headline).not.toBe(OVERVIEWS_TITLE)
     expect(schema.description).toBe(OVERVIEWS_EXCERPT)
     expect(schema.url).toBe(`https://www.evolvedpros.com${OVERVIEWS_PATH}`)
+  })
+})
+
+const REVIEW_SUMMARIES_PATH = '/media/accountability/google-ads-ai-review-summaries-owner'
+const REVIEW_SUMMARIES_SLUG = 'google-ads-ai-review-summaries-owner'
+const REVIEW_SUMMARIES_H1 =
+  'Google is writing AI review summaries into your Search ads. Who on your team signs off on what they say?'
+const REVIEW_SUMMARIES_TITLE = "Google Ads Review Summaries: AI Text You Can't Edit"
+const REVIEW_SUMMARIES_STORED =
+  "Google can now put an AI summary of your client's reviews inside their Search ad, and nobody can edit it. Somebody on your team should own what it says."
+const REVIEW_SUMMARIES_DESCRIPTION =
+  "Google Ads now shows AI-written, positive-only review summaries in Search ads, and advertisers can't edit them. Here's who should own what they say."
+
+function reviewSummariesStory(): MediaStoryRecord {
+  return {
+    id: 'd5b02f31-8c66-4e29-9a71-2f3c7b1d0e55',
+    title: REVIEW_SUMMARIES_H1,
+    slug: REVIEW_SUMMARIES_SLUG,
+    excerpt: REVIEW_SUMMARIES_STORED,
+    body: 'A later paragraph that must not replace the search snippet.',
+    pillar: 'accountability',
+    story_type: 'article',
+    source_url: null,
+    source_name: null,
+    featured_image_url: null,
+    author: 'George Leith',
+    seo_title: null,
+    seo_description: REVIEW_SUMMARIES_STORED,
+    tags: [],
+    is_published: true,
+    published_at: '2026-11-01T00:00:00.000Z',
+    updated_at: '2026-11-01T00:00:00.000Z',
+    created_at: '2026-11-01T00:00:00.000Z',
+  }
+}
+
+describe('Google Ads review summaries search snippet', () => {
+  it('writes the full title and description to the search and social tags', () => {
+    expect(REVIEW_SUMMARIES_TITLE.length).toBe(51)
+    expect(`${REVIEW_SUMMARIES_TITLE} | Evolved Pros`.length).toBeGreaterThan(60)
+    expect(REVIEW_SUMMARIES_DESCRIPTION.length).toBe(148)
+    expect(REVIEW_SUMMARIES_DESCRIPTION.length).toBeGreaterThanOrEqual(META_DESCRIPTION_MIN)
+    expect(REVIEW_SUMMARIES_DESCRIPTION.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
+    expect(REVIEW_SUMMARIES_DESCRIPTION).toMatch(/\.$/)
+    expect(REVIEW_SUMMARIES_DESCRIPTION).not.toMatch(/[\u2013\u2014\u2018\u2019]/)
+    expect(metaDescriptionOverride(REVIEW_SUMMARIES_PATH)).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(articleSearchSnippet(REVIEW_SUMMARIES_PATH)).toBeUndefined()
+
+    const story = reviewSummariesStory()
+    expect(story.title).toBe(REVIEW_SUMMARIES_H1)
+    expect(story.slug).toBe(REVIEW_SUMMARIES_SLUG)
+    expect(publishedStoryDescription(story)).toBe(REVIEW_SUMMARIES_STORED)
+
+    const social = mediaStorySocialMetadata(story)
+    expect(social.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(social.openGraph?.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect((social.twitter as { title?: string }).title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(social.description).toBe(REVIEW_SUMMARIES_STORED)
+
+    const meta = publicPageMetadata(REVIEW_SUMMARIES_PATH, social)
+    expect(meta.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(meta.description).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(meta.openGraph?.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(meta.openGraph?.description).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(meta.alternates?.canonical).toBe(`https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`)
+    expect(meta.openGraph?.url).toBe(`https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`)
+    const twitter = meta.twitter as { title?: string; description?: string }
+    expect(twitter.title).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(twitter.description).toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(meta.title).not.toContain('| Evolved Pros')
+  })
+
+  it('keeps the H1 and the JSON-LD headline on the stored title', () => {
+    expect(mediaStoryTitle(REVIEW_SUMMARIES_H1, null, REVIEW_SUMMARIES_SLUG)).toBe(REVIEW_SUMMARIES_TITLE)
+    expect(mediaStoryTitle(REVIEW_SUMMARIES_H1, null, REVIEW_SUMMARIES_SLUG)).not.toBe(REVIEW_SUMMARIES_H1)
+
+    const document = readFileSync(resolve(here, '../../components/media/MediaStoryDocument.tsx'), 'utf8')
+    expect(document).toContain('<h1 className="ep-media-article-title">{story.title}</h1>')
+    expect(document).toContain('headline: story.title')
+
+    const schema = articleJsonLd({
+      headline: REVIEW_SUMMARIES_H1,
+      description: REVIEW_SUMMARIES_STORED,
+      authorName: 'George Leith',
+      datePublished: '2026-11-01T00:00:00.000Z',
+      dateModified: '2026-11-01T00:00:00.000Z',
+      url: `https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`,
+      image: 'https://www.evolvedpros.com/logo_horizontal_navy.png',
+    })
+    expect(schema.headline).toBe(REVIEW_SUMMARIES_H1)
+    expect(schema.headline).not.toBe(REVIEW_SUMMARIES_TITLE)
+    expect(schema.description).toBe(REVIEW_SUMMARIES_STORED)
+    expect(schema.description).not.toBe(REVIEW_SUMMARIES_DESCRIPTION)
+    expect(schema.url).toBe(`https://www.evolvedpros.com${REVIEW_SUMMARIES_PATH}`)
+  })
+})
+
+const LUSH_PATH = '/media/strategy/lush-owned-audience-no-paid-social'
+const LUSH_SLUG = 'lush-owned-audience-no-paid-social'
+const LUSH_H1 = 'Lush quit paid social five years ago and kept growing. Count what you own.'
+const LUSH_TITLE = 'Lush Quit Social Media and Kept Growing: Owned Audience Play'
+const LUSH_STORED =
+  'Lush stopped paying the big social platforms in 2021 and put the money into its app, email, creators and events. Revenue still grew. Here is the'
+const LUSH_DESCRIPTION =
+  'In 2021 Lush left Instagram, Facebook, TikTok and Snapchat, per Digiday. Why owned audience beat rented reach, and what to count instead.'
+
+function lushStory(): MediaStoryRecord {
+  return {
+    id: 'e6c13a42-9d77-4f30-8b82-3a4d8c2e1f66',
+    title: LUSH_H1,
+    slug: LUSH_SLUG,
+    excerpt: LUSH_STORED,
+    body: 'A later paragraph that must not replace the search snippet.',
+    pillar: 'strategy',
+    story_type: 'article',
+    source_url: null,
+    source_name: null,
+    featured_image_url: null,
+    author: 'George Leith',
+    seo_title: null,
+    seo_description: LUSH_STORED,
+    tags: [],
+    is_published: true,
+    published_at: '2026-11-01T00:00:00.000Z',
+    updated_at: '2026-11-01T00:00:00.000Z',
+    created_at: '2026-11-01T00:00:00.000Z',
+  }
+}
+
+describe('Lush owned audience search snippet', () => {
+  it('writes the full title and description to the search and social tags', () => {
+    expect(LUSH_TITLE.length).toBe(60)
+    expect(`${LUSH_TITLE} | Evolved Pros`.length).toBe(75)
+    expect(`${LUSH_TITLE} | Evolved Pros`.length).toBeGreaterThan(60)
+    expect(LUSH_DESCRIPTION.length).toBe(137)
+    expect(LUSH_DESCRIPTION.length).toBeGreaterThanOrEqual(META_DESCRIPTION_MIN)
+    expect(LUSH_DESCRIPTION.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
+    expect(LUSH_DESCRIPTION).toMatch(/\.$/)
+    expect(LUSH_DESCRIPTION).not.toMatch(/[\u2013\u2014\u2018\u2019]/)
+    expect(metaDescriptionOverride(LUSH_PATH)).toBe(LUSH_DESCRIPTION)
+    expect(articleSearchSnippet(LUSH_PATH)).toBeUndefined()
+
+    const story = lushStory()
+    expect(story.title).toBe(LUSH_H1)
+    expect(story.slug).toBe(LUSH_SLUG)
+    expect(publishedStoryDescription(story)).toBe(LUSH_STORED)
+
+    const social = mediaStorySocialMetadata(story)
+    expect(social.title).toBe(LUSH_TITLE)
+    expect(social.openGraph?.title).toBe(LUSH_TITLE)
+    expect((social.twitter as { title?: string }).title).toBe(LUSH_TITLE)
+    expect(social.description).toBe(LUSH_STORED)
+
+    const meta = publicPageMetadata(LUSH_PATH, social)
+    expect(meta.title).toBe(LUSH_TITLE)
+    expect(meta.description).toBe(LUSH_DESCRIPTION)
+    expect(meta.openGraph?.title).toBe(LUSH_TITLE)
+    expect(meta.openGraph?.description).toBe(LUSH_DESCRIPTION)
+    expect(meta.alternates?.canonical).toBe(`https://www.evolvedpros.com${LUSH_PATH}`)
+    expect(meta.openGraph?.url).toBe(`https://www.evolvedpros.com${LUSH_PATH}`)
+    const twitter = meta.twitter as { title?: string; description?: string }
+    expect(twitter.title).toBe(LUSH_TITLE)
+    expect(twitter.description).toBe(LUSH_DESCRIPTION)
+    expect(meta.title).not.toContain('| Evolved Pros')
+  })
+
+  it('keeps the H1 and the JSON-LD headline on the stored title', () => {
+    expect(mediaStoryTitle(LUSH_H1, null, LUSH_SLUG)).toBe(LUSH_TITLE)
+    expect(mediaStoryTitle(LUSH_H1, null, LUSH_SLUG)).not.toBe(LUSH_H1)
+
+    const document = readFileSync(resolve(here, '../../components/media/MediaStoryDocument.tsx'), 'utf8')
+    expect(document).toContain('<h1 className="ep-media-article-title">{story.title}</h1>')
+    expect(document).toContain('headline: story.title')
+
+    const schema = articleJsonLd({
+      headline: LUSH_H1,
+      description: LUSH_STORED,
+      authorName: 'George Leith',
+      datePublished: '2026-11-01T00:00:00.000Z',
+      dateModified: '2026-11-01T00:00:00.000Z',
+      url: `https://www.evolvedpros.com${LUSH_PATH}`,
+      image: 'https://www.evolvedpros.com/logo_horizontal_navy.png',
+    })
+    expect(schema.headline).toBe(LUSH_H1)
+    expect(schema.headline).not.toBe(LUSH_TITLE)
+    expect(schema.description).toBe(LUSH_STORED)
+    expect(schema.description).not.toBe(LUSH_DESCRIPTION)
+    expect(schema.url).toBe(`https://www.evolvedpros.com${LUSH_PATH}`)
   })
 })
 

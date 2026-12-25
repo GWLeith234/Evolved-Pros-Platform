@@ -172,17 +172,24 @@ describe('fitDocumentTitle', () => {
 
   it('rewrites the Lush document title without cutting the stored headline', () => {
     const headline = 'Lush quit paid social five years ago and kept growing. Count what you own.'
-    const title = 'Lush Quit Paid Social and Kept Growing: Owned Audience Play'
-    expect(headline.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
-    expect(title.length).toBe(59)
-    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    const title = 'Lush Quit Social Media and Kept Growing: Owned Audience Play'
     const wordCut = truncateDocumentTitle(headline)
-    const resolved = resolveDocumentTitle(headline, wordCut, 'lush-owned-audience-no-paid-social')
+    expect(headline.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    expect(title.length).toBe(60)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBe(75)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
     expect(wordCut).toBe('Lush quit paid social five years ago and kept growing.')
+    expect(wordCut).not.toBe(title)
+
+    const resolved = resolveDocumentTitle(headline, wordCut, 'lush-owned-audience-no-paid-social')
     expect(resolved.truncated).toBe(false)
     expect(resolved.title).toBe(title)
     expect(resolved.title).not.toBe(headline)
+    expect(resolved.title).not.toBe(wordCut)
+    expect(resolved.title).not.toContain('| Evolved Pros')
     expect(fitDocumentTitle(headline, null, 'lush-owned-audience-no-paid-social')).toBe(title)
+    expect(mediaStoryTitle(headline, null, 'lush-owned-audience-no-paid-social')).toBe(title)
+    expect(mediaStoryTitle(headline, wordCut, 'lush-owned-audience-no-paid-social')).toBe(title)
   })
 
   it('rewrites the AI Overviews document title instead of cutting the headline', () => {
@@ -208,6 +215,33 @@ describe('fitDocumentTitle', () => {
     expect(mediaStoryTitle(headline, null, 'ai-overviews-80-percent-chatgpt-traffic-plan')).toBe(title)
   })
 
+  it('rewrites the Google Ads review summaries title instead of cutting the headline', () => {
+    const headline =
+      'Google is writing AI review summaries into your Search ads. Who on your team signs off on what they say?'
+    const title = "Google Ads Review Summaries: AI Text You Can't Edit"
+    const liveCut = 'Google is writing AI review summaries into your Search ads.'
+    const wordCut = truncateDocumentTitle(headline)
+    expect(headline.length).toBe(104)
+    expect(title.length).toBe(51)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBe(66)
+    expect(`${title}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    expect(wordCut).toBe(liveCut)
+    expect(wordCut).not.toBe(title)
+
+    const resolved = resolveDocumentTitle(
+      headline,
+      liveCut,
+      'google-ads-ai-review-summaries-owner',
+    )
+    expect(resolved.truncated).toBe(false)
+    expect(resolved.title).toBe(title)
+    expect(resolved.title).not.toBe(headline)
+    expect(resolved.title).not.toBe(liveCut)
+    expect(fitDocumentTitle(headline, null, 'google-ads-ai-review-summaries-owner')).toBe(title)
+    expect(mediaStoryTitle(headline, null, 'google-ads-ai-review-summaries-owner')).toBe(title)
+    expect(mediaStoryTitle(headline, liveCut, 'google-ads-ai-review-summaries-owner')).toBe(title)
+  })
+
   it('rewrites the AI agents document title while the stored headline still fits', () => {
     const headline = "What AI Agents Actually Automate (and What They Don't)"
     const title = 'Google Business Home AI Agent: What It Automates & What Not'
@@ -227,11 +261,20 @@ describe('fitDocumentTitle', () => {
   })
 
   it('adds the brand suffix to a short title only when the pair fits', () => {
+    const juan = 'Juan Fernandez: From Managed to Modern'
+    expect(juan.length).toBe(38)
+    expect(`${juan}${DOCUMENT_TITLE_SUFFIX}`.length).toBe(53)
     expect(fitDocumentTitle(
       'From Managed to Modern: Evolving the MSP Channel with Juan Fernandez',
       null,
       'evolved-pros-podcast-ep-010-juan-fernandez',
-    )).toBe(`Evolving the MSP Channel with Juan Fernandez${DOCUMENT_TITLE_SUFFIX}`)
+    )).toBe(`${juan}${DOCUMENT_TITLE_SUFFIX}`)
+    const pilot = 'Evolved Pros Podcast Pilot Episode with George Leith'
+    const pilotHeadline = 'Evolved Pros Pilot Episode'
+    expect(pilot.length).toBe(52)
+    expect(`${pilot}${DOCUMENT_TITLE_SUFFIX}`.length).toBeGreaterThan(DOCUMENT_TITLE_LIMIT)
+    expect(fitDocumentTitle(pilotHeadline)).toBe(`${pilotHeadline}${DOCUMENT_TITLE_SUFFIX}`)
+    expect(fitDocumentTitle(pilotHeadline, null, 'evolved-pros-pilot-episode')).toBe(pilot)
     expect(fitDocumentTitle(
       'Seeing Around Corners: Product Vision and Where the World Goes Next with Gib Olander',
       null,
@@ -473,7 +516,11 @@ describe('sitemap document titles', () => {
       if (!manual) continue
       const marker = ' with '
       const at = input.headline.lastIndexOf(marker)
-      expect(at, input.slug).toBeGreaterThan(-1)
+      if (at < 0) {
+        expect(input.slug).toBe('evolved-pros-pilot-episode')
+        expect(manual).toBe('Evolved Pros Podcast Pilot Episode with George Leith')
+        continue
+      }
       const guest = input.headline.slice(at + marker.length).replace(/\.+$/u, '')
       expect(manual, input.slug).toContain(guest)
     }
