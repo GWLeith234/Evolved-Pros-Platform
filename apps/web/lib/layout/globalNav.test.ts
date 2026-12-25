@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { GLOBAL_NAV_CTA, GLOBAL_NAV_LINKS, isGlobalNavCurrent } from './globalNav'
+import {
+  GLOBAL_NAV_CTA,
+  GLOBAL_NAV_LINKS,
+  PUBLIC_ACADEMY_HREF,
+  PUBLIC_GLOBAL_NAV_LINKS,
+  isGlobalNavCurrent,
+} from './globalNav'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (rel: string) => readFileSync(resolve(here, rel), 'utf8')
@@ -27,6 +33,15 @@ describe('global nav on the public sections', () => {
     }
   })
 
+  it('sends signed-out public rail Academy to the public catalog, not /academy', () => {
+    expect(PUBLIC_ACADEMY_HREF).toBe('/media/academy')
+    expect(PUBLIC_GLOBAL_NAV_LINKS.find(l => l.label === 'Academy')?.href).toBe('/media/academy')
+    expect(GLOBAL_NAV_LINKS.find(l => l.label === 'Academy')?.href).toBe('/academy')
+    const nav = read('../../components/layout/PublicGlobalNav.tsx')
+    expect(nav).toContain('PUBLIC_GLOBAL_NAV_LINKS')
+    expect(nav).not.toContain("href: '/academy'")
+  })
+
   it('points its single CTA at the sell page, never at /join', () => {
     expect(GLOBAL_NAV_CTA.href).toBe('/pricing')
     expect(GLOBAL_NAV_CTA.label).toBe('Join free')
@@ -35,6 +50,8 @@ describe('global nav on the public sections', () => {
   it('marks the section the visitor is already in, including child routes', () => {
     expect(isGlobalNavCurrent('/media', '/media')).toBe(true)
     expect(isGlobalNavCurrent('/media', '/media/accountability/a-story')).toBe(true)
+    expect(isGlobalNavCurrent('/media', '/media/academy')).toBe(false)
+    expect(isGlobalNavCurrent('/media/academy', '/media/academy')).toBe(true)
     expect(isGlobalNavCurrent('/media', '/mediation')).toBe(false)
     expect(isGlobalNavCurrent('/fit', '/media')).toBe(false)
     expect(isGlobalNavCurrent('/home', '/')).toBe(false)
@@ -73,5 +90,17 @@ describe('global nav on the public sections', () => {
     expect(scroller).toContain("'use client'")
     expect(scroller).toContain('scrollTo')
     expect(scroller).toContain('[aria-current="page"]')
+    expect(scroller).toContain('firstWouldHide')
+  })
+
+  it('keeps the public rail sticky and starts the mobile scroller to the right of the logo', () => {
+    const css = read('../../app/globals.css')
+    expect(css).toMatch(/\.ep-global-nav \{[\s\S]*position: sticky;/)
+    expect(css).toMatch(/\.ep-global-nav \{[\s\S]*top: 0;/)
+    expect(css).toMatch(/\.ep-global-nav \{[\s\S]*z-index: 40;/)
+    expect(css).toMatch(/html \{[\s\S]*overflow-x: clip;/)
+    expect(css).toMatch(/body \{[\s\S]*overflow-x: clip;/)
+    expect(css).toMatch(/\.ep-global-nav-list \{[\s\S]*flex: 1 1 auto;/)
+    expect(css).toMatch(/\.ep-global-nav-logo \{[\s\S]*z-index: 2;/)
   })
 })

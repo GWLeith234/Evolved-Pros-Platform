@@ -7,6 +7,10 @@ import { useEffect, useRef, type ReactNode } from 'react'
  * list overflows and MEDIA (the current tab on /media and articles) is
  * clipped to "ME…" at the right edge. The list is the only scroller, so
  * the page itself does not jump, and a row that already fits is left alone.
+ *
+ * HOME and ACADEMY stay at the start of the rail. If centering the current
+ * tab would push those first doors out of the list, the list stays at
+ * scrollLeft 0 so a visitor can still tap Home or Academy.
  */
 export function GlobalNavList({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLUListElement>(null)
@@ -22,7 +26,17 @@ export function GlobalNavList({ children }: { children: ReactNode }) {
     if (!clipped) return
     const delta =
       activeRect.left - listRect.left - (listRect.width - activeRect.width) / 2
-    list.scrollTo({ left: Math.max(0, list.scrollLeft + delta) })
+    const nextLeft = Math.max(0, list.scrollLeft + delta)
+    const first = list.querySelector<HTMLElement>('a')
+    if (first) {
+      const firstRect = first.getBoundingClientRect()
+      const firstWouldHide = firstRect.left - delta < listRect.left - 1
+      if (firstWouldHide && nextLeft > 0) {
+        list.scrollTo({ left: 0 })
+        return
+      }
+    }
+    list.scrollTo({ left: nextLeft })
   }, [])
 
   return (

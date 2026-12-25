@@ -49,6 +49,16 @@ describe('public chrome wordmark', () => {
     expect(src('app/welcome/page.tsx')).toContain('<PublicChromeHeader')
   })
 
+  it('gives signed-out podcast and pricing headers Home and Academy doors', () => {
+    const header = src('components/layout/PublicChromeHeader.tsx')
+    expect(header).toContain('href="/"')
+    expect(header).toContain('Home')
+    expect(header).toContain('href="/media/academy"')
+    expect(header).toContain('Academy')
+    expect(header).not.toContain('\u2014')
+    expect(header).not.toContain('\u2013')
+  })
+
   it('keeps member TopNav and conversion home on LogoMark', () => {
     expect(src('components/layout/TopNav.tsx')).toContain('<LogoMark')
     expect(src('components/home/ConversionHome.tsx')).toContain('<LogoMark')

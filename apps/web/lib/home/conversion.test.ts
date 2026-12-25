@@ -211,7 +211,8 @@ describe('conversion homepage layout contracts', () => {
     expect(conversionHomeSrc).toMatch(/HOME_ARCHITECTURE_LABEL/)
     expect(conversionHomeSrc).toMatch(/HOME_ARCHITECTURE_TOOLTIP/)
     expect(conversionHomeSrc).not.toMatch(/homeNavTooltip\('LIVE'\)|label === 'LIVE' \?/)
-    expect(conversionHomeSrc).toMatch(/loginHrefFor\('\/academy'\)/)
+    expect(conversionHomeSrc).toMatch(/\/media\/academy/)
+    expect(conversionHomeSrc).not.toMatch(/loginHrefFor\('\/academy'\)/)
   })
 
   it('puts signed-out primary Join free in the first mobile viewport over the GOLD still', () => {

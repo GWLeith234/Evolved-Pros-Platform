@@ -19,6 +19,7 @@ import type { SponsorAd } from '@/components/home/HomeSponsorAd'
 import {
   MASTER_SALES_SERIES_PATH,
   isMasterSalesSeriesCourse,
+  promoteMasterSalesSeriesFirst,
   mediaAcademyCourseBadge,
   mediaAcademyCourseKicker,
   mediaAcademyLockCopy,
@@ -108,7 +109,7 @@ export default async function MediaAcademyPage() {
   ])
 
   const featured = (lessons as unknown as LessonRow[] | null)?.[0] ?? null
-  const allCourses = (courses ?? []) as CourseRow[]
+  const allCourses = promoteMasterSalesSeriesFirst((courses ?? []) as CourseRow[])
 
   // Count lessons per course
   const { data: lessonCounts } = await adminClient

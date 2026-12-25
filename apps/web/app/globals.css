@@ -716,20 +716,19 @@ html.light-mode .ep-topnav a[href="/media"] {
 * { box-sizing: border-box; }
 
 /* ── Global document scroll (public pages, login, LIVE, etc.) ────────────
-   Explicit overflow-y: auto so overflow-x: hidden does not trap vertical
-   scroll (CSS: non-visible overflow-x can force overflow-y to auto/clip). */
+   overflow-x: clip stops sideways scroll without turning html/body into a
+   scroll container. hidden plus overflow-y: auto did that, and it kept
+   position:sticky on the public nav from pinning to the viewport. */
 html {
   height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 body {
   min-height: 100%;
   margin: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
   -webkit-tap-highlight-color: rgba(201, 48, 42, 0.12);
 }
 button,
@@ -817,6 +816,7 @@ body.ask-george-open .ep-bottom-tabs {
 .ep-bottom-tabs a,
 .ep-bottom-tabs button {
   min-height: 48px;
+  min-width: 0;
   -webkit-tap-highlight-color: transparent;
   transition: color 120ms ease, background-color 120ms ease, transform 80ms ease;
 }
@@ -2298,10 +2298,11 @@ html.light-mode .podcast-force-dark {
     font-size: clamp(42px, 14vw, 72px) !important;
   }
 
-  /* Bottom tabs: slightly larger labels for thumb readability */
+  /* Bottom tabs: slightly larger labels for thumb readability.
+     Five tabs at 390px keep 9px so ACADEMY does not clip. */
   .ep-bottom-tabs .font-condensed {
-    font-size: 10px !important;
-    letter-spacing: 0.04em !important;
+    font-size: 9px !important;
+    letter-spacing: 0.03em !important;
   }
 
   /* Course cards fill width; reduce fixed height slightly for small viewports */
@@ -3720,6 +3721,33 @@ html.light-mode .ep-media-home {
 @media (min-width: 640px) {
   .ep-media-home-inner { padding: 16px 24px 64px; }
 }
+.ep-media-academy-banner {
+  margin: 28px 0 8px;
+  padding: 20px 18px;
+  background: var(--media-card, var(--bg-surface));
+  border: 1px solid var(--media-line, var(--border-color));
+}
+.ep-media-academy-banner h2 {
+  margin: 6px 0 12px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.ep-media-academy-banner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-red);
+  text-decoration: none;
+}
 .ep-media-leaderboard,
 .ep-media-mid-fluid,
 .ep-media-mid-rect {
@@ -4759,10 +4787,13 @@ html.light-mode .ep-media-share-btn--ghost {
    Colour is semantic tokens only, so it inverts with the theme and follows
    .ep-force-dark inside the always-dark /live shell.                       */
 .ep-global-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .ep-global-nav-inner {
   max-width: 1280px;
@@ -4770,7 +4801,7 @@ html.light-mode .ep-media-share-btn--ghost {
   padding: 0 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   min-width: 0;
 }
@@ -4779,6 +4810,10 @@ html.light-mode .ep-media-share-btn--ghost {
   align-items: center;
   flex-shrink: 0;
   min-height: 44px;
+  position: relative;
+  z-index: 2;
+  background: var(--bg-surface);
+  padding-right: 8px;
 }
 .ep-global-nav-logo--on-dark { display: inline-flex; }
 .ep-global-nav-logo--on-light { display: none; }
@@ -4793,12 +4828,13 @@ html.light-mode .ep-global-nav-logo--on-light { display: inline-flex; }
   margin: 0;
   padding: 0;
   list-style: none;
+  flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
 }
 .ep-global-nav-list::-webkit-scrollbar { display: none; }
 .ep-global-nav-list a {
@@ -4828,6 +4864,7 @@ html.light-mode .ep-global-nav-logo--on-light { display: inline-flex; }
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  margin-left: auto;
   min-height: 34px;
   padding: 0 14px;
   border-radius: 4px;

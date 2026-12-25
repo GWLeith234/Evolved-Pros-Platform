@@ -89,6 +89,28 @@ export function AcademyMobileProgress({
         <ChevronIcon rotated={open} />
       </button>
 
+      {showMasterSales ? (
+        <Link
+          href={MASTER_SALES_SERIES_PATH}
+          className="ep-touch-target flex items-center justify-between px-4 py-2.5"
+          style={{
+            color: 'var(--text-secondary)',
+            minHeight: 44,
+            borderTop: '1px solid var(--border-color)',
+          }}
+        >
+          <span className="font-condensed font-semibold text-[12px] uppercase tracking-wide">
+            {MSS_MOBILE_PROGRESS_LABEL}
+          </span>
+          <span
+            className="font-condensed font-bold text-[12px]"
+            style={{ color: 'var(--brand-teal)' }}
+          >
+            {MSS_MOBILE_PROGRESS_META}
+          </span>
+        </Link>
+      ) : null}
+
       {open && (
         <div className="px-4 pb-4">
           <div
@@ -113,24 +135,6 @@ export function AcademyMobileProgress({
           >
             All Courses
           </Link>
-
-          {showMasterSales ? (
-            <Link
-              href={MASTER_SALES_SERIES_PATH}
-              className="ep-touch-target flex items-center justify-between py-2.5 mb-1"
-              style={{ color: 'var(--text-secondary)', minHeight: 44 }}
-            >
-              <span className="font-condensed font-semibold text-[12px] uppercase tracking-wide">
-                {MSS_MOBILE_PROGRESS_LABEL}
-              </span>
-              <span
-                className="font-condensed font-bold text-[12px]"
-                style={{ color: 'var(--brand-teal)' }}
-              >
-                {MSS_MOBILE_PROGRESS_META}
-              </span>
-            </Link>
-          ) : null}
 
           {courses.map(course => {
             const locked = !course.hasAccess

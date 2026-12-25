@@ -40,6 +40,26 @@ export function isMasterSalesSeriesCourse(opts: {
   )
 }
 
+/**
+ * Public /media/academy catalog order. Master Sales Series (pillar 100)
+ * leads so it is the first card, ahead of Pillars 1 to 6.
+ */
+export function promoteMasterSalesSeriesFirst<T extends {
+  slug?: string | null
+  pillar_number?: number | null
+}>(courses: readonly T[]): T[] {
+  const series: T[] = []
+  const rest: T[] = []
+  for (const course of courses) {
+    if (isMasterSalesSeriesCourse({ slug: course.slug, pillarNumber: course.pillar_number })) {
+      series.push(course)
+    } else {
+      rest.push(course)
+    }
+  }
+  return [...series, ...rest]
+}
+
 export function mediaAcademyPreviewHeader(opts: {
   slug?: string | null
   pillarNumber?: number | null

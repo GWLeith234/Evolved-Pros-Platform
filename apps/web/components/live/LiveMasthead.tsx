@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { LogoMark } from '@/components/ui/LogoMark'
 
 const FB = 'Barlow, sans-serif'
@@ -16,7 +17,9 @@ export function LiveMasthead() {
         fontFamily: FB,
       }}
     >
-      <LogoMark variant="light" height={36} />
+      <Link href="/" aria-label="Evolved Pros Home" style={{ display: 'inline-flex', textDecoration: 'none' }}>
+        <LogoMark variant="light" height={36} />
+      </Link>
       <h1
         className="live-masthead-title"
         style={{

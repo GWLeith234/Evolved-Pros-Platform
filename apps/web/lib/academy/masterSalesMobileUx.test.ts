@@ -87,13 +87,14 @@ describe('Master Sales Series media academy labels and links', () => {
     expect(page).toContain('mediaAcademyCourseKicker')
     expect(page).toContain('mediaAcademyCourseBadge')
     expect(page).toContain('<Link')
+    expect(page).toContain('promoteMasterSalesSeriesFirst')
     expect(page).not.toContain('General Pillar')
     expect(page).not.toContain('in the General pillar')
   })
 })
 
 describe('Master Sales Series mobile academy progress drawer', () => {
-  it('accepts showMasterSales and renders a 44px series link in the open drawer', () => {
+  it('accepts showMasterSales and renders a 44px series link without opening the drawer', () => {
     const drawer = read('components/academy/AcademyMobileProgress.tsx')
     expect(drawer).toContain('showMasterSales?: boolean')
     expect(drawer).toContain('showMasterSales = false')
@@ -104,6 +105,10 @@ describe('Master Sales Series mobile academy progress drawer', () => {
     expect(drawer).toContain('minHeight: 44')
     expect(MSS_MOBILE_PROGRESS_LABEL).toBe('Master Sales Series')
     expect(MSS_MOBILE_PROGRESS_META).toBe('Module 1 free')
+    const shortcutAt = drawer.indexOf('{showMasterSales ? (')
+    const openAt = drawer.indexOf('{open && (')
+    expect(shortcutAt).toBeGreaterThan(-1)
+    expect(openAt).toBeGreaterThan(shortcutAt)
   })
 
   it('passes showMasterSalesCard into AcademyMobileProgress on the member academy page', () => {
