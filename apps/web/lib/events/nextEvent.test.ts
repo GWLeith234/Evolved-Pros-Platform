@@ -19,7 +19,7 @@ describe('George-locked event copy', () => {
     expect(LAUNCH_EVENT_TITLE).toBe(
       'Evolved Pros launches April 28 in Las Vegas with special guest Dennis Yu',
     )
-    expect(BOOK_EVENT_TITLE).toBe('EVOLVED book launches October 15')
+    expect(BOOK_EVENT_TITLE).toBe('EVOLVED by George Leith')
     expect(MASTERMIND_EVENT_TITLE).toBe('AI Masterminds for Senior Execs')
     expect(MASTERMIND_EVENT_DETAIL).toBe(
       'For The Evolved Pros 99 members.',

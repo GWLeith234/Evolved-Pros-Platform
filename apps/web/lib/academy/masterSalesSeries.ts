@@ -93,11 +93,21 @@ export function mediaAcademyLockCopy(opts: {
   return `Join Evolved Pros to access all lessons in the ${opts.pillarLabel} pillar, plus 5 more pillars, live events, and the full community.`
 }
 
+export const MSS_MODULE1_OPTIN_HASH = '#mss-module1-optin'
+
 export function mediaAcademyUnlockHref(opts: {
   slug?: string | null
   pillarNumber?: number | null
+  signedIn?: boolean
 }): string {
-  return isMasterSalesSeriesCourse(opts) ? MASTER_SALES_SERIES_PATH : '/pricing'
+  if (isMasterSalesSeriesCourse(opts)) {
+    return opts.signedIn ? MASTER_SALES_SERIES_PATH : MSS_MODULE1_OPTIN_HASH
+  }
+  return opts.signedIn ? '/academy' : '/signup?tier=community&source=media_academy'
+}
+
+export function mediaAcademySeriesCardHref(signedIn: boolean): string {
+  return signedIn ? MASTER_SALES_SERIES_PATH : MSS_MODULE1_OPTIN_HASH
 }
 
 export function mediaAcademyCourseKicker(opts: {

@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { PILLAR_CONFIG } from '@/lib/pillar-colors'
 import { eventTypeBadge } from '@/lib/events/types'
 import { CountdownTimer } from './CountdownTimer'
+import { formatEventWhenLabelCst } from '@/lib/events/eventTime'
+import { trackEventRsvp } from '@/lib/analytics/events'
 
 // MR2 redesign: full-bleed hero with countdown, badges, host info, price.
 // Public type kept identical to the previous version so existing imports
@@ -65,14 +67,7 @@ export function CinematicHero({ event, initialIsRsvpd = false }: CinematicHeroPr
   // last two #425/#422 fault lines on /events. timeZoneName: 'short'
   // surfaces "UTC" so users still know the zone — the CountdownTimer
   // beside this label remains the actionable "starts in" display.
-  const whenLabel = event
-    ? (() => {
-        const d = new Date(event.starts_at)
-        const datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
-        const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' })
-        return `${datePart} · ${timePart}`.toUpperCase()
-      })()
-    : ''
+  const whenLabel = event ? formatEventWhenLabelCst(event.starts_at) : ''
 
   if (!event) {
     return (
@@ -137,6 +132,7 @@ export function CinematicHero({ event, initialIsRsvpd = false }: CinematicHeroPr
         method: wasRsvpd ? 'DELETE' : 'POST',
       })
       if (!res.ok) throw new Error(`rsvp failed: ${res.status}`)
+      if (!wasRsvpd) trackEventRsvp({ event_id: event!.id, surface: 'cinematic_hero' })
     } catch (err) {
       console.error('[CinematicHero] rsvp failed:', err)
       setRsvpd(wasRsvpd)

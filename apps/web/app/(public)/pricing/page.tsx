@@ -10,6 +10,9 @@ import { PRICING_FAQ, pricingFaqJsonLd, pricingJsonLd } from '@/lib/seo/jsonld'
 import { PRICING_META_DESCRIPTION } from '@/lib/seo/metaDescription'
 import { MUST_CITE_PRICING_DIFFERENTIATOR } from '@/lib/seo/mustCite'
 import { PricingTierCards } from './PricingTierCards'
+import { ViewPricingTracker } from '@/components/analytics/ViewPricingTracker'
+import { PurchaseTracker } from '@/components/analytics/PurchaseTracker'
+import { Suspense } from 'react'
 
 const RedeemCodeForm = nextDynamic(
   () => import('./RedeemCodeForm').then(m => m.RedeemCodeForm),
@@ -56,7 +59,7 @@ const COMPARISON: ComparisonRow[] = [
   { label: 'Community feed',                       community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Events, podcast & media',              community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Habits & Own the Day',                 community: 'yes', vip: 'yes', pro: 'yes' },
-  { label: 'Academy preview: all six pillars, first lesson playable', community: 'yes', vip: 'yes', pro: 'yes' },
+  { label: 'Academy preview: first Foundation lesson playable, plus Master Sales Series Module 1 (11 free audio lessons)', community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Pillar Assessment (all 6 scores)',     community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Member directory',                     community: 'yes', vip: 'yes', pro: 'yes' },
   { label: 'Full Academy, all six pillars',        community: 'no',  vip: 'yes', pro: 'yes' },
@@ -242,6 +245,10 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
         </section>
 
         {/* Tier cards + monthly/annual toggle — amounts from the catalogue. */}
+        <ViewPricingTracker />
+        <Suspense fallback={null}>
+          <PurchaseTracker />
+        </Suspense>
         <PricingTierCards
           pricing={tiers}
           currentTier={currentTier}

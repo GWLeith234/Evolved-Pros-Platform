@@ -3,6 +3,7 @@
 import { useId, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { BRIEF_COPY, normalizeBriefEmail, type BriefSource } from '@/lib/media/brief'
+import { trackBriefSubscribe } from '@/lib/analytics/events'
 
 type Status = 'idle' | 'pending' | 'done' | 'invalid' | 'error'
 
@@ -57,6 +58,7 @@ export function BriefSignup({
         }),
       })
       if (res.ok) {
+        trackBriefSubscribe({ source, path: pathname })
         setStatus('done')
         setEmail('')
         return

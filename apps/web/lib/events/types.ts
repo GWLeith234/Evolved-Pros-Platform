@@ -1,3 +1,5 @@
+import { formatEventDateCst } from '@/lib/events/eventTime'
+
 export type EventType = 'live' | 'virtual' | 'inperson'
 
 export type EventItem = {
@@ -52,13 +54,7 @@ export function eventTypeBadge(rawType: string | null | undefined): EventTypeBad
 }
 
 export function formatEventDate(iso: string) {
-  const d = new Date(iso)
-  return {
-    day:   d.getUTCDate(),
-    month: d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase(),
-    time:  d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short', timeZone: 'UTC' }),
-    full:  d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
-  }
+  return formatEventDateCst(iso)
 }
 
 export function formatDuration(startsAt: string, endsAt: string | null): string {

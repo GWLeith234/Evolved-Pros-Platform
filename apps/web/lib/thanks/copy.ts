@@ -139,10 +139,10 @@ export function buildThanksEmailCopy(
       ],
     },
     10: {
-      subject: 'EVOLVED on Amazon Oct 15',
-      preview: 'EVOLVED on Amazon October 15.',
+      subject: 'EVOLVED by George Leith',
+      preview: 'EVOLVED by George Leith.',
       paragraphs: [
-        `${first}, EVOLVED lands on Amazon October 15.`,
+        `${first}, EVOLVED by George Leith is the book behind the platform.`,
         'This is still a thank you, not a pitch. Your Community seat stays open.',
       ],
     },

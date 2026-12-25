@@ -31,7 +31,11 @@ describe('PUBLIC_FOOTER_LINKS', () => {
     expect(FOOTER_TAGLINE).toBe(
       'Straight talk on revenue, leadership and growth from George Leith.',
     )
-    expect(FOOTER_JOIN_FREE).toEqual({ label: 'JOIN FREE', href: '/pricing', cta: true })
+    expect(FOOTER_JOIN_FREE).toEqual({
+      label: 'JOIN FREE',
+      href: '/signup?tier=community&source=public_footer',
+      cta: true,
+    })
     expect(FOOTER_LINK_GROUPS.map(group => [group.label, group.links.map(link => [link.label, link.href])])).toEqual([
       ['Platform', [
         ['Pricing', '/pricing'],
@@ -51,7 +55,7 @@ describe('PUBLIC_FOOTER_LINKS', () => {
       ]],
     ])
     expect(PUBLIC_FOOTER_LINKS.map(l => [l.label, l.href])).toEqual([
-      ['JOIN FREE', '/pricing'],
+      ['JOIN FREE', '/signup?tier=community&source=public_footer'],
       ['Pricing', '/pricing'],
       ['Podcast', '/podcast'],
       ['Media', '/media'],
@@ -75,15 +79,19 @@ describe('PUBLIC_FOOTER_LINKS', () => {
   it('marks exactly one red CTA, and it is JOIN FREE', () => {
     const ctas = PUBLIC_FOOTER_LINKS.filter(l => l.cta)
     expect(ctas).toHaveLength(1)
-    expect(ctas[0]).toMatchObject({ label: 'JOIN FREE', href: '/pricing' })
+    expect(ctas[0]).toMatchObject({
+      label: 'JOIN FREE',
+      href: '/signup?tier=community&source=public_footer',
+    })
   })
 
   it('does not sell JOIN FREE into the /join 308', () => {
     expect(PUBLIC_FOOTER_LINKS.some(l => l.href === '/join')).toBe(false)
   })
 
-  it('does not retarget the Community card door. That stays off the footer', () => {
+  it('sends JOIN FREE to Community signup, not the login path directly', () => {
     expect(PUBLIC_FOOTER_LINKS.some(l => l.href.includes('/login'))).toBe(false)
+    expect(FOOTER_JOIN_FREE.href).toContain('/signup?tier=community')
   })
 
   it('uses site-relative hrefs only. Never a hardcoded host', () => {

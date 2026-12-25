@@ -74,7 +74,7 @@ export function Masthead({
             <Link href="/home" className="ep-media-masthead-back">
               Back to platform
             </Link>
-            <Link href="/pricing" className="ep-media-masthead-join">
+            <Link href="/signup?tier=community&source=media_masthead" className="ep-media-masthead-join">
               Join Evolved Pros
             </Link>
           </div>

@@ -19,9 +19,9 @@ import { clientIpFrom, createRateLimiter } from '@/lib/speaking/inquiry'
 const limiter = createRateLimiter(5, 10 * 60 * 1000)
 
 export async function POST(request: Request) {
-  let body: { email?: unknown; website?: unknown }
+  let body: { email?: unknown; website?: unknown; source?: unknown }
   try {
-    body = (await request.json()) as { email?: unknown; website?: unknown }
+    body = (await request.json()) as { email?: unknown; website?: unknown; source?: unknown }
   } catch {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
   }
@@ -42,7 +42,8 @@ export async function POST(request: Request) {
   }
 
   const email = result.email
-  const outcome = await upsertJoinProspect(supabaseIntakeDb, { email })
+  const source = typeof body.source === 'string' ? body.source.trim().slice(0, 80) : ''
+  const outcome = await upsertJoinProspect(supabaseIntakeDb, { email, source: source || undefined })
   if (outcome.kind === 'error') {
     console.error('[POST /api/auth/provision] prospect write failed', outcome.code ?? 'unknown')
     return NextResponse.json(

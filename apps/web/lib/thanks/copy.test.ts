@@ -20,7 +20,7 @@ const SUBJECTS: Record<number, string> = {
   7: 'How the six pillars fit together',
   8: 'If you want to go deeper',
   9: 'LIVE and the AI conversation',
-  10: 'EVOLVED on Amazon Oct 15',
+  10: 'EVOLVED by George Leith',
   11: 'Last note from me on this',
 }
 

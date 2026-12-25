@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { getClarityId, getGaMeasurementId } from '@/lib/analytics/public-ids'
+import { AttributionCapture } from './AttributionCapture'
 import { DatamoonPixel } from './DatamoonPixel'
 import { GoogleAnalytics } from './GoogleAnalytics'
 import { MicrosoftClarity } from './MicrosoftClarity'
@@ -16,6 +17,7 @@ export function AudienceAnalytics() {
   return (
     <>
       <DatamoonPixel />
+      <AttributionCapture />
       {gaId ? (
         <Suspense fallback={null}>
           <GoogleAnalytics measurementId={gaId} />

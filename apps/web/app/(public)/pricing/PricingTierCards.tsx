@@ -79,7 +79,7 @@ export function PricingTierCards({
         { text: 'Full community feed' },
         { text: 'Events, podcast & media' },
         { text: 'Habits & Own the Day' },
-        { text: 'Academy preview: all six pillars, first lesson playable' },
+        { text: 'Academy preview: first Foundation lesson playable, plus Master Sales Series Module 1 (11 free audio lessons)' },
         { text: 'The Pillar Assessment, all six scores' },
         { text: 'The member directory' },
         { text: 'The full Academy curriculum', locked: true },

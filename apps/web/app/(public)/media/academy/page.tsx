@@ -17,7 +17,6 @@ import { adMatchesSurface } from '@/lib/ads/iab'
 import { ACADEMY_CARDS_PER_AD, interleaveAds } from '@/lib/ads/rhythm'
 import type { SponsorAd } from '@/components/home/HomeSponsorAd'
 import {
-  MASTER_SALES_SERIES_PATH,
   isMasterSalesSeriesCourse,
   promoteMasterSalesSeriesFirst,
   mediaAcademyCourseBadge,
@@ -25,10 +24,14 @@ import {
   mediaAcademyLockCopy,
   mediaAcademyPreviewFallback,
   mediaAcademyPreviewHeader,
+  mediaAcademySeriesCardHref,
   mediaAcademyUnlockHref,
 } from '@/lib/academy/masterSalesSeries'
+import { MssModule1Optin } from '@/components/academy/MssModule1Optin'
+import { createClient } from '@/lib/supabase/server'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = publicPageMetadata(MEDIA_ACADEMY_COLLECTION.path, {
   title: mediaSectionTitle(MEDIA_ACADEMY_COLLECTION.name),
@@ -109,6 +112,13 @@ export default async function MediaAcademyPage() {
   ])
 
   const featured = (lessons as unknown as LessonRow[] | null)?.[0] ?? null
+  let signedIn = false
+  try {
+    const supabase = createClient()
+    signedIn = Boolean(await resolveCurrentUser(supabase))
+  } catch {
+    signedIn = false
+  }
   const allCourses = promoteMasterSalesSeriesFirst((courses ?? []) as CourseRow[])
 
   // Count lessons per course
@@ -205,7 +215,7 @@ export default async function MediaAcademyPage() {
                 })}
               </p>
               <Link
-                href={mediaAcademyUnlockHref(featuredSeries)}
+                href={mediaAcademyUnlockHref({ ...featuredSeries, signedIn })}
                 style={{ display: 'inline-block', fontFamily: 'var(--font-condensed)', fontWeight: 700, fontSize: 12, color: '#fff', backgroundColor: 'var(--brand-red)', padding: '8px 20px', borderRadius: 3, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.04em' }}
               >
                 Unlock full lesson →
@@ -272,7 +282,7 @@ export default async function MediaAcademyPage() {
                     return (
                       <Link
                         key={c.id}
-                        href={MASTER_SALES_SERIES_PATH}
+                        href={mediaAcademySeriesCardHref(signedIn)}
                         aria-label={`${c.title}, Academy Series, ${lessonCount} ${lessonCount === 1 ? 'lesson' : 'lessons'}, Module 1 free`}
                         style={{ ...cardStyle, display: 'block', textDecoration: 'none', color: 'inherit' }}
                       >
@@ -296,6 +306,8 @@ export default async function MediaAcademyPage() {
         </div>
       )}
 
+      <MssModule1Optin />
+
       {/* Bottom CTA */}
       <div style={{ backgroundColor: 'var(--media-ink)', borderRadius: 4, padding: 20, textAlign: 'center', marginBottom: 40 }}>
         <h2 style={{ fontFamily: 'var(--font-condensed)', fontWeight: 900, fontSize: 20, color: '#fff', textTransform: 'uppercase', lineHeight: 1.15, margin: '0 0 6px' }}>
@@ -305,7 +317,7 @@ export default async function MediaAcademyPage() {
           Join Evolved Pros to unlock all 6 pillars, live coaching, and the community.
         </p>
         <Link
-          href="/pricing"
+          href="/signup?tier=community&source=media_academy"
           style={{ display: 'inline-block', fontFamily: 'var(--font-condensed)', fontWeight: 700, fontSize: 13, color: 'var(--media-ink)', backgroundColor: 'var(--brand-gold)', padding: '10px 24px', borderRadius: 3, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.04em' }}
         >
           Start your journey →

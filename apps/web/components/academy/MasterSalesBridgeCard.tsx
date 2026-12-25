@@ -2,6 +2,8 @@
 
 import { FormEvent, useMemo, useState } from 'react'
 import { MSS_LEAD_CONSENT_TEXT } from '@/lib/academy/masterSalesLead'
+import { attributionUtmJson, readClientAttribution } from '@/lib/analytics/attribution'
+import { trackMssModule1Optin } from '@/lib/analytics/events'
 
 const ROLE_OPTIONS = [
   { value: 'individual_seller', label: 'Individual seller' },
@@ -41,16 +43,7 @@ export function MasterSalesBridgeCard({
   const [status, setStatus] = useState<'idle' | 'saving' | 'done' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
 
-  const utm = useMemo(() => {
-    if (typeof window === 'undefined') return {}
-    const params = new URLSearchParams(window.location.search)
-    const out: Record<string, string> = {}
-    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
-      const value = params.get(key)
-      if (value) out[key] = value
-    }
-    return out
-  }, [])
+  const utm = useMemo(() => attributionUtmJson(readClientAttribution()), [])
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -77,6 +70,7 @@ export function MasterSalesBridgeCard({
       })
       const data = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) throw new Error(data.error ?? 'Could not send your request.')
+      trackMssModule1Optin({ optin_surface: 'team_bridge' })
       setStatus('done')
     } catch (err) {
       setStatus('error')

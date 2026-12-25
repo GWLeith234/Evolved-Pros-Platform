@@ -15,6 +15,11 @@ import { loadMiddlewareProfile } from '@/lib/auth/middlewareProfile'
 import { middlewareUsers } from '@/lib/auth/middlewareProfileQuery'
 import { anonymousWeeklyReportResponse } from '@/lib/reports/http'
 import { isWeeklyReportPath, stripTrailingSlashTarget } from '@/lib/reports/paths'
+import {
+  POST_ONBOARDING_COOKIE,
+  postOnboardingCookieOptions,
+  safePostOnboardingPath,
+} from '@/lib/onboarding/postOnboardingRedirect'
 
 const PUBLIC_ROUTES = [
   '/login',
@@ -467,10 +472,16 @@ export async function middleware(request: NextRequest) {
     // refreshed cookies here invalidates the refresh token and the reload has
     // no session.
     if (isMemberRoute && !profile?.onboarding_completed) {
-      return withSessionCookies(
-        supabaseResponse,
-        NextResponse.redirect(new URL('/onboarding', request.url)),
-      )
+      const intended = safePostOnboardingPath(returnPathFromRequest(pathname, request.nextUrl.search))
+      const redirect = NextResponse.redirect(new URL('/onboarding', request.url))
+      if (intended) {
+        redirect.cookies.set(
+          POST_ONBOARDING_COOKIE,
+          encodeURIComponent(intended),
+          postOnboardingCookieOptions(request.nextUrl.protocol === 'https:'),
+        )
+      }
+      return withSessionCookies(supabaseResponse, redirect)
     }
   }
 

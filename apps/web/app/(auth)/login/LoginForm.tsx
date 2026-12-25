@@ -24,6 +24,7 @@ import { requestJoinProvision, shouldProvisionJoin } from '@/lib/crm/join'
 import { authCallbackUrl } from '@/lib/auth/authOrigin'
 import { MAGIC_LINK_SEND_FAILED, loginErrorFromQuery } from '@/lib/auth/magicLink'
 import { LogoMark } from '@/components/ui/LogoMark'
+import { trackSignUp } from '@/lib/analytics/events'
 
 function Spinner() {
   return (
@@ -52,7 +53,7 @@ export function LoginForm() {
   // page.tsx's generateMetadata reads, so the tab title and the button can
   // never drift apart.
   const mode = resolveLoginMode(searchParams.get('mode'))
-  const copy = loginCopyFor(mode)
+  const copy = loginCopyFor(mode, searchParams.get('tier'))
   // Middleware writes ?redirect=. Shared /events links may use ?next=.
   const nextPath = loginReturnPath(
     searchParams.get('redirect'),
@@ -95,7 +96,7 @@ export function LoginForm() {
     // email fails with access_denied when the link is opened in a fresh window.
     if (passwordAuthMethodFor(mode) === 'signUp') {
       if (trap.trim() !== '') {
-        await requestJoinProvision(emailNorm, trap)
+        await requestJoinProvision(emailNorm, trap, searchParams.get('source') ?? undefined)
         setLoading(false)
         setSent('confirm')
         return
@@ -130,8 +131,13 @@ export function LoginForm() {
         return
       }
       if (shouldProvisionJoin({ mode, kind: 'password-signup', outcome: 'confirmEmail' })) {
-        await requestJoinProvision(emailNorm, trap)
+        await requestJoinProvision(emailNorm, trap, searchParams.get('source') ?? undefined)
       }
+      trackSignUp({
+        method: 'password',
+        source: searchParams.get('source') ?? undefined,
+        tier: searchParams.get('tier') ?? 'community',
+      })
       setLoading(false)
       setSent('confirm')
       return
@@ -177,7 +183,14 @@ export function LoginForm() {
       return
     }
     if (shouldProvisionJoin({ mode, kind: 'magic-otp' })) {
-      await requestJoinProvision(emailNorm, trap)
+      await requestJoinProvision(emailNorm, trap, searchParams.get('source') ?? undefined)
+    }
+    if (mode === 'signup') {
+      trackSignUp({
+        method: 'magic_link',
+        source: searchParams.get('source') ?? undefined,
+        tier: searchParams.get('tier') ?? 'community',
+      })
     }
     setLoading(false)
     setSent('magic')

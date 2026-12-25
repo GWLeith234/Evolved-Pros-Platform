@@ -58,6 +58,18 @@ export function resolveLoginMode(raw: string | string[] | undefined | null): Log
 }
 
 /** Convenience: the copy block for a raw ?mode= value. */
-export function loginCopyFor(raw: string | string[] | undefined | null): LoginCopy {
-  return LOGIN_COPY[resolveLoginMode(raw)]
+export const COMMUNITY_SIGNUP_COPY: LoginCopy = {
+  heading: 'Join Community. $0 USD',
+  submit: 'Create free account →',
+  metaTitle: 'Join Community | Evolved Pros',
+}
+
+export function loginCopyFor(
+  raw: string | string[] | undefined | null,
+  tier?: string | string[] | null,
+): LoginCopy {
+  const mode = resolveLoginMode(raw)
+  const tierValue = Array.isArray(tier) ? tier[0] : tier
+  if (mode === 'signup' && tierValue === 'community') return COMMUNITY_SIGNUP_COPY
+  return LOGIN_COPY[mode]
 }

@@ -42,8 +42,8 @@ describe('global nav on the public sections', () => {
     expect(nav).not.toContain("href: '/academy'")
   })
 
-  it('points its single CTA at the sell page, never at /join', () => {
-    expect(GLOBAL_NAV_CTA.href).toBe('/pricing')
+  it('points its single CTA at Community signup, never at /join or /pricing', () => {
+    expect(GLOBAL_NAV_CTA.href).toBe('/signup?tier=community&source=global_nav')
     expect(GLOBAL_NAV_CTA.label).toBe('Join free')
   })
 

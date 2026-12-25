@@ -37,7 +37,7 @@ export const EVOLVED_AUTHOR_NAME = 'George Leith'
 export const EVOLVED_COVER_ALT = 'EVOLVED by George Leith'
 export const EVOLVED_PAGE_TITLE = 'EVOLVED | George Leith'
 export const EVOLVED_PAGE_DESCRIPTION =
-  'Get the book. Leave your name for the EVOLVED preorder list. No charge, no membership.'
+  'Get notified. Leave your name for EVOLVED by George Leith. No charge, no membership.'
 
 export const PRIVACY_PAGE_NAME = 'Privacy Policy'
 export const PRIVACY_PAGE_TITLE = 'Privacy Policy | Evolved Pros'

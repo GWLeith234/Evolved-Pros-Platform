@@ -211,7 +211,7 @@ export default async function MediaCommunityPage() {
           Read-only from here. Join Evolved Pros to reply, post, and connect.
         </p>
         <Link
-          href="/pricing"
+          href="/signup?tier=community&source=media_community"
           style={{
             display: 'inline-block',
             fontFamily: 'var(--font-condensed)',

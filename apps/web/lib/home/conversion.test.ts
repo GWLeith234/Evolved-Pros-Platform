@@ -69,7 +69,7 @@ describe('conversion homepage locks', () => {
     expect(HOME_PODCAST_TOOLTIP).toBe('The Evolved Pros Podcast. Free for everyone.')
     expect(HOME_MEDIA_TOOLTIP).toBe('Evolved Media. Essays and stories from the desk.')
     expect(HOME_ACADEMY_TOOLTIP).toBe(
-      'Academy curriculum is for members. Preview the pillars or sign in to continue.',
+      'Community members can play the first Foundation lesson and Master Sales Series Module 1, 11 free audio lessons.',
     )
     expect(HOME_SIGN_IN_TOOLTIP).toBe('Already a member? Sign in to continue.')
     expect(HOME_JOIN_FREE_TOOLTIP).toBe('Free community access. No card required.')
@@ -140,8 +140,8 @@ describe('conversion homepage locks', () => {
     expect(blob).not.toContain('keynote')
     expect(HOME_BOOK.href).toBe(BOOK_PREORDER_PATH)
     expect(HOME_BOOK.href).toBe('/evolved')
-    expect(HOME_BOOK.release).toBe('On Amazon Oct 15.')
-    expect(HOME_BOOK.cta).toBe('Pre-order now')
+    expect(HOME_BOOK.release).toBe('EVOLVED by George Leith')
+    expect(HOME_BOOK.cta).toBe('Explore the book')
     expect(HOME_BOOK.body).toBe(
       'I left the old game on purpose. EVOLVED is the transition I designed: Book, Podcast, Platform, Academy, Fit & Health, LIVE. Learn the system before the room fills.',
     )

@@ -36,13 +36,13 @@ export const FOOTER_TAGLINE =
   'Straight talk on revenue, leadership and growth from George Leith.'
 
 /**
- * Join free used to href /join, which 308s to /login?mode=signup, a thin
- * auth form, not a sell page. The spoken /join URL still 308s (next.config);
- * public chrome now lands on live /pricing instead. Do not point this CTA at /join.
+ * JOIN FREE opens Community signup at $0 USD. /signup 308s to
+ * /login?mode=signup and keeps tier, source, and redirect. Do not point
+ * this CTA at /join or /pricing.
  */
 export const FOOTER_JOIN_FREE: PublicFooterLink = {
   label: 'JOIN FREE',
-  href: '/pricing',
+  href: '/signup?tier=community&source=public_footer',
   cta: true,
 }
 

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { trackBeginCheckout } from '@/lib/analytics/events'
 
 /**
  * SPRINT V-CHECKOUT — client CTA for the public /pricing tier cards.
@@ -55,6 +56,8 @@ export function PricingCtaButton({ label, href, plan, featured }: PricingCtaButt
     setError(null)
     setLoading(true)
     try {
+      const tier = plan?.startsWith('pro') ? 'pro' : 'vip'
+      trackBeginCheckout({ tier, value: tier === 'pro' ? 849 : 99 })
       const res = await fetch('/api/stripe/checkout', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -70,13 +73,13 @@ export function PricingCtaButton({ label, href, plan, featured }: PricingCtaButt
       }
       const redirectUrl = data.url
       if (!res.ok || !redirectUrl) {
-        setError(data.error ?? 'Checkout failed — please try again')
+        setError(data.error ?? 'Checkout failed. Please try again')
         setLoading(false)
         return
       }
       window.location.href = redirectUrl
     } catch {
-      setError('Network error — please try again')
+      setError('Network error. Please try again')
       setLoading(false)
     }
   }

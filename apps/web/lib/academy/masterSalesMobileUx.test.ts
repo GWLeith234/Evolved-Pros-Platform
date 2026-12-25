@@ -46,8 +46,9 @@ describe('Master Sales Series media academy labels and links', () => {
   })
 
   it('sends the preview CTA to the series path and names the Master Sales Series', () => {
-    expect(mediaAcademyUnlockHref(mss)).toBe(MASTER_SALES_SERIES_PATH)
-    expect(mediaAcademyUnlockHref(foundation)).toBe('/pricing')
+    expect(mediaAcademyUnlockHref(mss)).toBe('#mss-module1-optin')
+    expect(mediaAcademyUnlockHref({ ...mss, signedIn: true })).toBe(MASTER_SALES_SERIES_PATH)
+    expect(mediaAcademyUnlockHref(foundation)).toBe('/signup?tier=community&source=media_academy')
     expect(mediaAcademyLockCopy({ ...mss, pillarLabel: 'General' })).toContain(MSS_MEDIA_LOCK_PHRASE)
     expect(mediaAcademyLockCopy({ ...mss, pillarLabel: 'General' })).not.toContain('General pillar')
     expect(mediaAcademyLockCopy({ ...foundation })).toContain('in the Foundation pillar')
@@ -82,7 +83,10 @@ describe('Master Sales Series media academy labels and links', () => {
     expect(page).toContain('mediaAcademyPreviewHeader')
     expect(page).toContain('mediaAcademyLockCopy')
     expect(page).toContain('mediaAcademyUnlockHref')
-    expect(page).toContain('href={MASTER_SALES_SERIES_PATH}')
+    expect(page).toContain('mediaAcademySeriesCardHref')
+    expect(page).toContain('MssModule1Optin')
+    const optin = read('components/academy/MssModule1Optin.tsx')
+    expect(optin).toContain('id="mss-module1-optin"')
     expect(page).toContain("c.slug")
     expect(page).toContain('mediaAcademyCourseKicker')
     expect(page).toContain('mediaAcademyCourseBadge')

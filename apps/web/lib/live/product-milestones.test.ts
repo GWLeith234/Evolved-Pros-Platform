@@ -9,7 +9,6 @@ import {
   MASTERMIND_EVENT_TITLE,
 } from '@/lib/events/nextEvent'
 import {
-  AMAZON_BOOK_SEARCH_URL,
   formatMilestoneDate,
   milestoneDateTime,
   PRODUCT_LAUNCHES_EYEBROW,
@@ -67,10 +66,9 @@ describe('PRODUCT_MILESTONES', () => {
     expect(byId['masterminds-execs-2026']?.linkLabel).toBe('See events')
     expect(byId['masterminds-execs-2026']?.linkUrl).toBe('/events')
 
-    expect(byId['book-evolved-2026']?.linkLabel).toBe('Find on Amazon')
-    expect(byId['book-evolved-2026']?.linkUrl).toBe(AMAZON_BOOK_SEARCH_URL)
-    expect(AMAZON_BOOK_SEARCH_URL).toBe('https://www.amazon.com/s?k=Evolved+by+George+Leith')
-    expect(AMAZON_BOOK_SEARCH_URL).not.toMatch(/\/dp\//)
+    expect(byId['book-evolved-2026']?.linkLabel).toBe('Explore the book')
+    expect(byId['book-evolved-2026']?.linkUrl).toBe('/evolved')
+    expect(byId['book-evolved-2026']?.title).toBe('EVOLVED by George Leith')
     expect(new Set(PRODUCT_MILESTONES.map(m => m.id)).size).toBe(PRODUCT_MILESTONES.length)
   })
 
@@ -110,10 +108,10 @@ describe('sortedProductMilestones book visibility', () => {
     const lastMomentBefore = new Date('2026-12-13T05:59:59.999Z')
     const hidden = sortedProductMilestones(PRODUCT_MILESTONES, lastMomentBefore)
 
-    expect(hidden.map(m => m.title)).not.toContain('EVOLVED book launches October 15')
+    expect(hidden.map(m => m.title)).not.toContain('EVOLVED by George Leith')
     expect(hidden.some(m => m.id === 'book-evolved-2026')).toBe(false)
-    expect(hidden.some(m => m.linkUrl === AMAZON_BOOK_SEARCH_URL)).toBe(false)
-    expect(hidden.some(m => m.linkLabel === 'Find on Amazon')).toBe(false)
+    expect(hidden.some(m => m.linkUrl === '/evolved')).toBe(false)
+    expect(hidden.some(m => m.linkLabel === 'Explore the book')).toBe(false)
     expect(hidden.map(m => m.id)).toEqual([
       'launch-vegas-2026',
       'platform-live-2026',
@@ -128,11 +126,11 @@ describe('sortedProductMilestones book visibility', () => {
 
     for (const now of [onReveal, afterReveal]) {
       const shown = sortedProductMilestones(PRODUCT_MILESTONES, now)
-      const book = shown.find(m => m.title === 'EVOLVED book launches October 15')
+      const book = shown.find(m => m.title === 'EVOLVED by George Leith')
       expect(book?.id).toBe('book-evolved-2026')
       expect(book?.title).toBe(BOOK_EVENT_TITLE)
-      expect(book?.linkLabel).toBe('Find on Amazon')
-      expect(book?.linkUrl).toBe(AMAZON_BOOK_SEARCH_URL)
+      expect(book?.linkLabel).toBe('Explore the book')
+      expect(book?.linkUrl).toBe('/evolved')
       expect(shown.map(m => m.id)).toEqual([
         'launch-vegas-2026',
         'platform-live-2026',
