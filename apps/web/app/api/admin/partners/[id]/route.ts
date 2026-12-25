@@ -32,7 +32,8 @@ function pickEnum<T extends string>(v: unknown, allowed: readonly T[]): T | unde
   return allowed.includes(s) ? s : undefined
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAdminApi()
   if (guard instanceof Response) return guard
 
@@ -98,7 +99,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   return NextResponse.json({ ok: true })
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAdminApi()
   if (guard instanceof Response) return guard
 

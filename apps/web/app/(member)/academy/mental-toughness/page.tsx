@@ -164,7 +164,7 @@ const P3_MCQ_QUESTIONS: ComponentProps<typeof ScenarioMCQ>['questions'] = [
 ]
 
 export default async function Page() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 

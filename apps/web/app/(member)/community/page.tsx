@@ -116,7 +116,7 @@ function railSponsorsFromAds(
 }
 
 export default async function CommunityPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

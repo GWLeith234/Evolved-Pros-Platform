@@ -18,10 +18,11 @@ import {
 /** Postgres unique_violation — the uq_crm_prospects_email index from 076. */
 const PG_UNIQUE_VIOLATION = '23505'
 
-type RouteCtx = { params: { id: string } }
+type RouteCtx = { params: Promise<{ id: string }> }
 
 /** PATCH /api/admin/crm/prospects/[id] — update fields / stage / mark contacted */
-export async function PATCH(request: Request, { params }: RouteCtx) {
+export async function PATCH(request: Request, props: RouteCtx) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 
@@ -195,7 +196,8 @@ export async function PATCH(request: Request, { params }: RouteCtx) {
 }
 
 /** DELETE /api/admin/crm/prospects/[id] */
-export async function DELETE(_request: Request, { params }: RouteCtx) {
+export async function DELETE(_request: Request, props: RouteCtx) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 

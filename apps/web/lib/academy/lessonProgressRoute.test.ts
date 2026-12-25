@@ -127,7 +127,7 @@ function call(body: unknown = { watchTimeSeconds: 30, completed: true }) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }),
-    { params: { lessonId: LESSON_ID } },
+    { params: Promise.resolve({ lessonId: LESSON_ID }) },
   )
 }
 

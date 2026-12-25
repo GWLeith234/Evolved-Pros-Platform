@@ -8,13 +8,14 @@ const EDIT_EVENT_COLUMNS =
   'id, title, description, tagline, cta_text, pillar, event_type, starts_at, ends_at, zoom_url, recording_url, image_url, city, required_tier, tier_access, is_published' as const
 
 interface Props {
-  params: { eventId: string }
+  params: Promise<{ eventId: string }>
 }
 
 export const dynamic = 'force-dynamic'
 
-export default async function EditEventPage({ params }: Props) {
-  const h = headers()
+export default async function EditEventPage(props: Props) {
+  const params = await props.params;
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

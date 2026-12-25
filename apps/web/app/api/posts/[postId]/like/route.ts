@@ -9,11 +9,9 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 const VALID_REACTIONS = ['heart', 'thumbs_up', 'clap', 'thumbs_down', 'celebration'] as const
 type ReactionType = typeof VALID_REACTIONS[number]
 
-export async function POST(
-  request: Request,
-  { params }: { params: { postId: string } }
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function POST(request: Request, props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Read reaction_type and optional remove flag from body

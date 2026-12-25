@@ -416,7 +416,8 @@ function TemplateFaceoff({ w, h, logo, mic, kicker, title, hostSrc, guestSrc, gu
 
 // ── handler ─────────────────────────────────────────────────────────────────
 
-export async function GET(req: Request, { params }: { params: { template: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ template: string }> }) {
+  const params = await props.params;
   try {
     return await renderSocialImage(req, params)
   } catch (err) {

@@ -9,11 +9,9 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { eventPrivilegedColumns, privilegedEventSelect } from '@/lib/events/eventColumns'
 import { eventCityFromRow, privilegedEventUrls } from '@/lib/events/privilegedUrls'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { eventId: string } }
-) {
-  const supabase = createClient()
+export async function GET(_request: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

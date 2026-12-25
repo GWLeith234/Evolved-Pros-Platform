@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 // SPRINT I Phase 2 — reads our own products/prices catalogue (source of truth).
 export default async function AdminProductsPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('Next-Router-Prefetch') === '1') return null
 
   const [products, { data: members }] = await Promise.all([

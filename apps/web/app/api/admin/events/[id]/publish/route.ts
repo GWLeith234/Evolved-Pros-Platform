@@ -5,10 +5,8 @@ import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
 import { notifyEventPublished } from '@/lib/notifications/fanout'
 
-export async function PATCH(
-  _request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 

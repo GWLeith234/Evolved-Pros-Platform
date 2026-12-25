@@ -6,11 +6,9 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { clientSafeError } from '@/lib/http/clientError'
 import type { Json } from '@evolved-pros/db'
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
-  const supabase = createClient()
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

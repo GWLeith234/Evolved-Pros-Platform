@@ -11,11 +11,9 @@ import {
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { lessonId: string } },
-) {
-  const supabase = createClient()
+export async function GET(_request: Request, props: { params: Promise<{ lessonId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

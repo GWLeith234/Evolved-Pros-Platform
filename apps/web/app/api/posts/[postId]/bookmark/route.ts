@@ -5,11 +5,9 @@ import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
-export async function POST(
-  _request: Request,
-  { params }: { params: { postId: string } }
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function POST(_request: Request, props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // post_bookmarks.user_id FKs public.users(id).

@@ -26,7 +26,7 @@ function invalidConversationId(method: 'GET' | 'POST', conversationId: string) {
 async function requireNetworkMember(): Promise<
   { error: NextResponse } | { profile: CurrentUserProfile }
 > {
-  const profile = await resolveCurrentUser(createClient())
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
   if (!canAccessNetwork(profile.tier, profile.tier_status)) {
     return {
@@ -39,10 +39,8 @@ async function requireNetworkMember(): Promise<
   return { profile }
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireNetworkMember()
   if ('error' in gate) return gate.error
   const userId = gate.profile.id
@@ -104,10 +102,8 @@ export async function GET(
   return NextResponse.json({ messages: messages ?? [] })
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireNetworkMember()
   if ('error' in gate) return gate.error
   const profile = gate.profile

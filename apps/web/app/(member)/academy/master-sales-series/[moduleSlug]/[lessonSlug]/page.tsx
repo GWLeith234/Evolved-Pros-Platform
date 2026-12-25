@@ -34,10 +34,11 @@ import {
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  params: { moduleSlug: string; lessonSlug: string }
+  params: Promise<{ moduleSlug: string; lessonSlug: string }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const catalog = catalogLesson(params.moduleSlug, params.lessonSlug)
   const path = `${MASTER_SALES_SERIES_PATH}/${params.moduleSlug}/${params.lessonSlug}`
   return publicPageMetadata(path, {
@@ -50,8 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-export default async function MasterSalesLessonPage({ params }: Props) {
-  const supabase = createClient()
+export default async function MasterSalesLessonPage(props: Props) {
+  const params = await props.params;
+  const supabase = await createClient()
   const returnPath = `${MASTER_SALES_SERIES_PATH}/${params.moduleSlug}/${params.lessonSlug}`
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(loginHrefFor(returnPath))

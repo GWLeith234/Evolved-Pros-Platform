@@ -262,7 +262,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => patchEvent(
           jsonRequest('http://localhost/api/admin/events/event-1', 'PATCH', { title: 'Later' }),
-          { params: { id: 'event-1' } },
+          { params: Promise.resolve({ id: 'event-1' }) },
         ),
         status: 500,
         error: 'Update failed',
@@ -270,7 +270,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => deleteEvent(
           new Request('http://localhost/api/admin/events/event-1', { method: 'DELETE' }),
-          { params: { id: 'event-1' } },
+          { params: Promise.resolve({ id: 'event-1' }) },
         ),
         status: 500,
         error: 'Delete failed',
@@ -287,7 +287,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => patchLesson(
           jsonRequest('http://localhost/api/admin/lessons/lesson-1', 'PATCH', { title: 'Open' }),
-          { params: { lessonId: 'lesson-1' } },
+          { params: Promise.resolve({ lessonId: 'lesson-1' }) },
         ),
         status: 500,
         error: 'Could not update that lesson.',
@@ -295,7 +295,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => deleteLesson(
           new Request('http://localhost/api/admin/lessons/lesson-1', { method: 'DELETE' }),
-          { params: { lessonId: 'lesson-1' } },
+          { params: Promise.resolve({ lessonId: 'lesson-1' }) },
         ),
         status: 500,
         error: 'Could not delete that lesson.',
@@ -308,7 +308,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => getStory(
           new Request('http://localhost/api/admin/media/story-1'),
-          { params: { id: 'story-1' } },
+          { params: Promise.resolve({ id: 'story-1' }) },
         ),
         status: 404,
         error: 'Not found',
@@ -316,7 +316,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => deleteStory(
           new Request('http://localhost/api/admin/media/story-1', { method: 'DELETE' }),
-          { params: { id: 'story-1' } },
+          { params: Promise.resolve({ id: 'story-1' }) },
         ),
         status: 500,
         error: 'Could not delete that story.',
@@ -324,7 +324,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => patchMember(
           jsonRequest('http://localhost/api/admin/members/user-1/profile', 'PATCH', { display_name: 'Ada' }),
-          { params: { userId: 'user-1' } },
+          { params: Promise.resolve({ userId: 'user-1' }) },
         ),
         status: 500,
         error: 'Could not update that member.',
@@ -337,7 +337,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => patchPartner(
           jsonRequest('http://localhost/api/admin/partners/partner-1', 'PATCH', { name: 'Acme' }),
-          { params: { id: 'partner-1' } },
+          { params: Promise.resolve({ id: 'partner-1' }) },
         ),
         status: 500,
         error: 'Could not update that partner.',
@@ -345,7 +345,7 @@ describe('admin and cron routes hide provider error text', () => {
       {
         run: () => deletePartner(
           new Request('http://localhost/api/admin/partners/partner-1', { method: 'DELETE' }),
-          { params: { id: 'partner-1' } },
+          { params: Promise.resolve({ id: 'partner-1' }) },
         ),
         status: 500,
         error: 'Could not delete that partner.',
@@ -370,7 +370,7 @@ describe('admin and cron routes hide provider error text', () => {
     ]
     const res = await publishLesson(
       new Request('http://localhost/api/admin/lessons/lesson-1/publish', { method: 'PATCH' }),
-      { params: { lessonId: 'lesson-1' } },
+      { params: Promise.resolve({ lessonId: 'lesson-1' }) },
     )
     const body = await jsonBody(res)
     expect(res.status).toBe(500)
@@ -425,7 +425,7 @@ describe('admin and cron routes hide provider error text', () => {
     }
     const migrated = await patchProspect(
       jsonRequest('http://localhost/api/admin/crm/prospects/prospect-1', 'PATCH', { notes: 'hello' }),
-      { params: { id: 'prospect-1' } },
+      { params: Promise.resolve({ id: 'prospect-1' }) },
     )
     const migratedBody = await jsonBody(migrated)
     expect(migrated.status).toBe(500)
@@ -437,7 +437,7 @@ describe('admin and cron routes hide provider error text', () => {
     state.fallback = { data: null, error: LEAK, count: null }
     const removed = await deleteProspect(
       new Request('http://localhost/api/admin/crm/prospects/prospect-1', { method: 'DELETE' }),
-      { params: { id: 'prospect-1' } },
+      { params: Promise.resolve({ id: 'prospect-1' }) },
     )
     const removedBody = await jsonBody(removed)
     expect(removed.status).toBe(500)

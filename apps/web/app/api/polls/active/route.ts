@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   // keyed on the session auth id, the same id increment_poll_vote() writes.
   // Logged-out visitors get null and the client falls back to localStorage.
   let userVoteOptionId: string | null = null
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (user) {
     const { data: myVote } = await adminClient

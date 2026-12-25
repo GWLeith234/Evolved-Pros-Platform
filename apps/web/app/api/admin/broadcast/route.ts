@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid type' }, { status: 422 })
   }
 
-  const supabase = createClient()
+  const supabase = await createClient()
   let query = supabase
     .from('users')
     .select('id')

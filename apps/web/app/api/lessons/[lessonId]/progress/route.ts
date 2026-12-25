@@ -13,11 +13,9 @@ interface ProgressBody {
   completed?: boolean
 }
 
-export async function POST(
-  req: Request,
-  { params }: { params: { lessonId: string } },
-) {
-  const supabase = createClient()
+export async function POST(req: Request, props: { params: Promise<{ lessonId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   // Effective tier: a lapsed subscription is community here, same as the
   // lesson page and the Mux token route.
   const profile = await resolveCurrentUser(supabase)

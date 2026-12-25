@@ -7,10 +7,11 @@ import { dbRowToEpisode, type EpisodeRow } from '@/lib/podcast/transforms'
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  params: { episodeId: string }
+  params: Promise<{ episodeId: string }>
 }
 
-export default async function EditEpisodePage({ params }: Props) {
+export default async function EditEpisodePage(props: Props) {
+  const params = await props.params;
   // RLS-FIX: adminClient — episodes RLS admin policy keys on users.id = auth.uid(),
   // which the codebase documents as mismatched. SSR client returns no row for
   // drafts (or any row, depending on policy match), causing a false 404. The

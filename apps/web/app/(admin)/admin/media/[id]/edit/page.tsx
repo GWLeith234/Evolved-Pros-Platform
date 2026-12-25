@@ -7,17 +7,18 @@ import { CrossPostPanel } from '@/components/admin/media/CrossPostPanel'
 
 export const dynamic = 'force-dynamic'
 
-export default async function EditMediaStoryPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string }
-  searchParams?: { hero?: string }
-}) {
+export default async function EditMediaStoryPage(
+  props: {
+    params: Promise<{ id: string }>
+    searchParams?: Promise<{ hero?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   // RSC prefetch guard — redirect() during a prefetch yields a 503 because
   // Next can't pack a redirect into the streamed RSC payload. Render
   // nothing on prefetch; the real navigation re-renders with full data.
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

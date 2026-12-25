@@ -11,10 +11,8 @@ import { mediaStoryUpdateFromBody } from '@/lib/media/storyPatch'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { id: string } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 
@@ -33,10 +31,8 @@ export async function GET(
   return NextResponse.json(data)
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 
@@ -121,10 +117,8 @@ export async function PATCH(
   return NextResponse.json(hero ? { ...data, hero } : data)
 }
 
-export async function DELETE(
-  _req: Request,
-  { params }: { params: { id: string } },
-) {
+export async function DELETE(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 

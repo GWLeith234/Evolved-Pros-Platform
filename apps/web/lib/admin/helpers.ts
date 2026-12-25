@@ -30,7 +30,7 @@ function forbidden(): Response {
 // is the resolved public.users.id (used by admin_audit_log.admin_id FK),
 // not auth.uid().
 export async function requireAdminApi(): Promise<{ userId: string } | Response> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return unauthorized()
 
@@ -42,7 +42,7 @@ export async function requireAdminApi(): Promise<{ userId: string } | Response> 
 // Server-side admin check for page routes — redirects.
 // Same identity rule as requireAdminApi.
 export async function requireAdminPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
   const profile = await resolveAdminProfile({ id: user.id, email: user.email })

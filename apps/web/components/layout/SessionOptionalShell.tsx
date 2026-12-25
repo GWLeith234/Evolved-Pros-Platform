@@ -26,10 +26,10 @@ export async function SessionOptionalShell({
   children: React.ReactNode
   signInHref?: string
 }) {
-  const isPrefetch = headers().get('Next-Router-Prefetch') === '1'
+  const isPrefetch = (await headers()).get('Next-Router-Prefetch') === '1'
   if (isPrefetch) return <>{children}</>
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase).catch(() => null)
 
   if (!profile) {

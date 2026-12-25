@@ -3,18 +3,18 @@ import { cookies, headers } from 'next/headers'
 import type { Database } from '@evolved-pros/db'
 import { authCookieOptions, omitCookieDomain } from '@/lib/auth/authCookies'
 
-function requestHost(): string | null {
+async function requestHost(): Promise<string | null> {
   try {
-    const headerList = headers()
+    const headerList = await headers()
     return headerList.get('x-forwarded-host') ?? headerList.get('host')
   } catch {
     return null
   }
 }
 
-export function createClient() {
-  const cookieStore = cookies()
-  const host = requestHost()
+export async function createClient() {
+  const cookieStore = await cookies()
+  const host = await requestHost()
   const cookieOptions = authCookieOptions(host)
 
   return createServerClient<Database>(

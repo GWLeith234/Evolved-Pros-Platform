@@ -34,11 +34,9 @@ function toReply(row: {
   }
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { postId: string } }
-) {
-  const supabase = createClient()
+export async function GET(_request: Request, props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -54,12 +52,10 @@ export async function GET(
   return NextResponse.json({ replies })
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: { postId: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
   // replies.author_id FKs public.users(id).
-  const profile = await resolveCurrentUser(createClient())
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: { body?: unknown }

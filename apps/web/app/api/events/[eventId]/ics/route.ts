@@ -10,8 +10,9 @@ import { eventCityFromRow, privilegedEventUrls } from '@/lib/events/privilegedUr
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_req: Request, { params }: { params: { eventId: string } }) {
-  const supabase = createClient()
+export async function GET(_req: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

@@ -47,11 +47,9 @@ async function readCounts(postId: string): Promise<typeof EMPTY_COUNTS> {
   return counts
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: { postId: string } },
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function POST(request: Request, props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let dbValue: string
@@ -85,11 +83,9 @@ export async function POST(
   return NextResponse.json({ ok: true, counts })
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { postId: string } },
-) {
-  const profile = await resolveCurrentUser(createClient())
+export async function DELETE(_request: Request, props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { error } = await adminClient

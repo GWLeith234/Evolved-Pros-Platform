@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { adminClient } from '@/lib/supabase/admin'
 import { PILLAR_CONFIG } from '@/lib/pillar-colors'
 import { withoutConquerLocal } from '@/lib/events/nextEvent'
@@ -68,7 +69,7 @@ export async function LiveSessionCard({ pillarNumber }: Props) {
             Upcoming sessions for the {label} pillar
           </p>
         </div>
-        <a
+        <Link
           href="/events"
           style={{
             fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700,
@@ -77,7 +78,7 @@ export async function LiveSessionCard({ pillarNumber }: Props) {
           }}
         >
           All Events →
-        </a>
+        </Link>
       </div>
 
       {upcoming.length === 0 ? (
@@ -102,7 +103,7 @@ export async function LiveSessionCard({ pillarNumber }: Props) {
           <p style={{ color: 'rgba(250,249,247,0.2)', fontSize: '13px', margin: 0 }}>
             Check back soon — new sessions are added regularly.
           </p>
-          <a
+          <Link
             href="/events"
             style={{
               display: 'inline-block', marginTop: '16px',
@@ -112,7 +113,7 @@ export async function LiveSessionCard({ pillarNumber }: Props) {
             }}
           >
             Browse all events →
-          </a>
+          </Link>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

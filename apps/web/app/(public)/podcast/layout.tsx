@@ -21,10 +21,10 @@ import { ThemeSync } from '@/components/theme/ThemeSync'
 export default async function PodcastLayout({ children }: { children: React.ReactNode }) {
   // Match the member layout's prefetch guard: return bare children for RSC
   // prefetches so we don't fetch the profile + chrome data on hover-prefetch.
-  const isPrefetch = headers().get('Next-Router-Prefetch') === '1'
+  const isPrefetch = (await headers()).get('Next-Router-Prefetch') === '1'
   if (isPrefetch) return <>{children}</>
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase).catch(() => null)
 
   // Logged out (or auth hiccup) → public shell. No redirect: public + SEO.

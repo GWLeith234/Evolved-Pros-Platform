@@ -4,10 +4,8 @@ import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { adId: string } }
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ adId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 
@@ -39,10 +37,8 @@ export async function PATCH(
   return NextResponse.json(data)
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { adId: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ adId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 

@@ -14,7 +14,7 @@ import { readJsonObject, readProfileImageUrl } from '@/lib/onboarding/profilePat
 // One-shot endpoint so the ImagePicker can update the avatar without the
 // caller also having to know about the broader /api/user/me PATCH surface.
 export async function PATCH(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

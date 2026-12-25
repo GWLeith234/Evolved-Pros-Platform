@@ -190,7 +190,7 @@ describe('member routes hide leftover provider error text', () => {
     )
     const res = await patchPair(
       new Request('http://localhost/api/accountability/pair-1', { method: 'PATCH' }),
-      { params: { pairId: 'pair-1' } },
+      { params: Promise.resolve({ pairId: 'pair-1' }) },
     )
     const body = await jsonBody(res)
     expect(res.status).toBe(500)
@@ -206,7 +206,7 @@ describe('member routes hide leftover provider error text', () => {
     )
     const res = await acceptPair(
       new Request('http://localhost/api/accountability/pair-1/accept', { method: 'PATCH' }),
-      { params: { pairId: 'pair-1' } },
+      { params: Promise.resolve({ pairId: 'pair-1' }) },
     )
     const body = await jsonBody(res)
     expect(res.status).toBe(500)
@@ -294,7 +294,7 @@ describe('member routes hide leftover provider error text', () => {
     queue('accountability_pairs', { data: null, error: LEAK })
     const res = await patchPair(
       new Request('http://localhost/api/accountability/pair-1', { method: 'PATCH' }),
-      { params: { pairId: 'pair-1' } },
+      { params: Promise.resolve({ pairId: 'pair-1' }) },
     )
     const body = await jsonBody(res)
     expect(res.status).toBe(500)
@@ -306,7 +306,7 @@ describe('member routes hide leftover provider error text', () => {
     queue('accountability_pairs', { data: null, error: MISSING_ROW })
     const res = await patchPair(
       new Request('http://localhost/api/accountability/missing', { method: 'PATCH' }),
-      { params: { pairId: 'missing' } },
+      { params: Promise.resolve({ pairId: 'missing' }) },
     )
     expect(res.status).toBe(404)
     expect(await jsonBody(res)).toEqual({ error: 'Pair not found' })
@@ -317,7 +317,7 @@ describe('member routes hide leftover provider error text', () => {
     queue('accountability_pairs', { data: null, error: MANY_ROWS })
     const res = await patchPair(
       new Request('http://localhost/api/accountability/pair-1', { method: 'PATCH' }),
-      { params: { pairId: 'pair-1' } },
+      { params: Promise.resolve({ pairId: 'pair-1' }) },
     )
     const body = await jsonBody(res)
     expect(res.status).toBe(500)
@@ -332,7 +332,7 @@ describe('member routes hide leftover provider error text', () => {
     queue('accountability_pairs', { data: null, error: LEAK })
     const res = await acceptPair(
       new Request('http://localhost/api/accountability/pair-1/accept', { method: 'PATCH' }),
-      { params: { pairId: 'pair-1' } },
+      { params: Promise.resolve({ pairId: 'pair-1' }) },
     )
     const body = await jsonBody(res)
     expect(res.status).toBe(500)
@@ -344,7 +344,7 @@ describe('member routes hide leftover provider error text', () => {
     queue('accountability_pairs', { data: null, error: MISSING_ROW })
     const res = await acceptPair(
       new Request('http://localhost/api/accountability/missing/accept', { method: 'PATCH' }),
-      { params: { pairId: 'missing' } },
+      { params: Promise.resolve({ pairId: 'missing' }) },
     )
     expect(res.status).toBe(404)
     expect(await jsonBody(res)).toEqual({ error: 'Pair not found' })

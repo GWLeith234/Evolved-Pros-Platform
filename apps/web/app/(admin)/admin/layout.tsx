@@ -13,14 +13,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // flights. Real client navigations also send RSC=1, so that header is not
   // a skip. Prefetch renders nothing: no session read and no children, so a
   // page that queries the service role cannot run for a non-admin.
-  if (adminLayoutPrefetchOmitsChildren(headers().get('Next-Router-Prefetch'))) {
+  if (adminLayoutPrefetchOmitsChildren((await headers()).get('Next-Router-Prefetch'))) {
     return null
   }
 
   // dev_session bypass: gated on NODE_ENV === 'development', inert in production builds.
   // Audit confirmed safe April 28, 2026. Removing requires updating the dev workflow.
   if (process.env.NODE_ENV === 'development') {
-    const cookieStore = cookies()
+    const cookieStore = await cookies()
     const devSession = cookieStore.get('dev_session')?.value
     if (devSession) {
       const profile = JSON.parse(devSession) as {
@@ -47,7 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Use SSR client only for auth; service-role profile read so RLS cannot
   // hide the user row and cause a false non-admin redirect. Auth id first,
   // then session email, matching requireAdminApi / requireAdminPage.
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const profile = user
     ? await resolveAdminProfile({ id: user.id, email: user.email })

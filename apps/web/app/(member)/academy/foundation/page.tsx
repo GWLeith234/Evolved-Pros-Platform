@@ -8,7 +8,7 @@ import { LiveSessionCard } from '@/components/academy/LiveSessionCard'
 import { Capstone } from '@/components/academy/Capstone'
 
 export default async function Page() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 

@@ -7,11 +7,9 @@ import { clientSafeError } from '@/lib/http/clientError'
 import { isMissingSingleRow } from '@/lib/http/missingRow'
 
 // PATCH: cancel (inviter) or decline (partner) — sets status=inactive
-export async function PATCH(
-  _request: Request,
-  { params }: { params: { pairId: string } },
-) {
-  const supabase = createClient()
+export async function PATCH(_request: Request, props: { params: Promise<{ pairId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

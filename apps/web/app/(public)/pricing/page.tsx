@@ -176,10 +176,11 @@ function contextualHero(searchParams: Record<string, string | string[] | undefin
 }
 
 interface PricingPageProps {
-  searchParams?: Record<string, string | string[] | undefined>
+  searchParams?: Promise<Record<string, string | string[] | undefined>>
 }
 
-export default async function PricingPage({ searchParams }: PricingPageProps) {
+export default async function PricingPage(props: PricingPageProps) {
+  const searchParams = await props.searchParams;
   // Amounts sourced from the products + prices catalogue (single source of
   // truth). getMembershipPricing falls back to the canonical lib/pricing
   // constants per amount if the catalogue query fails or is empty.
@@ -214,149 +215,149 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingFaqJsonLd()) }}
       />
-    <div style={{ backgroundColor: '#0A0F18', minHeight: '100%' }}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        {/* Hero */}
-        <div className="text-center mb-16">
-          <p className="font-condensed font-bold uppercase tracking-[0.2em] text-[10px] mb-3" style={{ color: '#C9A84C' }}>
-            {hero.eyebrow}
-          </p>
-          <h1 className="font-display font-bold text-3xl sm:text-4xl mb-4" style={{ color: '#F5F0E8' }}>
-            {hero.title}
-          </h1>
-          <p className="font-body text-sm max-w-lg mx-auto" style={{ color: 'rgba(245,240,232,0.5)' }}>
-            {hero.sub}
-          </p>
-        </div>
+      <div style={{ backgroundColor: '#0A0F18', minHeight: '100%' }}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+          {/* Hero */}
+          <div className="text-center mb-16">
+            <p className="font-condensed font-bold uppercase tracking-[0.2em] text-[10px] mb-3" style={{ color: '#C9A84C' }}>
+              {hero.eyebrow}
+            </p>
+            <h1 className="font-display font-bold text-3xl sm:text-4xl mb-4" style={{ color: '#F5F0E8' }}>
+              {hero.title}
+            </h1>
+            <p className="font-body text-sm max-w-lg mx-auto" style={{ color: 'rgba(245,240,232,0.5)' }}>
+              {hero.sub}
+            </p>
+          </div>
 
-        <section
-          id="pricing-differentiator"
-          className="max-w-3xl mx-auto mb-16 text-center"
-        >
-          <h2
-            className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] mb-4"
-            style={{ color: 'rgba(245,240,232,0.4)' }}
+          <section
+            id="pricing-differentiator"
+            className="max-w-3xl mx-auto mb-16 text-center"
           >
-            Why Evolved Pros
-          </h2>
-          <p className="font-body text-sm leading-relaxed" style={{ color: 'rgba(245,240,232,0.6)' }}>
-            {MUST_CITE_PRICING_DIFFERENTIATOR.replace(/\s*Upgrade path:\s*https:\/\/www\.evolvedpros\.com\/pricing\s*$/u, '')}
-          </p>
-        </section>
+            <h2
+              className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] mb-4"
+              style={{ color: 'rgba(245,240,232,0.4)' }}
+            >
+              Why Evolved Pros
+            </h2>
+            <p className="font-body text-sm leading-relaxed" style={{ color: 'rgba(245,240,232,0.6)' }}>
+              {MUST_CITE_PRICING_DIFFERENTIATOR.replace(/\s*Upgrade path:\s*https:\/\/www\.evolvedpros\.com\/pricing\s*$/u, '')}
+            </p>
+          </section>
 
-        {/* Tier cards + monthly/annual toggle — amounts from the catalogue. */}
-        <ViewPricingTracker />
-        <Suspense fallback={null}>
-          <PurchaseTracker />
-        </Suspense>
-        <PricingTierCards
-          pricing={tiers}
-          currentTier={currentTier}
-        />
+          {/* Tier cards + monthly/annual toggle — amounts from the catalogue. */}
+          <ViewPricingTracker />
+          <Suspense fallback={null}>
+            <PurchaseTracker />
+          </Suspense>
+          <PricingTierCards
+            pricing={tiers}
+            currentTier={currentTier}
+          />
 
-        {/* Have a code? — comp / access-code redemption (Friends of George). */}
-        <div className="max-w-2xl mx-auto mb-20">
-          <RedeemCodeForm />
-        </div>
+          {/* Have a code? — comp / access-code redemption (Friends of George). */}
+          <div className="max-w-2xl mx-auto mb-20">
+            <RedeemCodeForm />
+          </div>
 
-        {/* Comparison table */}
-        <div className="mb-16">
-          <h2 className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] text-center mb-8" style={{ color: 'rgba(245,240,232,0.4)' }}>
-            Feature Comparison
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full max-w-3xl mx-auto" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
-              <thead>
-                <tr>
-                  <th className="text-left font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 pr-4" style={{ color: 'rgba(245,240,232,0.3)' }}>
-                    Feature
-                  </th>
-                  {['Community', 'VIP', 'The 99'].map(col => (
-                    <th key={col} className="text-center font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 px-4" style={{ color: 'rgba(245,240,232,0.5)' }}>
-                      {col}
+          {/* Comparison table */}
+          <div className="mb-16">
+            <h2 className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] text-center mb-8" style={{ color: 'rgba(245,240,232,0.4)' }}>
+              Feature Comparison
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full max-w-3xl mx-auto" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
+                <thead>
+                  <tr>
+                    <th className="text-left font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 pr-4" style={{ color: 'rgba(245,240,232,0.3)' }}>
+                      Feature
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARISON.map((row, i) => (
-                  <tr key={row.label}>
-                    <td
-                      className="font-body text-[13px] py-3 pr-4"
-                      style={{
-                        color: 'rgba(245,240,232,0.6)',
-                        borderTop: i === 0 ? 'none' : '1px solid rgba(245,240,232,0.06)',
-                      }}
-                    >
-                      {row.label}
-                    </td>
-                    {(['community', 'vip', 'pro'] as const).map(col => (
+                    {['Community', 'VIP', 'The 99'].map(col => (
+                      <th key={col} className="text-center font-condensed font-bold uppercase tracking-[0.14em] text-[9px] pb-4 px-4" style={{ color: 'rgba(245,240,232,0.5)' }}>
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPARISON.map((row, i) => (
+                    <tr key={row.label}>
                       <td
-                        key={col}
-                        className="text-center text-[15px] py-3 px-4"
+                        className="font-body text-[13px] py-3 pr-4"
                         style={{
+                          color: 'rgba(245,240,232,0.6)',
                           borderTop: i === 0 ? 'none' : '1px solid rgba(245,240,232,0.06)',
                         }}
                       >
-                        <SymbolCell value={row[col]} />
+                        {row.label}
                       </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      {(['community', 'vip', 'pro'] as const).map(col => (
+                        <td
+                          key={col}
+                          className="text-center text-[15px] py-3 px-4"
+                          style={{
+                            borderTop: i === 0 ? 'none' : '1px solid rgba(245,240,232,0.06)',
+                          }}
+                        >
+                          <SymbolCell value={row[col]} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Visible FAQ: same PRICING_FAQ source as FAQPage JSON-LD. */}
+          <section id="pricing-faq" className="max-w-3xl mx-auto mb-16">
+            <h2
+              className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] text-center mb-8"
+              style={{ color: 'var(--text-tertiary)' }}
+            >
+              Questions
+            </h2>
+            <dl className="m-0">
+              {PRICING_FAQ.map((item, index) => (
+                <div
+                  key={item.question}
+                  className="py-5"
+                  style={{
+                    borderTop: index === 0 ? 'none' : '1px solid var(--border-color)',
+                  }}
+                >
+                  <dt
+                    className="font-body text-[15px] font-semibold mb-2"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {item.question}
+                  </dt>
+                  <dd
+                    className="font-body text-[13px] leading-relaxed m-0"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    <PricingFaqAnswer answer={item.answer} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          {/* Footer CTA */}
+          <div className="text-center">
+            <p className="font-body text-sm mb-4" style={{ color: 'rgba(245,240,232,0.4)' }}>
+              Questions? Reach out and we&rsquo;ll get back to you.
+            </p>
+            <a
+              href="mailto:support@evolvedpros.com?subject=Pricing%20question%20-%20Evolved%20Pros"
+              className="inline-block font-condensed font-bold uppercase tracking-[0.1em] text-[11px] px-5 py-2.5 rounded transition-opacity hover:opacity-80"
+              style={{ color: '#C9A84C', border: '1px solid rgba(201,168,76,0.3)' }}
+            >
+              Contact support
+            </a>
           </div>
         </div>
-
-        {/* Visible FAQ: same PRICING_FAQ source as FAQPage JSON-LD. */}
-        <section id="pricing-faq" className="max-w-3xl mx-auto mb-16">
-          <h2
-            className="font-condensed font-bold uppercase tracking-[0.18em] text-[10px] text-center mb-8"
-            style={{ color: 'var(--text-tertiary)' }}
-          >
-            Questions
-          </h2>
-          <dl className="m-0">
-            {PRICING_FAQ.map((item, index) => (
-              <div
-                key={item.question}
-                className="py-5"
-                style={{
-                  borderTop: index === 0 ? 'none' : '1px solid var(--border-color)',
-                }}
-              >
-                <dt
-                  className="font-body text-[15px] font-semibold mb-2"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {item.question}
-                </dt>
-                <dd
-                  className="font-body text-[13px] leading-relaxed m-0"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  <PricingFaqAnswer answer={item.answer} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        {/* Footer CTA */}
-        <div className="text-center">
-          <p className="font-body text-sm mb-4" style={{ color: 'rgba(245,240,232,0.4)' }}>
-            Questions? Reach out and we&rsquo;ll get back to you.
-          </p>
-          <a
-            href="mailto:support@evolvedpros.com?subject=Pricing%20question%20-%20Evolved%20Pros"
-            className="inline-block font-condensed font-bold uppercase tracking-[0.1em] text-[11px] px-5 py-2.5 rounded transition-opacity hover:opacity-80"
-            style={{ color: '#C9A84C', border: '1px solid rgba(201,168,76,0.3)' }}
-          >
-            Contact support
-          </a>
-        </div>
       </div>
-    </div>
     </>
-  )
+  );
 }

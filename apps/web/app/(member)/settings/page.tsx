@@ -14,7 +14,7 @@ const DEFAULT_PREFS = {
 }
 
 export default async function SettingsPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

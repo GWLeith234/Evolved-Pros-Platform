@@ -4,10 +4,8 @@ import { requireAdminApi, getEngagementLevel, getEngagementScore, getTierMrr } f
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { userId: string } },
-) {
+export async function GET(_request: Request, props: { params: Promise<{ userId: string }> }) {
+  const params = await props.params;
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 

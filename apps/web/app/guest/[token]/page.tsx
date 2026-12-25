@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  params: { token: string }
+  params: Promise<{ token: string }>
 }
 
 const CREAM = '#F5F0E8'
@@ -28,7 +28,8 @@ const dim = (a: number) => `rgba(245,240,232,${a})`
 // validated (signature → existence → expiry) before anything renders. Not in
 // the middleware matcher; /guest is in PUBLIC_ROUTES. Committed to the dark
 // marketing palette, matching /welcome and /pricing.
-export default async function GuestGuidePage({ params }: Props) {
+export default async function GuestGuidePage(props: Props) {
+  const params = await props.params;
   const token = typeof params.token === 'string' ? params.token.trim() : ''
   const resolved = await resolveGuestEngagement(token)
 

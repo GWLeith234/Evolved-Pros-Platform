@@ -5,10 +5,8 @@ import { logAdminAction } from '@/lib/admin/audit'
 
 export const dynamic = 'force-dynamic'
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { userId: string } },
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ userId: string }> }) {
+  const params = await props.params;
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 

@@ -76,7 +76,7 @@ function buildPrompt(kind: PostKind, idea: string): string {
 }
 
 export async function POST(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

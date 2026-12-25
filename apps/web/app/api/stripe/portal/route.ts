@@ -20,7 +20,7 @@ import { getAppUrl } from '@/lib/urls'
 const APP_URL = getAppUrl()
 
 export async function POST() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

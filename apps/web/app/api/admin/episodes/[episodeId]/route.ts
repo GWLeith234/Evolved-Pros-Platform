@@ -6,10 +6,8 @@ import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/admin/helpers'
 import { isPillarSlug } from '@/lib/pillars'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { episodeId: string } }
-) {
+export async function GET(_request: Request, props: { params: Promise<{ episodeId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 
@@ -23,10 +21,8 @@ export async function GET(
   return NextResponse.json(data)
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { episodeId: string } }
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ episodeId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 
@@ -94,10 +90,8 @@ export async function PATCH(
   return NextResponse.json(data)
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { episodeId: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ episodeId: string }> }) {
+  const params = await props.params;
   const auth = await requireAdminApi()
   if (auth instanceof Response) return auth
 

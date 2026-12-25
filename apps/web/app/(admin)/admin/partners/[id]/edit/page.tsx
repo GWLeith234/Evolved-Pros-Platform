@@ -9,8 +9,9 @@ export const dynamic = 'force-dynamic'
 const SURFACES = ['home', 'rail', 'events', 'podcast', 'academy'] as const
 type Surface = typeof SURFACES[number]
 
-export default async function EditPartnerPage({ params }: { params: { id: string } }) {
-  const h = headers()
+export default async function EditPartnerPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const h = await headers()
   if (h.get('Next-Router-Prefetch') === '1') return null
 
   const [{ data: sponsor }, { data: placements }] = await Promise.all([

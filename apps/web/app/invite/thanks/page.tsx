@@ -19,11 +19,12 @@ type ThanksInvite = {
   expires_at: string
 }
 
-export default async function ThanksInvitePage({
-  searchParams,
-}: {
-  searchParams: { token?: string }
-}) {
+export default async function ThanksInvitePage(
+  props: {
+    searchParams: Promise<{ token?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const token = typeof searchParams.token === 'string' ? searchParams.token.trim() : ''
 
   let invite: ThanksInvite | null = null

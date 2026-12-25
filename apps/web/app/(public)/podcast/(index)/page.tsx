@@ -32,7 +32,7 @@ export const metadata: Metadata = publicPageMetadata('/podcast', {
 })
 
 export default async function PublicPodcastIndex() {
-  const supabase = createClient()
+  const supabase = await createClient()
   // Public page: resolve the member (for "watched" progress) but NEVER redirect.
   const profile = await resolveCurrentUser(supabase).catch(() => null)
 

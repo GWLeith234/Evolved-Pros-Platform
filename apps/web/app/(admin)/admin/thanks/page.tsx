@@ -8,7 +8,7 @@ import { ThanksClient, type ThanksInvite, type ThanksNudge, type ThanksPromo } f
 export const dynamic = 'force-dynamic'
 
 export default async function AdminThanksPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') return null
 
   const [codeRes, invitesRes, sendsRes, queueRes] = await Promise.all([

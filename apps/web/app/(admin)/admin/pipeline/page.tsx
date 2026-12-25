@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 type PipelineStage = 'awareness' | 'engaged' | 'upgrade_ready' | 'closed'
 
 export default async function AdminPipelinePage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

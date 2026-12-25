@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export default async function AdminMembersPage() {
   // Short-circuit ONLY on prefetch — regular RSC click navigations also set
   // RSC=1, and returning null on those left the page blank (BUG-1 family).
-  const h = headers()
+  const h = await headers()
   if (h.get('Next-Router-Prefetch') === '1') {
     return null
   }

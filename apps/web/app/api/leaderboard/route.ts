@@ -8,7 +8,7 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 export const revalidate = 300
 
 export async function GET() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const currentUser = await resolveCurrentUser(supabase)
   if (!currentUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

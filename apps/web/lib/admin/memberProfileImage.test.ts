@@ -79,7 +79,7 @@ function patchRaw(body: string) {
       headers: { 'Content-Type': 'application/json' },
       body,
     }),
-    { params: { userId: USER_ID } },
+    { params: Promise.resolve({ userId: USER_ID }) },
   )
 }
 

@@ -7,11 +7,9 @@ import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { moveId: string } },
-) {
-  const supabase = createClient()
+export async function GET(_request: Request, props: { params: Promise<{ moveId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
 
   // resolveCurrentUser applies effectiveTier. canAccessFit applies it
   // again from tier + tier_status so a lapsed VIP cannot sign a token.

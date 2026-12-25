@@ -39,7 +39,7 @@ function pickFeatured(rows: HeroEvent[]): HeroEvent | null {
  * this route to public /live.
  */
 export default async function EventsPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect(loginHrefFor('/events'))
 

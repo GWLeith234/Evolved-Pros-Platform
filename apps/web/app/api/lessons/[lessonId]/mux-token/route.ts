@@ -7,11 +7,9 @@ import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { lessonId: string } },
-) {
-  const supabase = createClient()
+export async function GET(_request: Request, props: { params: Promise<{ lessonId: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
 
   // SPRINT TIER-1: resolveCurrentUser (not auth.getUser) so the tier we gate
   // on is the EFFECTIVE tier — a dead subscription drops the caller to

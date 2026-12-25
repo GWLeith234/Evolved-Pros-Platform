@@ -45,7 +45,7 @@ async function findConversation(senderId: string, otherId: string) {
  * anybody with curl open a conversation with any member.
  */
 async function refuseWithoutNetwork(): Promise<Response | null> {
-  const profile = await resolveCurrentUser(createClient())
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!canAccessNetwork(profile.tier, (profile as unknown as { tier_status?: string | null }).tier_status)) {
     return NextResponse.json(
@@ -65,7 +65,7 @@ export async function GET() {
   // compare auth.uid(), so the session client returns an empty list.
   // Read through the service role, scoped to resolveCurrentUser().id —
   // the same identity POST and the thread route already store.
-  const profile = await resolveCurrentUser(createClient())
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   // Service role bypasses RLS, so this id is interpolated into .or().
   // Reject anything that is not a public.users uuid before that happens.
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
   const refused = await refuseWithoutNetwork()
   if (refused) return refused
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

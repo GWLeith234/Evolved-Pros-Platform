@@ -204,7 +204,7 @@ describe('/profile/me identity', () => {
 
   it('preserves search params on the canonical profile url', async () => {
     await expect(
-      MyProfileRedirectPage({ searchParams: { edit: '1', tab: ['a', 'b'] } }),
+      MyProfileRedirectPage({ searchParams: Promise.resolve({ edit: '1', tab: ['a', 'b'] }) }),
     ).rejects.toThrow(`redirect:/profile/${AUTH_ID}?edit=1&tab=a&tab=b`)
   })
 })
@@ -214,7 +214,7 @@ describe('/profile/[userId] self check', () => {
     state.user = { id: AUTH_ID, email: 'new-session@example.com' }
     state.rows = [row({ email: 'old-member@example.com' })]
 
-    const page = await MemberProfilePage({ params: { userId: AUTH_ID } })
+    const page = await MemberProfilePage({ params: Promise.resolve({ userId: AUTH_ID }) })
     const view = findElement(page, ProfileView)
     expect(view?.props.isSelf).toBe(true)
     expect(state.lookups.some(lookup => lookup.column === 'email')).toBe(false)
@@ -223,7 +223,7 @@ describe('/profile/[userId] self check', () => {
   it('treats the email-fallback profile as self', async () => {
     state.rows = [row({ id: PUBLIC_ID })]
 
-    const page = await MemberProfilePage({ params: { userId: PUBLIC_ID } })
+    const page = await MemberProfilePage({ params: Promise.resolve({ userId: PUBLIC_ID }) })
     const view = findElement(page, ProfileView)
     expect(view?.props.isSelf).toBe(true)
     expect(state.lookups).toContainEqual({ column: 'id', value: AUTH_ID })
@@ -236,7 +236,7 @@ describe('/profile/[userId] self check', () => {
       row({ id: PUBLIC_ID, email: 'member@example.com', display_name: 'Shared' }),
     ]
 
-    const page = await MemberProfilePage({ params: { userId: PUBLIC_ID } })
+    const page = await MemberProfilePage({ params: Promise.resolve({ userId: PUBLIC_ID }) })
     const view = findElement(page, ProfileView)
     expect(view?.props.isSelf).toBe(false)
   })
@@ -246,8 +246,8 @@ describe('/profile/[userId] self check', () => {
     state.rows = [row({ email: null })]
 
     const page = await MemberProfilePage({
-      params: { userId: AUTH_ID },
-      searchParams: { edit: '1' },
+      params: Promise.resolve({ userId: AUTH_ID }),
+      searchParams: Promise.resolve({ edit: '1' }),
     })
     const form = findElement(page, ProfileEditForm)
     expect(form?.props.userEmail).toBe('')
@@ -257,14 +257,14 @@ describe('/profile/[userId] self check', () => {
   it('returns notFound when the viewed profile is missing', async () => {
     state.rows = [row()]
     await expect(
-      MemberProfilePage({ params: { userId: OTHER_ID } }),
+      MemberProfilePage({ params: Promise.resolve({ userId: OTHER_ID }) }),
     ).rejects.toThrow('notFound')
   })
 
   it('returns notFound when the profile lookup errors', async () => {
     state.lookupError = { message: 'users lookup failed' }
     await expect(
-      MemberProfilePage({ params: { userId: AUTH_ID } }),
+      MemberProfilePage({ params: Promise.resolve({ userId: AUTH_ID }) }),
     ).rejects.toThrow('notFound')
   })
 })

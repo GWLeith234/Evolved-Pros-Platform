@@ -34,10 +34,11 @@ import { interleaveAds } from '@/lib/ads/rhythm'
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const ep = await getEpisodeBySlug(params.slug)
   if (!ep) notFound()
   const title = fitDocumentTitle(ep.title, null, ep.slug)
@@ -67,7 +68,8 @@ const IVORY = '#F5F0E8'
 const DIM = 'rgba(245,240,232,0.55)'
 const DIMMER = 'rgba(245,240,232,0.4)'
 
-export default async function PublicEpisodePage({ params }: Props) {
+export default async function PublicEpisodePage(props: Props) {
+  const params = await props.params;
   const ep = await getEpisodeBySlug(params.slug)
   if (!ep) notFound()
 

@@ -11,7 +11,7 @@ import { withoutConquerLocal } from '@/lib/events/nextEvent'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

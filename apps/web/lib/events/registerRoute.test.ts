@@ -199,14 +199,14 @@ const COUNT_SYNC_ERROR = {
 function register() {
   return POST(
     new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'POST' }),
-    { params: { eventId: EVENT_ID } },
+    { params: Promise.resolve({ eventId: EVENT_ID }) },
   )
 }
 
 function unregister() {
   return DELETE(
     new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'DELETE' }),
-    { params: { eventId: EVENT_ID } },
+    { params: Promise.resolve({ eventId: EVENT_ID }) },
   )
 }
 

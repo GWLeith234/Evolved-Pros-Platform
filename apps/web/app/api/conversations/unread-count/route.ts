@@ -12,7 +12,7 @@ const MEMBER_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export async function GET() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   // public.users.id is not the auth uid. No session email means we cannot
   // resolve the drifted row, so this is unauthorized rather than a zero.

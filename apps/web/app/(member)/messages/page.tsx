@@ -9,7 +9,7 @@ import { MessagesUpgradeState } from './MessagesUpgradeState'
 export const dynamic = 'force-dynamic'
 
 export default async function MessagesPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

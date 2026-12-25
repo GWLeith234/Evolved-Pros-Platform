@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   )
   const cookieOptions = authCookieOptions(forwardedHost ?? hostHeader)
 
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
   const allCookies = cookieStore.getAll()
 
   const cookiesToSet: { name: string; value: string; options: Record<string, unknown> }[] = []

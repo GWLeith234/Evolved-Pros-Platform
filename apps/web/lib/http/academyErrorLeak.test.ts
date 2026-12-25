@@ -120,7 +120,7 @@ const cases: Array<{
     message: 'Could not delete that entry.',
     run: () => deleteLedger(
       new Request('http://localhost/api/ledger/entry-1', { method: 'DELETE' }),
-      { params: { id: 'entry-1' } },
+      { params: Promise.resolve({ id: 'entry-1' }) },
     ),
   },
   {
@@ -154,7 +154,7 @@ const cases: Array<{
     message: 'Could not update that commitment.',
     run: () => patchCommitment(
       jsonRequest('http://localhost/api/commitments/c1', 'PATCH', { is_completed: true }),
-      { params: { id: 'c1' } },
+      { params: Promise.resolve({ id: 'c1' }) },
     ),
   },
   {
@@ -176,7 +176,7 @@ const cases: Array<{
     message: 'Not found or not authorised',
     run: () => patchPlan(
       jsonRequest('http://localhost/api/strategic-plans/plan-1', 'PATCH', { content: { title: 'Next' } }),
-      { params: { id: 'plan-1' } },
+      { params: Promise.resolve({ id: 'plan-1' }) },
     ),
   },
   {

@@ -18,7 +18,7 @@ import { readJsonObject, readProfileImageUrl } from '@/lib/onboarding/profilePat
  * (`auth.uid() = id`) for those accounts.
  */
 export async function PATCH(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

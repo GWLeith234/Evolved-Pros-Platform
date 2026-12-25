@@ -27,23 +27,25 @@ interface LoginSearchParams {
  * reads the param; the copy itself lives in lib/auth/loginCopy.ts, which is
  * where LoginForm reads it too, so the tab and the button cannot disagree.
  */
-export function generateMetadata({
-  searchParams,
-}: {
-  searchParams: LoginSearchParams
-}): Metadata {
+export async function generateMetadata(
+  props: {
+    searchParams: Promise<LoginSearchParams>
+  }
+): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   return {
     title: loginCopyFor(searchParams.mode, searchParams.tier).metaTitle,
     robots: LOGIN_DOCUMENT_ROBOTS,
   }
 }
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: LoginSearchParams
-}) {
-  const supabase = createClient()
+export default async function LoginPage(
+  props: {
+    searchParams: Promise<LoginSearchParams>
+  }
+) {
+  const searchParams = await props.searchParams;
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   // Already signed in — honour ?redirect= too, so a member who lands here with
   // a live session (stale 401, back button, shared link) still reaches the page

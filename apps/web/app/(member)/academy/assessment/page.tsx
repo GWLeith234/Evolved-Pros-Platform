@@ -39,7 +39,7 @@ export const dynamic = 'force-dynamic'
  * their upgrade panel). That is the funnel working as intended, not a bug.
  */
 export default async function AssessmentResultsPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 

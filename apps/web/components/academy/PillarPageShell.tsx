@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
+import Link from 'next/link'
 import { PILLAR_CONFIG } from '@/lib/pillar-colors'
 import { hasTierAccess } from '@/lib/tier'
 import { buildUpgradeHref } from '@/lib/academy/gating'
@@ -99,7 +100,7 @@ const PILLAR_QUOTES: Record<number, string> = {
 }
 
 export async function PillarPageShell({ pillarNumber, pillarSlug, showReflection, showAudit, children }: Props) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
@@ -387,7 +388,7 @@ export async function PillarPageShell({ pillarNumber, pillarSlug, showReflection
               </a>
 
               {/* Back link */}
-              <a
+              <Link
                 href="/academy"
                 style={{
                   color: 'var(--text-tertiary)', fontFamily: '"Barlow Condensed", sans-serif',
@@ -396,7 +397,7 @@ export async function PillarPageShell({ pillarNumber, pillarSlug, showReflection
                 }}
               >
                 ← All Pillars
-              </a>
+              </Link>
             </div>
           </section>
         )
@@ -535,7 +536,7 @@ export async function PillarPageShell({ pillarNumber, pillarSlug, showReflection
             <p style={{ color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6, margin: '0 0 36px' }}>
               You&apos;ve finished all lessons in this pillar. On to the next.
             </p>
-            <a
+            <Link
               href="/academy"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '6px',
@@ -546,7 +547,7 @@ export async function PillarPageShell({ pillarNumber, pillarSlug, showReflection
               }}
             >
               Back to Academy →
-            </a>
+            </Link>
           </div>
         </section>
       )}

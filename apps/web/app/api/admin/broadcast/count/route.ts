@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
   const audience = request.nextUrl.searchParams.get('audience') ?? 'all'
 
-  const supabase = createClient()
+  const supabase = await createClient()
   let query = supabase
     .from('users')
     .select('id', { count: 'exact', head: true })

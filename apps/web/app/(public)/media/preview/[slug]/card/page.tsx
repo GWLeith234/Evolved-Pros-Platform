@@ -13,29 +13,31 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 export const fetchCache = 'force-no-store'
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: {
-  params: { slug: string }
-  searchParams: { token?: string | string[] }
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>
+    searchParams: Promise<{ token?: string | string[] }>
+  }
+): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const token = firstSearchParam(searchParams.token) ?? ''
   const allowed = isPreviewSlug(params.slug)
-    && await authorizeMediaPreview('story', params.slug, token)
+    && (await authorizeMediaPreview('story', params.slug, token))
   if (!allowed) notFound()
   const story = await getMediaStoryBySlug(params.slug)
   if (!story) notFound()
   return mediaStorySocialMetadata(story, { robots: PREVIEW_ROBOTS })
 }
 
-export default async function MediaStoryCardPreviewPage({
-  params,
-  searchParams,
-}: {
-  params: { slug: string }
-  searchParams: { token?: string | string[] }
-}) {
+export default async function MediaStoryCardPreviewPage(
+  props: {
+    params: Promise<{ slug: string }>
+    searchParams: Promise<{ token?: string | string[] }>
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   noStore()
   if (!isPreviewSlug(params.slug)) notFound()
   const token = firstSearchParam(searchParams.token) ?? ''

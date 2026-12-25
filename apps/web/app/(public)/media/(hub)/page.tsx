@@ -29,7 +29,7 @@ export const metadata: Metadata = publicPageMetadata('/media', {
 })
 
 export default async function MediaPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   // adminClient, same as sitemap.ts and /media/[pillar]/[slug]. The
   // cookie-scoped request client SSRs an empty list for anonymous

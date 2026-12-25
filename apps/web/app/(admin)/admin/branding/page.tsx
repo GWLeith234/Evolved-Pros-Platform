@@ -5,7 +5,7 @@ import { BrandingPortalClient } from './BrandingPortalClient'
 export const dynamic = 'force-dynamic'
 
 export default async function AdminBrandingPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') {
     return null
   }

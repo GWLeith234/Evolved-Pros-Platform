@@ -8,7 +8,7 @@ import { cookies } from 'next/headers'
 import { POST_ONBOARDING_COOKIE, safePostOnboardingPath } from '@/lib/onboarding/postOnboardingRedirect'
 
 export default async function OnboardingPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
@@ -17,7 +17,7 @@ export default async function OnboardingPage() {
   const profile = await readOnboardingProfile({ id: user.id, email: user.email ?? null })
 
   if (profile?.onboarding_completed === true) {
-    const intended = safePostOnboardingPath(cookies().get(POST_ONBOARDING_COOKIE)?.value)
+    const intended = safePostOnboardingPath((await cookies()).get(POST_ONBOARDING_COOKIE)?.value)
     redirect(intended ?? '/home')
   }
 

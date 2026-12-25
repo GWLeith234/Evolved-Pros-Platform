@@ -11,7 +11,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://platform.evolvedpros
 // invites (email + copy-link fallback), and track redemptions. Admin-only via
 // the (admin) layout guard. Light-mode admin palette (matches sibling pages).
 export default async function AdminFriendsPage() {
-  const h = headers()
+  const h = await headers()
   if (h.get('RSC') === '1' || h.get('Next-Router-Prefetch') === '1') return null
 
   const [codeRes, invitesRes, activeCountRes, suspendedRes] = await Promise.all([

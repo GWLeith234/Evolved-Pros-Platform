@@ -5,12 +5,10 @@ import { adminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { postId: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
   // posts.author_id FKs public.users(id).
-  const profile = await resolveCurrentUser(createClient())
+  const profile = await resolveCurrentUser(await createClient())
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Fetch post to check ownership

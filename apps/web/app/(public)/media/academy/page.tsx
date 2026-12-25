@@ -114,7 +114,7 @@ export default async function MediaAcademyPage() {
   const featured = (lessons as unknown as LessonRow[] | null)?.[0] ?? null
   let signedIn = false
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     signedIn = Boolean(await resolveCurrentUser(supabase))
   } catch {
     signedIn = false

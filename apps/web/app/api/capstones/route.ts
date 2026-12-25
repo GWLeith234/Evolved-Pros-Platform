@@ -28,7 +28,7 @@ type Profile = Database['public']['Tables']['users']['Row']
  * member's own capstone and grants alumni only when all six are in.
  */
 export async function POST(request: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

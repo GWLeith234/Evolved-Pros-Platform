@@ -199,10 +199,10 @@ describe('lesson notes use the public profile id', () => {
   it('returns 401 when there is no signed-in profile', async () => {
     state.authUser = null
     state.profile = null
-    const loaded = await getNotes(new Request('http://localhost/api/lessons/lesson-1/notes'), { params: { lessonId: LESSON_ID } })
+    const loaded = await getNotes(new Request('http://localhost/api/lessons/lesson-1/notes'), { params: Promise.resolve({ lessonId: LESSON_ID }) })
     const saved = await patchNotes(
       jsonRequest('http://localhost/api/lessons/lesson-1/notes', 'PATCH', { notes: 'nope' }),
-      { params: { lessonId: LESSON_ID } },
+      { params: Promise.resolve({ lessonId: LESSON_ID }) },
     )
     expect(loaded.status).toBe(401)
     expect(await loaded.json()).toEqual({ error: 'Unauthorized' })
@@ -212,7 +212,7 @@ describe('lesson notes use the public profile id', () => {
   })
 
   it('reads and saves notes under the public profile id', async () => {
-    const loaded = await getNotes(new Request('http://localhost/api/lessons/lesson-1/notes'), { params: { lessonId: LESSON_ID } })
+    const loaded = await getNotes(new Request('http://localhost/api/lessons/lesson-1/notes'), { params: Promise.resolve({ lessonId: LESSON_ID }) })
     expect(loaded.status).toBe(200)
     expect(await loaded.json()).toEqual({ notes: 'ship it', updatedAt: NOTES_AT })
     expect(state.calls[0]?.filters).toEqual([
@@ -223,7 +223,7 @@ describe('lesson notes use the public profile id', () => {
     state.calls = []
     const saved = await patchNotes(
       jsonRequest('http://localhost/api/lessons/lesson-1/notes', 'PATCH', { notes: 'ship it' }),
-      { params: { lessonId: LESSON_ID } },
+      { params: Promise.resolve({ lessonId: LESSON_ID }) },
     )
     expect(saved.status).toBe(200)
     expect(await saved.json()).toEqual({ notes: 'ship it', updatedAt: NOTES_AT })
@@ -239,10 +239,10 @@ describe('lesson notes use the public profile id', () => {
   it('returns 401 when the profile lookup misses and does not write the auth id', async () => {
     state.authUser = { id: AUTH_ID, email: 'member@example.com' }
     state.profile = null
-    const loaded = await getNotes(new Request('http://localhost/api/lessons/lesson-1/notes'), { params: { lessonId: LESSON_ID } })
+    const loaded = await getNotes(new Request('http://localhost/api/lessons/lesson-1/notes'), { params: Promise.resolve({ lessonId: LESSON_ID }) })
     const saved = await patchNotes(
       jsonRequest('http://localhost/api/lessons/lesson-1/notes', 'PATCH', { notes: 'drift' }),
-      { params: { lessonId: LESSON_ID } },
+      { params: Promise.resolve({ lessonId: LESSON_ID }) },
     )
     expect(loaded.status).toBe(401)
     expect(saved.status).toBe(401)
@@ -263,7 +263,7 @@ describe('post like uses the public profile id', () => {
     state.profile = null
     const res = await postLike(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/like`, 'POST', { reaction_type: 'heart' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized' })
@@ -273,7 +273,7 @@ describe('post like uses the public profile id', () => {
   it('toggles a like under the public profile id', async () => {
     const res = await postLike(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/like`, 'POST', { reaction_type: 'heart' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
@@ -295,7 +295,7 @@ describe('post like uses the public profile id', () => {
     state.profile = null
     const res = await postLike(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/like`, 'POST', { reaction_type: 'heart' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(res.status).toBe(401)
     expect(state.calls).toEqual([])
@@ -315,11 +315,11 @@ describe('post react uses the public profile id', () => {
     state.profile = null
     const saved = await postReact(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/react`, 'POST', { emoji: 'fire' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     const removed = await deleteReact(
       new Request(`http://localhost/api/posts/${POST_ID}/react`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(saved.status).toBe(401)
     expect(removed.status).toBe(401)
@@ -330,7 +330,7 @@ describe('post react uses the public profile id', () => {
   it('saves and removes a reaction under the public profile id', async () => {
     const saved = await postReact(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/react`, 'POST', { emoji: 'fire' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(saved.status).toBe(200)
     expect(await saved.json()).toEqual({
@@ -348,7 +348,7 @@ describe('post react uses the public profile id', () => {
     state.reactionRows = []
     const removed = await deleteReact(
       new Request(`http://localhost/api/posts/${POST_ID}/react`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(removed.status).toBe(200)
     expect(await removed.json()).toEqual({
@@ -368,11 +368,11 @@ describe('post react uses the public profile id', () => {
     state.profile = null
     const saved = await postReact(
       jsonRequest(`http://localhost/api/posts/${POST_ID}/react`, 'POST', { emoji: 'fire' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     const removed = await deleteReact(
       new Request(`http://localhost/api/posts/${POST_ID}/react`, { method: 'DELETE' }),
-      { params: { postId: POST_ID } },
+      { params: Promise.resolve({ postId: POST_ID }) },
     )
     expect(saved.status).toBe(401)
     expect(removed.status).toBe(401)
@@ -394,11 +394,11 @@ describe('event RSVP uses the public profile id', () => {
     state.profile = null
     const saved = await postRsvp(
       new Request(`http://localhost/api/events/${EVENT_ID}/rsvp`, { method: 'POST' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     const removed = await deleteRsvp(
       new Request(`http://localhost/api/events/${EVENT_ID}/rsvp`, { method: 'DELETE' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(saved.status).toBe(401)
     expect(removed.status).toBe(401)
@@ -409,7 +409,7 @@ describe('event RSVP uses the public profile id', () => {
   it('saves and removes an RSVP under the public profile id', async () => {
     const saved = await postRsvp(
       new Request(`http://localhost/api/events/${EVENT_ID}/rsvp`, { method: 'POST' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(saved.status).toBe(200)
     expect(await saved.json()).toEqual({ ok: true, attending_count: 4 })
@@ -419,7 +419,7 @@ describe('event RSVP uses the public profile id', () => {
     state.calls = []
     const removed = await deleteRsvp(
       new Request(`http://localhost/api/events/${EVENT_ID}/rsvp`, { method: 'DELETE' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(removed.status).toBe(200)
     expect(await removed.json()).toEqual({ ok: true, attending_count: 4 })
@@ -436,7 +436,7 @@ describe('event RSVP uses the public profile id', () => {
     state.profile = null
     const saved = await postRsvp(
       new Request(`http://localhost/api/events/${EVENT_ID}/rsvp`, { method: 'POST' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(saved.status).toBe(401)
     expect(state.calls).toEqual([])
@@ -456,11 +456,11 @@ describe('event registration uses the public profile id', () => {
     state.profile = null
     const saved = await postRegister(
       new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'POST' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     const removed = await deleteRegister(
       new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'DELETE' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(saved.status).toBe(401)
     expect(removed.status).toBe(401)
@@ -471,7 +471,7 @@ describe('event registration uses the public profile id', () => {
   it('registers and unregisters under the public profile id', async () => {
     const saved = await postRegister(
       new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'POST' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(saved.status).toBe(200)
     expect(await saved.json()).toEqual({ registered: true, registrationCount: 5 })
@@ -484,7 +484,7 @@ describe('event registration uses the public profile id', () => {
     state.calls = []
     const removed = await deleteRegister(
       new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'DELETE' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(removed.status).toBe(200)
     expect(await removed.json()).toEqual({ registered: false, registrationCount: 5 })
@@ -501,11 +501,11 @@ describe('event registration uses the public profile id', () => {
     state.profile = null
     const saved = await postRegister(
       new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'POST' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     const removed = await deleteRegister(
       new Request(`http://localhost/api/events/${EVENT_ID}/register`, { method: 'DELETE' }),
-      { params: { eventId: EVENT_ID } },
+      { params: Promise.resolve({ eventId: EVENT_ID }) },
     )
     expect(saved.status).toBe(401)
     expect(removed.status).toBe(401)

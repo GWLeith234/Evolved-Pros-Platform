@@ -17,10 +17,8 @@ function isMissingKey(err: unknown): boolean {
   return err instanceof Error && err.message === HERO_KEY_MISSING_MESSAGE
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const check = await requireAdminApi()
   if (check instanceof Response) return check
 

@@ -37,10 +37,8 @@ function readAdminProfileImage(
   return { ok: true, value: read.url }
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { userId: string } },
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ userId: string }> }) {
+  const params = await props.params;
   const guard = await requireAdminApi()
   if (guard instanceof Response) return guard
 

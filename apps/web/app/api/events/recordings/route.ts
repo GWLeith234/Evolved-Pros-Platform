@@ -12,7 +12,7 @@ import { eventCityFromRow, privilegedEventUrls } from '@/lib/events/privilegedUr
 export const revalidate = 300
 
 export async function GET() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

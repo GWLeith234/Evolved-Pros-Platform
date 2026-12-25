@@ -33,9 +33,8 @@ export async function generateStaticParams() {
     .map(s => ({ pillar: s.pillar ? String(s.pillar) : 'general', slug: String(s.slug) }))
 }
 
-export async function generateMetadata(
-  { params }: { params: { pillar: string; slug: string } },
-): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ pillar: string; slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const story = await fetchStory(params.pillar, params.slug)
   if (!story) notFound()
   const path = `/media/${params.pillar}/${params.slug}`
@@ -45,11 +44,12 @@ export async function generateMetadata(
     : meta
 }
 
-export default async function StoryPage({
-  params,
-}: {
-  params: { pillar: string; slug: string }
-}) {
+export default async function StoryPage(
+  props: {
+    params: Promise<{ pillar: string; slug: string }>
+  }
+) {
+  const params = await props.params;
   const story = await fetchStory(params.pillar, params.slug)
   if (!story) return notFound()
 

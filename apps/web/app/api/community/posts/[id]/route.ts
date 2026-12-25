@@ -18,11 +18,9 @@ import { toPermalinkPayload } from '@/lib/community/media'
  * Members only, matching the posts SELECT policy (auth.uid() IS NOT NULL) —
  * the feed is not public even though the media bucket is.
  */
-export async function GET(
-  _request: Request,
-  { params }: { params: { id: string } },
-) {
-  const supabase = createClient()
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) return NextResponse.json({ error: 'You need to be signed in.' }, { status: 401 })
 

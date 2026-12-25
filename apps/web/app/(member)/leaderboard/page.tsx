@@ -46,7 +46,7 @@ function resolveDisplayName(row: LeaderboardRow): string {
 }
 
 function getInitials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?'
+  return name.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
 }
 
 function rankAccent(rank: number): string {
@@ -83,7 +83,7 @@ function tierBadge(tier: 'vip' | 'pro' | null) {
 export default async function LeaderboardPage() {
   // RSC prefetch guard — matches (member)/layout.tsx pattern. Real
   // navigations still re-run the full page; prefetches skip the fetch.
-  const h = headers()
+  const h = await headers()
   if (h.get('Next-Router-Prefetch') === '1') {
     return null
   }
@@ -91,7 +91,7 @@ export default async function LeaderboardPage() {
   // isMe detection via the canonical public.users id resolver (handles
   // legacy accounts where auth.uid() ≠ public.users.id — see
   // lib/auth/resolveCurrentUser.ts).
-  const supabase = createClient()
+  const supabase = await createClient()
   const me = await resolveCurrentUser(supabase)
 
   const { data } = await adminClient

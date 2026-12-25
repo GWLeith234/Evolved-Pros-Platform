@@ -15,7 +15,7 @@ const DEFAULT_PREFS = {
 }
 
 export default async function NotificationPreferencesPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const profile = await resolveCurrentUser(supabase)
   if (!profile) redirect('/login')
 

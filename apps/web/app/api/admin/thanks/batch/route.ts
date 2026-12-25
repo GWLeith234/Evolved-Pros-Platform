@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const guard = await requireAdminApi()
   if (guard instanceof Response) return guard
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user: adminUser },
   } = await supabase.auth.getUser()
