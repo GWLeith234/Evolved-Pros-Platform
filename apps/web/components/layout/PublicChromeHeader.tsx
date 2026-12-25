@@ -37,14 +37,14 @@ export function PublicChromeHeader({
         <Link
           href="/"
           className="inline-flex min-h-11 items-center px-1 font-condensed text-[11px] font-bold uppercase tracking-[0.1em] no-underline sm:px-2"
-          style={{ color: 'var(--paper, #F5F0E8)' }}
+          style={{ color: 'var(--paper)' }}
         >
           Home
         </Link>
         <Link
           href="/media/academy"
           className="inline-flex min-h-11 items-center px-1 font-condensed text-[11px] font-bold uppercase tracking-[0.1em] no-underline sm:px-2"
-          style={{ color: 'var(--paper, #F5F0E8)' }}
+          style={{ color: 'var(--paper)' }}
         >
           Academy
         </Link>
