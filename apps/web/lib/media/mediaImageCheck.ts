@@ -101,7 +101,17 @@ async function readPage(url: string, fetchImpl: typeof fetch): Promise<{ status:
     })
     const html = response.ok ? await response.text() : ''
     return { status: response.status, html }
-  } catch {
+  } catch (err) {
+    const cause = err instanceof Error ? err.cause : undefined
+    const causeCode =
+      cause && typeof cause === 'object' && cause !== null && 'code' in cause
+        ? (cause as { code?: unknown }).code
+        : undefined
+    console.error('[media-image-check] story page fetch failed', {
+      url,
+      message: err instanceof Error ? err.message : String(err),
+      causeCode: causeCode ?? undefined,
+    })
     return { status: 0, html: '' }
   }
 }

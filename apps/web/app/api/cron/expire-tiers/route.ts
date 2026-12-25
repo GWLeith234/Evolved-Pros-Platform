@@ -1,7 +1,8 @@
 /**
- * Daily cron — drop paid members whose period has ended.
+ * Daily cron: drop paid members whose period has ended.
  *
- * Schedule: once per day BEFORE renewal-reminders (see .github/workflows/cron.yml).
+ * Schedule: once per day at 08:00 UTC (see .github/workflows/cron.yml).
+ * renewal-reminders is retired and is no longer scheduled after this job.
  * Protected by CRON_SECRET.
  *
  * Calls public.downgrade_expired_paid_members() (migration 099). That function

@@ -34,7 +34,17 @@ export async function heroImageReachable(
       cache: 'no-store',
       signal: AbortSignal.timeout(HEAD_TIMEOUT_MS),
     })
-  } catch {
+  } catch (err) {
+    const cause = err instanceof Error ? err.cause : undefined
+    const causeCode =
+      cause && typeof cause === 'object' && cause !== null && 'code' in cause
+        ? (cause as { code?: unknown }).code
+        : undefined
+    console.error('[media-image-check] hero HEAD failed', {
+      url,
+      message: err instanceof Error ? err.message : String(err),
+      causeCode: causeCode ?? undefined,
+    })
     return { ok: false, status: 0, error: heroLoadError(0) }
   }
   const contentType = imageMime(response.headers.get('content-type'))

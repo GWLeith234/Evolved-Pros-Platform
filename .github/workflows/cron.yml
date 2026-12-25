@@ -8,18 +8,18 @@ name: Daily Cron Jobs
 
 on:
   schedule:
-    # Expire / renew / events / digest — morning UTC
+    # Expire / events / digest. Morning UTC. renewal-reminders is retired.
     - cron: '0 8 * * *'
-    # #110 member nudges — after the 17:00 UTC evening cutoff (daily no-ops before then)
+    # #110 member nudges, after the 17:00 UTC evening cutoff (daily no-ops before then)
     - cron: '0 17 * * *'
     # Weekly WIG snapshots + check-in bells
     - cron: '15 8 * * 1'
-    # Media hero check — every 30 minutes, one minute off :00 and :30
+    # Media hero check: every 30 minutes, one minute off :00 and :30
     - cron: '1,31 * * * *'
   workflow_dispatch:
     inputs:
       job:
-        description: 'Which job to run (all, expire-tiers, renewal-reminders, event-reminders, daily-digest, member-nudges, goal-snapshots, thanks-nudges, media-image-check)'
+        description: 'Which job to run (all, expire-tiers, event-reminders, daily-digest, member-nudges, goal-snapshots, thanks-nudges, media-image-check)'
         required: false
         default: 'all'
 
@@ -42,34 +42,6 @@ jobs:
             -H "Authorization: Bearer $CRON_SECRET")"
           if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
             echo "HTTP ${status} from /api/cron/expire-tiers"
-            # Trimmed body only. Never print CRON_SECRET or the Authorization header.
-            excerpt="$(head -c 500 body.json 2>/dev/null || true)"
-            if [[ -n "${CRON_SECRET}" && "$excerpt" == *"$CRON_SECRET"* ]]; then
-              echo "(response body omitted because it contains the cron secret)"
-            else
-              printf '%s\n' "$excerpt"
-            fi
-            exit 1
-          fi
-          jq . body.json
-
-  renewal-reminders:
-    runs-on: ubuntu-latest
-    needs: expire-tiers
-    if: >-
-      always() && (
-        (github.event_name == 'schedule' && github.event.schedule == '0 8 * * *') ||
-        (github.event_name == 'workflow_dispatch' && (github.event.inputs.job == 'all' || github.event.inputs.job == 'renewal-reminders'))
-      )
-    steps:
-      - name: Tag contacts approaching expiry
-        shell: bash --noprofile --norc -euo pipefail {0}
-        run: |
-          set -euo pipefail
-          status="$(curl -sS -o body.json -w '%{http_code}' -X GET "$APP_URL/api/cron/renewal-reminders" \
-            -H "Authorization: Bearer $CRON_SECRET")"
-          if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
-            echo "HTTP ${status} from /api/cron/renewal-reminders"
             # Trimmed body only. Never print CRON_SECRET or the Authorization header.
             excerpt="$(head -c 500 body.json 2>/dev/null || true)"
             if [[ -n "${CRON_SECRET}" && "$excerpt" == *"$CRON_SECRET"* ]]; then

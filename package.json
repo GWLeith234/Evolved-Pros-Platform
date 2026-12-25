@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
+    "test": "pnpm --filter web test",
     "lint": "turbo run lint",
     "type-check": "turbo run type-check",
     "backfill:lesson-thumbnails": "ts-node --project tsconfig.scripts.json scripts/backfill-lesson-thumbnails.ts",
