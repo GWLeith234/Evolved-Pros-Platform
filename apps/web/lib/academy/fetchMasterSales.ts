@@ -12,9 +12,12 @@ import {
   parseLessonSlug,
   parseModuleSlug,
   type MssCatalogLesson,
+  type MssLessonView,
 } from '@/lib/academy/masterSalesSeries'
 import { asKeyTakeaways } from '@/lib/academy/takeaways'
 import { asPlaybook, type MssPlaybookStep } from '@/lib/academy/masterSalesSeries'
+
+export type { MssLessonView }
 
 export interface MssCourseRow {
   id: string
@@ -41,20 +44,6 @@ export interface MssLessonRow {
   evolved_update: string | null
   worksheet_path: string | null
   key_takeaways: unknown
-}
-
-export interface MssLessonView {
-  id: string
-  slug: string
-  title: string
-  moduleNumber: number
-  moduleSlug: string
-  lessonNumber: number
-  durationSeconds: number | null
-  requiredTier: string
-  isLocked: boolean
-  completedAt: string | null
-  href: string
 }
 
 function moduleSlugFor(n: number | null | undefined): string {

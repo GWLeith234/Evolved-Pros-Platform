@@ -23,14 +23,15 @@ type IabAdvertisementSlotProps = IabImageAdProps & {
 }
 
 /**
- * Clickable IAB still — the uploaded PNG is the entire unit.
+ * Clickable IAB still. The uploaded PNG is the entire unit.
  * No PARTNER chip, no sponsor_name reprint, no LEARN MORE, no 1:1 crop.
- * Destination is the stored click_url / link_url (never rewritten).
+ * Destination is the stored click_url / link_url, except /media Academy
+ * 728x90 house ads that still point at /academy rewrite to /media/academy.
  */
 export function IabImageAd({ ad, locationId, className, style }: IabImageAdProps) {
   const { w, h, slot } = iabSlotPx(ad)
-  const href = iabClickHref(ad)
   const house = isAcademyAd(ad)
+  const href = iabClickHref(ad, { locationId, isHouse: house })
   const alt = ad.sponsor_name?.trim() || ad.headline?.trim() || 'Advertisement'
   const ref = useRef<HTMLAnchorElement | HTMLDivElement>(null)
   const impressed = useRef(false)

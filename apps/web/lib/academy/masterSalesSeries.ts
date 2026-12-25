@@ -277,6 +277,62 @@ export function formatLessonDuration(seconds: number | null | undefined): string
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
+export function mssCatalogTotalSeconds(
+  lessons: ReadonlyArray<{ durationSeconds?: number | null; duration_seconds?: number | null }> = MSS_CATALOG,
+): number {
+  return lessons.reduce((sum, lesson) => {
+    const value = lesson.durationSeconds ?? lesson.duration_seconds ?? 0
+    return sum + (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0)
+  }, 0)
+}
+
+/** Course chip copy, for example `13h 10m Total`. */
+export function formatCourseDuration(totalSeconds: number): string {
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return '0m Total'
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  if (hours <= 0) return `${minutes}m Total`
+  return `${hours}h ${minutes}m Total`
+}
+
+export function mssLessonPad(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
+export function mssHasPaidSeriesAccess(
+  effective: 'community' | 'vip' | 'pro' | null | undefined,
+): boolean {
+  return effective === 'vip' || effective === 'pro'
+}
+
+export interface MssContinueTarget {
+  href: string
+  lessonNumber: number
+  title: string
+  started: boolean
+}
+
+export function mssContinueTarget(
+  lessons: ReadonlyArray<{
+    href: string
+    lessonNumber: number
+    title: string
+    isLocked: boolean
+    completedAt: string | null
+  }>,
+): MssContinueTarget | null {
+  const open = lessons.filter(lesson => !lesson.isLocked)
+  if (open.length === 0) return null
+  const started = lessons.some(lesson => !!lesson.completedAt)
+  const next = open.find(lesson => !lesson.completedAt) ?? open[0]
+  return {
+    href: next.href,
+    lessonNumber: next.lessonNumber,
+    title: next.title,
+    started,
+  }
+}
+
 export function draftDescription(title: string, moduleName: string): string {
   return `Draft notes for ${title}, part of ${moduleName}. Full audio lands after launch approval.`
 }
@@ -317,6 +373,20 @@ export function draftEvolvedUpdate(title: string): string {
 export interface MssPlaybookStep {
   title: string
   body: string
+}
+
+export interface MssLessonView {
+  id: string
+  slug: string
+  title: string
+  moduleNumber: number
+  moduleSlug: string
+  lessonNumber: number
+  durationSeconds: number | null
+  requiredTier: string
+  isLocked: boolean
+  completedAt: string | null
+  href: string
 }
 
 export function asPlaybook(value: unknown): MssPlaybookStep[] | null {

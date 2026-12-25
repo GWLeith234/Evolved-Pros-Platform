@@ -1,8 +1,10 @@
 /**
- * House / Academy self-promo ads — destination lock, IAB slot, GA4 params.
+ * House / Academy self-promo ads: destination lock, IAB slot, GA4 params.
  *
  * Locked destination is /pricing (never /join, /academy, /membership).
- * Events reuse the existing gtag property (G-LLQZZBWWKS) — no second GA4 ID.
+ * Public /media 728x90 Academy house ads rewrite a stored /academy href to
+ * /media/academy so signed-out visitors skip the login wall.
+ * Events reuse the existing gtag property (G-LLQZZBWWKS). No second GA4 ID.
  */
 
 export const HOUSE_AD_SLOTS = ['300x250', '728x90', '300x600'] as const
@@ -96,6 +98,52 @@ export function houseAdEventParams(
     promotion_name: HOUSE_PROMOTION_NAME,
     location_id: opts.locationId,
   }
+}
+
+/** Public Academy catalog. Signed-out visitors must not land on /academy. */
+export const PUBLIC_MEDIA_ACADEMY_HREF = '/media/academy' as const
+
+function academyPathname(href: string): string {
+  try {
+    const url = href.startsWith('http://') || href.startsWith('https://')
+      ? new URL(href)
+      : new URL(href, 'https://www.evolvedpros.com')
+    return url.pathname.replace(/\/+$/, '') || '/'
+  } catch {
+    return href.split('?')[0]?.replace(/\/+$/, '') || href
+  }
+}
+
+/** True when a stored house destination is the member Academy login wall. */
+export function isAcademyLoginWallHref(href: string | null | undefined): boolean {
+  if (!href || !href.trim() || href === '#') return false
+  return academyPathname(href.trim()) === '/academy'
+}
+
+export function isMediaAdLocation(locationId: string | null | undefined): boolean {
+  return (locationId ?? '').toLowerCase().startsWith('media')
+}
+
+/**
+ * /media 728x90 Academy house ads send public visitors to the public catalog.
+ * Other house slots keep their existing destination rules.
+ */
+export function publicMediaAcademyHouseAdHref(opts: {
+  isHouse: boolean
+  slot: HouseAdSlot | string | null | undefined
+  locationId: string | null | undefined
+  storedHref: string | null
+}): string | null {
+  const slot = isHouseAdSlot(opts.slot) ? opts.slot : null
+  if (
+    opts.isHouse &&
+    slot === '728x90' &&
+    isMediaAdLocation(opts.locationId) &&
+    (!opts.storedHref || isAcademyLoginWallHref(opts.storedHref))
+  ) {
+    return PUBLIC_MEDIA_ACADEMY_HREF
+  }
+  return opts.storedHref
 }
 
 /** Destination for a served unit: house ads always /pricing + UTMs. */

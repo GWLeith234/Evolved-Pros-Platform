@@ -3,7 +3,7 @@
  *
  * Tonight's platform_ads Image rows (title "Ad", headline/cta/body NULL)
  * ARE the creative. They must render as a clickable image at 300×250 /
- * 728×90 / 300×600 — no Partner chrome, no duplicate name, no extra CTA,
+ * 728×90 / 300×600. No Partner chrome, no duplicate name, no extra CTA,
  * no 1:1 crop. Partner / Academy / premium cards stay for units that
  * carry copy (headline, CTA, body).
  */
@@ -12,6 +12,7 @@ import {
   HOUSE_AD_SLOTS,
   IAB_ZONE_TO_SLOT,
   inferHouseAdSlot,
+  publicMediaAcademyHouseAdHref,
   type HouseAdIdentity,
   type HouseAdSlot,
 } from './house'
@@ -45,7 +46,7 @@ function blank(value: string | null | undefined): boolean {
 /**
  * Full-creative Image still: the PNG is the ad.
  * Image-typed / IAB-zoned rows stay stills even if leftover headline/CTA
- * is on the row — wrapping those in Partner chrome (duplicate name +
+ * is on the row. Wrapping those in Partner chrome (duplicate name +
  * LEARN MORE) is the Academy bug. Copy-only / native units stay cards.
  */
 export function isIabImageStill(ad: IabAdIdentity): boolean {
@@ -89,9 +90,19 @@ export function isLeaderboardStill(ad: IabAdIdentity): boolean {
   return resolveIabZone(ad) === 'C'
 }
 
-/** Stored destination only — never rewrite house stills to /pricing. */
-export function iabClickHref(ad: IabAdIdentity): string | null {
-  return [ad.click_url, ad.link_url].find(u => typeof u === 'string' && u.trim() && u !== '#') ?? null
+/** Stored destination only. Media Academy 728x90 house ads may rewrite /academy. */
+export function iabClickHref(
+  ad: IabAdIdentity,
+  opts?: { locationId?: string | null; isHouse?: boolean },
+): string | null {
+  const stored = [ad.click_url, ad.link_url].find(u => typeof u === 'string' && u.trim() && u !== '#') ?? null
+  if (!opts?.locationId) return stored
+  return publicMediaAcademyHouseAdHref({
+    isHouse: opts.isHouse === true,
+    slot: inferHouseAdSlot(ad),
+    locationId: opts.locationId,
+    storedHref: stored,
+  })
 }
 
 /**
@@ -114,7 +125,7 @@ export function isAdScheduleLive(ad: IabAdIdentity, now = Date.now()): boolean {
 
 /**
  * Cancelled book / presale units. Do not serve until a real /evolved
- * preorder exists — even if is_active is still true in SQL.
+ * preorder exists, even if is_active is still true in SQL.
  */
 export function isBlockedLegacyAd(ad: IabAdIdentity): boolean {
   const hay = [
@@ -141,7 +152,7 @@ export function isBlockedLegacyAd(ad: IabAdIdentity): boolean {
   if (hay.includes('book-300') || hay.includes('evolved%20book') || hay.includes('evolved book cover')) return true
   const name = `${ad.sponsor_name ?? ''} ${ad.tool_name ?? ''}`.toLowerCase()
   if (name.includes('george leith') && (name.includes('evolved') || hay.includes('book'))) return true
-  // Sequential hex joke seeds — never live platform_ads UUIDs.
+  // Sequential hex joke seeds. Never live platform_ads UUIDs.
   if (ad.id && /^(a1b2|b2c3|d4e5)[0-9a-f]{4}-/.test(ad.id)) return true
   const img = ad.image_url ?? ''
   if (img.includes('/sponsors/') && img.includes('adcellerant') && img.includes('logo-white') && img.endsWith('.png')) {
@@ -179,7 +190,7 @@ function placementTokens(ad: IabAdIdentity): string[] {
     .filter(Boolean)
 }
 
-/** `placements: [platform]` is a wildcard — including Media (Media checkbox unchecked). */
+/** `placements: [platform]` is a wildcard, including Media (Media checkbox unchecked). */
 export function adMatchesSurface(ad: IabAdIdentity, surface: string): boolean {
   const wanted = SURFACE_ALIASES[surface.toLowerCase()] ?? [surface.toLowerCase(), 'platform', 'all']
   const bags = placementTokens(ad)

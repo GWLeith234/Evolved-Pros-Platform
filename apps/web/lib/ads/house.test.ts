@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest'
 import {
   HOUSE_AD_SLOTS,
   HOUSE_PROMOTION_NAME,
+  PUBLIC_MEDIA_ACADEMY_HREF,
   houseAdEventParams,
   houseAdHref,
   inferHouseAdSlot,
+  isAcademyLoginWallHref,
   isHouseAdSlot,
+  publicMediaAcademyHouseAdHref,
   resolveServedAdHref,
 } from './house'
+import { iabClickHref } from './iab'
 
 describe('houseAdHref', () => {
   it.each(HOUSE_AD_SLOTS)('locks %s to /pricing with house UTMs', slot => {
@@ -87,5 +91,61 @@ describe('resolveServedAdHref', () => {
     expect(
       resolveServedAdHref({ click_url: 'https://www.adcellerant.com/' }, false),
     ).toBe('https://www.adcellerant.com/')
+  })
+})
+
+describe('public media Academy 728x90 house ad', () => {
+  it('sends signed-out /media visitors to /media/academy instead of /academy', () => {
+    expect(PUBLIC_MEDIA_ACADEMY_HREF).toBe('/media/academy')
+    expect(isAcademyLoginWallHref('/academy')).toBe(true)
+    expect(isAcademyLoginWallHref('https://www.evolvedpros.com/academy')).toBe(true)
+    expect(
+      publicMediaAcademyHouseAdHref({
+        isHouse: true,
+        slot: '728x90',
+        locationId: 'media-leaderboard',
+        storedHref: '/academy',
+      }),
+    ).toBe('/media/academy')
+    expect(
+      iabClickHref(
+        {
+          image_url: '/ads/academy-728x90.png',
+          click_url: '/academy',
+          zone: 'C',
+          sponsor_name: 'Evolved Pros Academy',
+        },
+        { locationId: 'media-leaderboard', isHouse: true },
+      ),
+    ).toBe('/media/academy')
+  })
+
+  it('does not rewrite partner 728x90 units or non-media Academy slots', () => {
+    expect(
+      publicMediaAcademyHouseAdHref({
+        isHouse: false,
+        slot: '728x90',
+        locationId: 'media-leaderboard',
+        storedHref: 'https://www.adcellerant.com/',
+      }),
+    ).toBe('https://www.adcellerant.com/')
+    expect(
+      publicMediaAcademyHouseAdHref({
+        isHouse: true,
+        slot: '300x250',
+        locationId: 'media-home-rect-featured',
+        storedHref: '/academy',
+      }),
+    ).toBe('/academy')
+    expect(
+      iabClickHref(
+        {
+          image_url: '/ads/academy-728x90.png',
+          click_url: '/academy',
+          zone: 'C',
+        },
+        { locationId: 'academy', isHouse: true },
+      ),
+    ).toBe('/academy')
   })
 })
