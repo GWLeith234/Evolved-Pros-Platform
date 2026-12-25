@@ -716,20 +716,19 @@ html.light-mode .ep-topnav a[href="/media"] {
 * { box-sizing: border-box; }
 
 /* ── Global document scroll (public pages, login, LIVE, etc.) ────────────
-   Explicit overflow-y: auto so overflow-x: hidden does not trap vertical
-   scroll (CSS: non-visible overflow-x can force overflow-y to auto/clip). */
+   overflow-x: clip stops sideways scroll without turning html/body into a
+   scroll container. hidden plus overflow-y: auto did that, and it kept
+   position:sticky on the public nav from pinning to the viewport. */
 html {
   height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 body {
   min-height: 100%;
   margin: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
   -webkit-tap-highlight-color: rgba(201, 48, 42, 0.12);
 }
 button,
@@ -4794,7 +4793,7 @@ html.light-mode .ep-media-share-btn--ghost {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .ep-global-nav-inner {
   max-width: 1280px;

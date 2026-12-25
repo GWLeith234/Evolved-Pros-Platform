@@ -98,6 +98,8 @@ describe('global nav on the public sections', () => {
     expect(css).toMatch(/\.ep-global-nav \{[\s\S]*position: sticky;/)
     expect(css).toMatch(/\.ep-global-nav \{[\s\S]*top: 0;/)
     expect(css).toMatch(/\.ep-global-nav \{[\s\S]*z-index: 40;/)
+    expect(css).toMatch(/html \{[\s\S]*overflow-x: clip;/)
+    expect(css).toMatch(/body \{[\s\S]*overflow-x: clip;/)
     expect(css).toMatch(/\.ep-global-nav-list \{[\s\S]*flex: 1 1 auto;/)
     expect(css).toMatch(/\.ep-global-nav-logo \{[\s\S]*z-index: 2;/)
   })
