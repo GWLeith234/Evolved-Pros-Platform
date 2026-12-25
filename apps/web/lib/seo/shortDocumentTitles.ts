@@ -27,7 +27,12 @@ export const SHORT_DOCUMENT_TITLES: Readonly<Record<string, string>> = {
   'prove-last-slice-google-search-spend':
     "Prove the Last 10-20% of Your Client's Google Spend",
   'evolved-pros-podcast-ep-010-juan-fernandez':
-    'Evolving the MSP Channel with Juan Fernandez',
+    'Juan Fernandez: From Managed to Modern',
+  // Stored H1 is "Evolved Pros Pilot Episode", which already fits with the
+  // brand suffix. This row replaces that document title. At 52 characters
+  // the suffix does not fit, so the rendered title is this string alone.
+  'evolved-pros-pilot-episode':
+    'Evolved Pros Podcast Pilot Episode with George Leith',
   'seeing-around-corners-gib-olander':
     'Seeing Around Corners: Product Vision with Gib Olander',
   'trust-credibility-cold-calling-jim-thompson':
@@ -84,10 +89,15 @@ export const SHORT_DOCUMENT_TITLES: Readonly<Record<string, string>> = {
     "Sales Quota: What It Is, How It's Set, When Unrealistic",
   'sales-burnout-recover-without-quitting':
     'Sales Burnout: Signs, Causes, and How to Recover',
+  // Headline cuts on a word boundary. This SERP title stays distinct from the H1.
   'lush-owned-audience-no-paid-social':
-    'Lush Quit Paid Social and Kept Growing: Owned Audience Play',
+    'Lush Quit Social Media and Kept Growing: Owned Audience Play',
   'what-ai-agents-actually-automate':
     'Google Business Home AI Agent: What It Automates & What Not',
   'ai-overviews-80-percent-chatgpt-traffic-plan':
     'AI Overviews on 80% of Searches: Plan for Google + ChatGPT',
+  // Headline already cuts on a word boundary. This SERP title leads with
+  // the query terms and stays distinct from the H1.
+  'google-ads-ai-review-summaries-owner':
+    "Google Ads Review Summaries: AI Text You Can't Edit",
 }
