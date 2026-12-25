@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { clientSafeError } from '@/lib/http/clientError'
 import { isMissingSingleRow } from '@/lib/http/missingRow'
 
@@ -10,8 +11,8 @@ import { isMissingSingleRow } from '@/lib/http/missingRow'
 export async function PATCH(_request: Request, props: { params: Promise<{ pairId: string }> }) {
   const params = await props.params;
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(supabase)
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { data: pair, error: fetchErr } = await adminClient
     .from('accountability_pairs')
@@ -28,8 +29,9 @@ export async function PATCH(_request: Request, props: { params: Promise<{ pairId
   if (!pair) return NextResponse.json({ error: 'Pair not found' }, { status: 404 })
 
   const p = pair as Record<string, unknown>
-  // Both the inviter and the partner may cancel/end the relationship
-  if (p.user_id !== user.id && p.partner_id !== user.id) {
+  // Both the inviter and the partner may cancel/end the relationship.
+  // Compare public.users.id, not the auth uid.
+  if (p.user_id !== profile.id && p.partner_id !== profile.id) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 

@@ -3,14 +3,15 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { clientSafeError } from '@/lib/http/clientError'
 import { isMissingSingleRow } from '@/lib/http/missingRow'
 
 export async function PATCH(_request: Request, props: { params: Promise<{ pairId: string }> }) {
   const params = await props.params;
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(supabase)
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { data: pair, error: fetchErr } = await adminClient
     .from('accountability_pairs')
@@ -26,8 +27,9 @@ export async function PATCH(_request: Request, props: { params: Promise<{ pairId
   }
   if (!pair) return NextResponse.json({ error: 'Pair not found' }, { status: 404 })
 
-  // Only the invited person (partner_id) can accept
-  if ((pair as Record<string, unknown>).partner_id !== user.id) {
+  // Only the invited person (partner_id) can accept.
+  // Compare public.users.id, not the auth uid.
+  if ((pair as Record<string, unknown>).partner_id !== profile.id) {
     return NextResponse.json({ error: 'Only the invited member can accept' }, { status: 403 })
   }
 
