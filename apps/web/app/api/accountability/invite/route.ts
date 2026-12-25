@@ -3,13 +3,14 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { adminClient } from '@/lib/supabase/admin'
+import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { createNotification } from '@/lib/notifications/create'
 import { clientSafeError } from '@/lib/http/clientError'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const profile = await resolveCurrentUser(supabase)
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let body: Record<string, unknown>
   try { body = await request.json() } catch {
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
 
   if (!partnerEmail) return NextResponse.json({ error: 'partner_email is required' }, { status: 422 })
   if (!courseId)     return NextResponse.json({ error: 'course_id is required' },     { status: 422 })
-  if (partnerEmail === user.email?.toLowerCase()) {
+  if (partnerEmail === profile.email?.toLowerCase()) {
     return NextResponse.json({ error: 'You cannot invite yourself' }, { status: 422 })
   }
 
@@ -41,12 +42,16 @@ export async function POST(request: Request) {
   if (!partner) {
     return NextResponse.json({ error: 'No member found with that email address' }, { status: 404 })
   }
+  if (partner.id === profile.id) {
+    return NextResponse.json({ error: 'You cannot invite yourself' }, { status: 422 })
+  }
 
-  // Check for existing active/pending pair between these two users
+  // Check for existing active/pending pair between these two users.
+  // Key on public.users.id (resolveCurrentUser), not the auth uid.
   const { data: existing, error: existingErr } = await adminClient
     .from('accountability_pairs')
     .select('id, status')
-    .or(`and(user_id.eq.${user.id},partner_id.eq.${partner.id}),and(user_id.eq.${partner.id},partner_id.eq.${user.id})`)
+    .or(`and(user_id.eq.${profile.id},partner_id.eq.${partner.id}),and(user_id.eq.${partner.id},partner_id.eq.${profile.id})`)
     .in('status', ['active', 'pending'])
     .maybeSingle()
 
@@ -65,7 +70,7 @@ export async function POST(request: Request) {
   const { data: pair, error: pairErr } = await adminClient
     .from('accountability_pairs')
     .insert({
-      user_id:    user.id,
+      user_id:    profile.id,
       partner_id: partner.id,
       course_id:  courseId,
       status:     'pending',
@@ -81,9 +86,9 @@ export async function POST(request: Request) {
   }
 
   // Notify the partner
-  const inviterName = user.user_metadata?.full_name
-    ?? user.user_metadata?.display_name
-    ?? user.email
+  const inviterName = profile.full_name
+    ?? profile.display_name
+    ?? profile.email
     ?? 'A member'
 
   // accountability_invite is not in the notifications.type CHECK — it never

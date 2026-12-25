@@ -185,7 +185,7 @@ describe('member routes hide leftover provider error text', () => {
   it('PATCH /api/accountability/[pairId] hides an update error', async () => {
     queue(
       'accountability_pairs',
-      { data: { id: 'pair-1', user_id: 'auth-1', partner_id: 'auth-2', status: 'pending' }, error: null },
+      { data: { id: 'pair-1', user_id: 'user-1', partner_id: 'user-2', status: 'pending' }, error: null },
       { data: null, error: LEAK },
     )
     const res = await patchPair(
@@ -201,7 +201,7 @@ describe('member routes hide leftover provider error text', () => {
   it('PATCH /api/accountability/[pairId]/accept hides an update error', async () => {
     queue(
       'accountability_pairs',
-      { data: { id: 'pair-1', user_id: 'auth-2', partner_id: 'auth-1', status: 'pending' }, error: null },
+      { data: { id: 'pair-1', user_id: 'user-2', partner_id: 'user-1', status: 'pending' }, error: null },
       { data: null, error: LEAK },
     )
     const res = await acceptPair(
@@ -281,6 +281,7 @@ describe('member routes hide leftover provider error text', () => {
 
   it('POST /api/accountability/invite stays 401 without a session', async () => {
     state.user = null
+    state.profile = null
     const res = await postInvite(jsonRequest('http://localhost/api/accountability/invite', 'POST', {
       partner_email: 'pat@example.com',
       course_id: 'course-1',
