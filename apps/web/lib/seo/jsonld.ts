@@ -2,7 +2,7 @@
  * Public JSON-LD builders. Podcast routes keep their inline schemas.
  * Article pages build Article via articleJsonLd and keep BreadcrumbList
  * inline in MediaStoryDocument. Home ships WebSite + Organization;
- * /pricing ships the membership Product / Offer catalog plus a FAQPage
+ * /pricing ships the membership Service / Offer catalog plus a FAQPage
  * built from PRICING_FAQ; /live ships a WebPage plus a keynote/speaking
  * Service with no price; /fit ships one
  * VIP Product / Offer. Media listing pages use mediaCollectionJsonLd.ts
@@ -206,23 +206,24 @@ function membershipOffer(name: string, price: string, billingDuration: 'P1M' | '
   }
 }
 
-function membershipProduct(
+function membershipService(
   name: string,
   description: string,
   offers: ReturnType<typeof membershipOffer> | ReturnType<typeof membershipOffer>[],
 ) {
   return {
-    '@type': 'Product',
+    '@type': 'Service',
+    serviceType: 'Membership',
     name,
     description,
-    brand: { '@type': 'Brand', name: SITE_NAME },
+    provider: homeOrganizationJsonLd(),
     url: PRICING_URL,
     offers,
   }
 }
 
 /**
- * WebPage + Product / Offer catalog for `/pricing`.
+ * WebPage + Service / Offer catalog for `/pricing`.
  *
  * Amounts come from the TIERS constants, so this cannot drift from the page:
  * Community Free / $0, VIP $99 /month, The Evolved Pros 99 $849 /month.
@@ -262,14 +263,14 @@ export function pricingJsonLd() {
         {
           '@type': 'ListItem',
           position: 1,
-          item: membershipProduct('Community', '$0 USD', [
+          item: membershipService('Community', '$0 USD', [
             membershipOffer('Community', String(TIERS.community.monthly), 'P1M'),
           ]),
         },
         {
           '@type': 'ListItem',
           position: 2,
-          item: membershipProduct('VIP', `$${TIERS.vip.monthly} USD/mo`, [
+          item: membershipService('VIP', `$${TIERS.vip.monthly} USD/mo`, [
             membershipOffer('VIP', String(TIERS.vip.monthly), 'P1M'),
             ...annualOffers('VIP', TIERS.vip.annual),
           ]),
@@ -277,7 +278,7 @@ export function pricingJsonLd() {
         {
           '@type': 'ListItem',
           position: 3,
-          item: membershipProduct(
+          item: membershipService(
             TIER_DISPLAY_NAMES.professional,
             `$${TIERS.professional.monthly} USD/mo`,
             [

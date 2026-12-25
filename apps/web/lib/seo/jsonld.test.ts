@@ -260,9 +260,10 @@ describe('fit JSON-LD', () => {
 })
 
 describe('pricing JSON-LD', () => {
-  it('ships Product/Offer money schema with live $99 / $849 monthly prices as strings', () => {
+  it('ships Service/Offer money schema with live $0 / $99 / $849 monthly prices as strings', () => {
     const schema = pricingJsonLd()
     const publisher = homeOrganizationJsonLd()
+    const communityMonthly = String(TIERS.community.monthly)
     const vipMonthly = String(TIERS.vip.monthly)
     const proMonthly = String(TIERS.professional.monthly)
 
@@ -278,16 +279,19 @@ describe('pricing JSON-LD', () => {
     expect(schema.publisher).toEqual(publisher)
     expect(schema.mainEntity['@type']).toBe('ItemList')
 
-    const products = schema.mainEntity.itemListElement.map((entry) => entry.item)
-    expect(products.every((item) => item['@type'] === 'Product')).toBe(true)
-    expect(products.map((item) => item.name)).toEqual([
+    const services = schema.mainEntity.itemListElement.map((entry) => entry.item)
+    expect(services.every((item) => item['@type'] === 'Service')).toBe(true)
+    expect(services.every((item) => item.serviceType === 'Membership')).toBe(true)
+    expect(services.every((item) => item.provider)).toBe(true)
+    expect(services.every((item) => JSON.stringify(item.provider) === JSON.stringify(publisher))).toBe(true)
+    expect(services.map((item) => item.name)).toEqual([
       'Community',
       'VIP',
       'The Evolved Pros 99',
     ])
 
-    // membershipProduct types offers as Offer | Offer[] — flatten either shape.
-    const offers = products.flatMap((item) =>
+    // membershipService types offers as Offer | Offer[] — flatten either shape.
+    const offers = services.flatMap((item) =>
       Array.isArray(item.offers) ? item.offers : [item.offers],
     )
     expect(offers.length).toBeGreaterThan(0)
@@ -295,15 +299,22 @@ describe('pricing JSON-LD', () => {
     expect(offers.every((offer) => offer.priceCurrency === 'USD')).toBe(true)
     expect(offers.map((offer) => offer.price)).toEqual(
       expect.arrayContaining([
-        String(TIERS.community.monthly),
+        communityMonthly,
         vipMonthly,
         proMonthly,
       ]),
     )
+    expect(typeof communityMonthly).toBe('string')
     expect(typeof vipMonthly).toBe('string')
     expect(typeof proMonthly).toBe('string')
+    expect(communityMonthly).toBe('0')
     expect(vipMonthly).toBe('99')
     expect(proMonthly).toBe('849')
+    expect(offers.map((offer) => ({ name: offer.name, price: offer.price, priceCurrency: offer.priceCurrency }))).toEqual([
+      { name: 'Community', price: '0', priceCurrency: 'USD' },
+      { name: 'VIP', price: '99', priceCurrency: 'USD' },
+      { name: 'The Evolved Pros 99', price: '849', priceCurrency: 'USD' },
+    ])
 
     // SPRINT K — annual is undecided, so NO annual Offer may be published.
     // This block used to emit $490 and $2,490 as structured data, which is how
@@ -314,19 +325,28 @@ describe('pricing JSON-LD', () => {
     expect(offers).toHaveLength(3)
 
     const blob = JSON.stringify(schema)
-    expect(blob).toContain('Product')
+    expect(blob).toContain('Service')
+    expect(blob).toContain('Membership')
     expect(blob).toContain('Offer')
+    expect(blob).toContain(`"${communityMonthly}"`)
     expect(blob).toContain(`"${vipMonthly}"`)
     expect(blob).toContain(`"${proMonthly}"`)
+    expect(blob).toContain('$0 USD')
     expect(blob).toContain('$99 USD/mo')
     expect(blob).toContain('$849 USD/mo')
     // No trace of the retired ladder in the indexed blob.
     expect(blob).not.toContain('$49 /month')
     expect(blob).not.toContain('$249 /month')
     expect(blob).not.toContain('Professional')
+    expect(blob).not.toContain('"@type":"Product"')
     expect(blob).toContain('Evolved Pros')
     expect(blob).not.toContain('Evolved Media')
     expect(blob).not.toMatch(/Keynotes/)
+
+    const faq = pricingFaqJsonLd()
+    expect(faq['@type']).toBe('FAQPage')
+    expect(faq.mainEntity).toHaveLength(5)
+    expect(JSON.stringify(faq)).toContain('FAQPage')
   })
 })
 
