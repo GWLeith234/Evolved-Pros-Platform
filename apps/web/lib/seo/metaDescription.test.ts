@@ -249,7 +249,7 @@ describe('home and pricing snippets', () => {
     )
 
     const page = readFileSync(resolve(here, '../../app/(public)/pricing/page.tsx'), 'utf8')
-    expect(page).toContain("title: 'Pricing | Evolved Pros'")
+    expect(page).toContain("title: 'Pricing: Community, VIP & Evolved Pros 99 | Evolved Pros'")
     expect(page).toContain('description: PRICING_META_DESCRIPTION')
     expect(page).not.toContain('description: PRICING_PAGE_DESCRIPTION')
     expect(page).toContain('pricingJsonLd()')

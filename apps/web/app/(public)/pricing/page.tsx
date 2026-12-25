@@ -32,7 +32,7 @@ const RedeemCodeForm = nextDynamic(
 )
 
 export const metadata: Metadata = publicPageMetadata('/pricing', {
-  title: 'Pricing | Evolved Pros',
+  title: 'Pricing: Community, VIP & Evolved Pros 99 | Evolved Pros',
   description: PRICING_META_DESCRIPTION,
 })
 
