@@ -86,16 +86,19 @@ export function MasterSalesBridgeCard({
 
   return (
     <section className="mss-bridge" aria-labelledby="mss-bridge-heading">
-      <p className="mss-kicker">Evolved Pros</p>
-      <h2 id="mss-bridge-heading">Running a sales team or agency?</h2>
-      <p>Get practical help from the Evolved Pros team to grow your team&apos;s sales results.</p>
-      {status === 'done' ? (
-        <p className="mss-bridge-done">Thanks. The Evolved Pros team will follow up.</p>
-      ) : !open ? (
-        <button type="button" className="mss-btn" onClick={() => setOpen(true)}>
-          Talk to the Evolved Pros team
-        </button>
-      ) : (
+      <div>
+        <p className="mss-kicker">Evolved Pros</p>
+        <h2 id="mss-bridge-heading">Running a sales team or agency?</h2>
+        <p>Get practical help from the Evolved Pros team to grow your team&apos;s sales results.</p>
+        {status === 'done' ? (
+          <p className="mss-bridge-done">Thanks. The Evolved Pros team will follow up.</p>
+        ) : !open ? (
+          <button type="button" className="mss-btn" onClick={() => setOpen(true)}>
+            Talk to the Evolved Pros team
+          </button>
+        ) : null}
+      </div>
+      {status !== 'done' && open ? (
         <form className="mss-bridge-form" onSubmit={onSubmit}>
           <label>
             Name
@@ -148,6 +151,8 @@ export function MasterSalesBridgeCard({
             {status === 'saving' ? 'Sending' : 'Talk to the Evolved Pros team'}
           </button>
         </form>
+      ) : (
+        <div />
       )}
     </section>
   )

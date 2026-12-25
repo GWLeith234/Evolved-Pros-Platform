@@ -96,6 +96,18 @@ describe('iabSlotPx / iabClickHref', () => {
     expect(iabSlotPx({ ...STILL, zone: 'C' })).toEqual({ w: 728, h: 90, slot: '728x90' })
     expect(iabSlotPx({ ...STILL, zone: 'E' })).toEqual({ w: 300, h: 600, slot: '300x600' })
     expect(iabClickHref(STILL)).toBe(STILL.click_url)
+    expect(
+      iabClickHref(
+        {
+          ...STILL,
+          sponsor_name: 'Evolved Pros Academy',
+          image_url: '/ads/academy-728x90.png',
+          click_url: '/academy',
+          zone: 'C',
+        },
+        { locationId: 'media-zone-C', isHouse: true },
+      ),
+    ).toBe('/media/academy')
   })
 })
 

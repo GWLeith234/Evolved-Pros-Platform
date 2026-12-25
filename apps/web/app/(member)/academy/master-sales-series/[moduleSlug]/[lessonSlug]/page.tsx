@@ -7,8 +7,8 @@ import { resolveCurrentUser } from '@/lib/auth/resolveCurrentUser'
 import { canOpenSeriesLesson } from '@/lib/entitlements'
 import { publicPageMetadata } from '@/lib/seo/canonical'
 import { MasterSalesAudioPlayer } from '@/components/academy/MasterSalesAudioPlayer'
-import { MasterSalesBridgeCard } from '@/components/academy/MasterSalesBridgeCard'
-import { MasterSalesLessonActions } from '@/components/academy/MasterSalesLessonActions'
+import { MssMobileModuleDrawer } from '@/components/academy/MssMobileModuleDrawer'
+import { MssModuleRail } from '@/components/academy/MssModuleRail'
 import {
   MASTER_SALES_SERIES_PATH,
   MASTER_SALES_SERIES_SLUG,
@@ -28,6 +28,7 @@ import {
   fetchMasterSalesLessons,
   fetchMasterSalesProgress,
   lessonCopy,
+  toLessonViews,
 } from '@/lib/academy/fetchMasterSales'
 
 export const dynamic = 'force-dynamic'
@@ -93,33 +94,46 @@ export default async function MasterSalesLessonPage({ params }: Props) {
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order)
   const idx = sequence.findIndex(l => l.slug === lesson.slug)
+  const prev = idx > 0 ? sequence[idx - 1] ?? null : null
   const next = idx >= 0 ? sequence[idx + 1] ?? null : null
+  const prevCatalog = prev ? MSS_CATALOG.find(c => c.slug === prev.slug) : null
   const nextCatalog = next ? MSS_CATALOG.find(c => c.slug === next.slug) : null
+  const progress = await fetchMasterSalesProgress(
+    profile.id,
+    sequence.filter(l => !l.id.startsWith('catalog-')).map(l => l.id),
+  )
+  const views = toLessonViews({
+    lessons: sequence,
+    course,
+    tier: profile.tier,
+    tierStatus: profile.tier_status,
+    progress,
+  })
+  const moduleLessons = views.filter(view => view.moduleNumber === catalog.moduleNumber)
 
   if (!open) {
     return (
       <div className="mss-page">
-        <nav className="mss-crumb">
-          <Link href="/academy">Academy</Link>
-          <span aria-hidden="true">/</span>
-          <Link href={MASTER_SALES_SERIES_PATH}>Master Sales Series</Link>
-        </nav>
-        <section className="mss-upgrade">
-          <p className="mss-kicker">VIP</p>
-          <h1>This lesson is part of VIP</h1>
-          <p>
-            Modules 2 to 5 open with VIP at {MSS_PRICE_VIP}. Module 1 stays free for signed-in Community members.
-          </p>
-          <Link href="/pricing" className="mss-btn">Upgrade to VIP ({MSS_PRICE_VIP})</Link>
-        </section>
+        <div className="mss-wrap">
+          <nav className="mss-crumb">
+            <Link href="/academy">Academy</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={MASTER_SALES_SERIES_PATH}>Master Sales Series</Link>
+          </nav>
+          <section className="mss-upgrade">
+            <p className="mss-kicker">VIP</p>
+            <h1>This lesson is part of VIP</h1>
+            <p>
+              Modules 2 to 5 open with VIP at {MSS_PRICE_VIP}. Module 1 stays free for signed-in Community members.
+            </p>
+            <Link href="/pricing" className="mss-btn">Unlock VIP Access</Link>
+          </section>
+        </div>
       </div>
     )
   }
 
-  const progressMap = lesson.id.startsWith('catalog-')
-    ? new Map()
-    : await fetchMasterSalesProgress(profile.id, [lesson.id])
-  const progress = progressMap.get(lesson.id)
+  const lessonProgress = progress.get(lesson.id)
   const copy = lessonCopy(lesson, catalog)
   const nextOpen = next
     ? canOpenSeriesLesson({
@@ -131,96 +145,110 @@ export default async function MasterSalesLessonPage({ params }: Props) {
         courseRequiredTier: course?.required_tier ?? 'community',
       })
     : false
+  const prevHref = prev && prevCatalog ? mssLessonHref(prevCatalog.moduleSlug, prev.slug) : null
+  const nextHref = next && nextCatalog ? mssLessonHref(nextCatalog.moduleSlug, next.slug) : null
 
   return (
     <div className="mss-page">
-      <nav className="mss-crumb">
-        <Link href="/academy">Academy</Link>
-        <span aria-hidden="true">/</span>
-        <Link href={MASTER_SALES_SERIES_PATH}>Master Sales Series</Link>
-        <span aria-hidden="true">/</span>
-        <span>{catalog.moduleName}</span>
-      </nav>
+      <div className="mss-wrap">
+        <nav className="mss-crumb">
+          <Link href="/academy">Academy</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={MASTER_SALES_SERIES_PATH}>Master Sales Series</Link>
+          <span aria-hidden="true">/</span>
+          <span>{catalog.moduleName}</span>
+        </nav>
 
-      <header className="mss-lesson-hero">
-        <p className="mss-kicker">
-          Module {catalog.moduleNumber} · Lesson {catalog.lessonNumber} · {formatLessonDuration(lesson.duration_seconds)}
-        </p>
-        <h1>{lesson.title}</h1>
-        <p>{copy.description}</p>
-      </header>
+        <header className="mss-lesson-hero">
+          <p className="mss-kicker">
+            Module {catalog.moduleNumber} · Lesson {catalog.lessonNumber} · {formatLessonDuration(lesson.duration_seconds)}
+          </p>
+          <h1>{lesson.title}</h1>
+          <p>{copy.description}</p>
+        </header>
 
-      {lesson.id.startsWith('catalog-') ? (
-        <p className="mss-player-empty">Audio will be available after launch approval.</p>
-      ) : (
-        <MasterSalesAudioPlayer
-          lessonId={lesson.id}
-          initialProgress={progress?.watch_time_seconds ?? 0}
+        <MssMobileModuleDrawer
+          moduleNumber={catalog.moduleNumber}
+          lessons={moduleLessons}
+          activeSlug={lesson.slug}
         />
-      )}
 
-      <section>
-        <h2>Key takeaways</h2>
-        <ul>
-          {copy.takeaways.map(item => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
+        <div className="mss-lesson-layout">
+          <div>
+            {lesson.id.startsWith('catalog-') ? (
+              <p className="mss-player-empty">Audio will be available after launch approval.</p>
+            ) : (
+              <MasterSalesAudioPlayer
+                lessonId={lesson.id}
+                initialProgress={lessonProgress?.watch_time_seconds ?? 0}
+                durationSeconds={lesson.duration_seconds}
+                initialCompleted={!!lessonProgress?.completed_at}
+                prevHref={prevHref}
+                nextHref={nextHref}
+                nextLocked={!!next && !nextOpen}
+              />
+            )}
 
-      <section>
-        <h2>3-step playbook</h2>
-        <ol>
-          {copy.playbook.map(step => (
-            <li key={step.title}>
-              <strong>{step.title}.</strong> {step.body}
-            </li>
-          ))}
-        </ol>
-      </section>
+            <section className="mss-card">
+              <h2>Key Takeaways</h2>
+              <ul>
+                {copy.takeaways.map(item => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
 
-      <section>
-        <h2>Evolved Update</h2>
-        <p>{copy.evolvedUpdate}</p>
-      </section>
+            <section className="mss-card">
+              <h2>3-Step Field Playbook</h2>
+              <ol>
+                {copy.playbook.map(step => (
+                  <li key={step.title}>
+                    <strong>{step.title}.</strong> {step.body}
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-      {lesson.worksheet_path && !lesson.id.startsWith('catalog-') ? (
-        <p>
-          <a href={`/api/lessons/${lesson.id}/worksheet`}>Download worksheet</a>
-        </p>
-      ) : null}
+            <section className="mss-card mss-card-update">
+              <h2>Evolved Update</h2>
+              <p>{copy.evolvedUpdate}</p>
+            </section>
 
-      {lesson.id.startsWith('catalog-') ? null : (
-        <MasterSalesLessonActions
-          lessonId={lesson.id}
-          initialCompleted={!!progress?.completed_at}
-        />
-      )}
+            {lesson.worksheet_path && !lesson.id.startsWith('catalog-') ? (
+              <p>
+                <a className="mss-worksheet-link" href={`/api/lessons/${lesson.id}/worksheet`}>
+                  Download worksheet
+                </a>
+              </p>
+            ) : null}
 
-      {next && nextCatalog ? (
-        <p className="mss-next">
-          {nextOpen ? (
-            <Link href={mssLessonHref(nextCatalog.moduleSlug, next.slug)}>
-              Next lesson: {next.title}
-            </Link>
-          ) : (
-            <Link href={mssLessonHref(nextCatalog.moduleSlug, next.slug)}>
-              Next lesson is VIP ({MSS_PRICE_VIP})
-            </Link>
-          )}
-        </p>
-      ) : (
-        <p className="mss-next">
-          <Link href={MASTER_SALES_SERIES_PATH}>Back to the series overview</Link>
-        </p>
-      )}
+            {next && nextCatalog ? (
+              <p className="mss-next">
+                {nextOpen ? (
+                  <Link href={mssLessonHref(nextCatalog.moduleSlug, next.slug)}>
+                    Next lesson: {next.title}
+                  </Link>
+                ) : (
+                  <Link href={mssLessonHref(nextCatalog.moduleSlug, next.slug)}>
+                    Next lesson is VIP ({MSS_PRICE_VIP})
+                  </Link>
+                )}
+              </p>
+            ) : (
+              <p className="mss-next">
+                <Link href={MASTER_SALES_SERIES_PATH}>Back to the series overview</Link>
+              </p>
+            )}
+          </div>
 
-      <MasterSalesBridgeCard
-        defaultName={profile.display_name ?? profile.full_name ?? ''}
-        defaultEmail={profile.email ?? ''}
-        sourcePlacement="series-lesson"
-        sourceContentId={catalog.clCode}
-      />
+          <MssModuleRail
+            moduleNumber={catalog.moduleNumber}
+            moduleName={catalog.moduleName}
+            lessons={moduleLessons}
+            activeSlug={lesson.slug}
+          />
+        </div>
+      </div>
     </div>
   )
 }
