@@ -1,6 +1,6 @@
 # Source of truth for the Railway `web` service. Dashboard start/build
-# settings lose to this file. Do not switch the builder to Railpack here —
-# production deploys are Nixpacks + this start command.
+# settings lose to this file. Do not switch the builder to Railpack here.
+# Production deploys are Nixpacks + this start command.
 
 [build]
 builder = "nixpacks"
@@ -16,6 +16,7 @@ healthcheckTimeout = 30
 restartPolicyType = "on_failure"
 # cronSchedule is intentionally unset on this web service. Railway does not
 # fire GET /api/cron/*. The in-repo scheduler is .github/workflows/cron.yml
-# (default branch Q2oUw): 08:00 expire/renew/events/digest, 17:00 member-nudges
-# (#110 WIG + daily), Monday 08:15 goal-snapshots. podcast-sync / publish-posts
-# / warmup remain admin or externally scheduled.
+# (default branch Q2oUw): 08:00 expire/events/digest, 17:00 member-nudges
+# (#110 WIG + daily), Monday 08:15 goal-snapshots. renewal-reminders is
+# retired and is not scheduled. podcast-sync / publish-posts / warmup
+# remain admin or externally scheduled.

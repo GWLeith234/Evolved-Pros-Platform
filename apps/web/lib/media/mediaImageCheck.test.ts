@@ -165,6 +165,54 @@ describe('published story image check', () => {
     })
     expect(result.failures).toHaveLength(1)
   })
+
+  it('logs the underlying page fetch error when the story page returns HTTP 0', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const pageUrl = `${ORIGIN}/media/general/tls-fail`
+    const cause = Object.assign(new Error('unable to verify the first certificate'), {
+      code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+    })
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if ((init?.method ?? 'GET') === 'HEAD') {
+        return new Response(null, {
+          status: 200,
+          headers: { 'content-type': 'image/png' },
+        })
+      }
+      if (url === pageUrl) {
+        throw new Error('fetch failed', { cause })
+      }
+      return new Response('missing', { status: 599 })
+    }) as unknown as typeof fetch
+
+    const result = await checkPublishedStoryImages({
+      origin: ORIGIN,
+      fetchImpl,
+      stories: [{
+        slug: 'tls-fail',
+        title: 'TLS fail',
+        pillar: null,
+        featured_image_url: HERO,
+      }],
+    })
+
+    expect(result.ok).toBe(false)
+    expect(result.failures[0]).toMatchObject({
+      slug: 'tls-fail',
+      reason: 'story page does not load (HTTP 0)',
+      url: pageUrl,
+    })
+    expect(errorSpy).toHaveBeenCalledWith(
+      '[media-image-check] story page fetch failed',
+      expect.objectContaining({
+        url: pageUrl,
+        message: 'fetch failed',
+        causeCode: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+      }),
+    )
+    errorSpy.mockRestore()
+  })
 })
 
 describe('Thursday publish proof', () => {

@@ -49,7 +49,6 @@ describe('notification cron schedule lock', () => {
     expect(workflow).not.toMatch(/\|\s*jq\b/)
     const endpoints = [
       'expire-tiers',
-      'renewal-reminders',
       'event-reminders',
       'daily-digest',
       'thanks-nudges',
@@ -63,6 +62,12 @@ describe('notification cron schedule lock', () => {
       expect(workflow).toContain(`"$APP_URL/api/cron/${endpoint}"`)
       expect(workflow).toContain(`HTTP \${status} from /api/cron/${endpoint}`)
     }
+  })
+
+  it('does not schedule the retired renewal-reminders stub', () => {
+    expect(workflow).not.toContain('/api/cron/renewal-reminders')
+    expect(workflow).not.toContain('renewal-reminders:')
+    expect(workflow).not.toContain("github.event.inputs.job == 'renewal-reminders'")
   })
 
   it('queues thank-you Community nudges on the morning tick and never names a send job', () => {

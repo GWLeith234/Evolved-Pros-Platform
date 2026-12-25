@@ -61,6 +61,27 @@ describe('hero image HEAD check', () => {
       error: 'Hero image does not load (HTTP 0)',
     })
   })
+
+  it('logs the underlying fetch error and cause code on HTTP 0', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const cause = Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' })
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('fetch failed', { cause })
+    }) as unknown as typeof fetch
+    await expect(heroImageReachable(OWNED, fetchImpl)).resolves.toMatchObject({
+      ok: false,
+      status: 0,
+    })
+    expect(errorSpy).toHaveBeenCalledWith(
+      '[media-image-check] hero HEAD failed',
+      expect.objectContaining({
+        url: OWNED,
+        message: 'fetch failed',
+        causeCode: 'ENOTFOUND',
+      }),
+    )
+    errorSpy.mockRestore()
+  })
 })
 
 describe('publish hero gate', () => {
