@@ -194,12 +194,12 @@ describe('pillar hub descriptions', () => {
 describe('home and pricing snippets', () => {
   it('keeps the home description, og:description, and twitter:description on the new sentence', () => {
     expect(HOME_META_DESCRIPTION).toBe(
-      'Evolved Pros is the daily operating system for sales pros, founded by George Leith. Community, podcast and media are free; The Academy is the upgrade.',
+      'Evolved Pros is the premium online AI learning platform for founders, executives, and business operators. Practical AI adoption, leverage, and margin.',
     )
     expect(HOME_META_DESCRIPTION.length).toBe(150)
     assertInRange(HOME_META_DESCRIPTION)
     expect(HOME_SUB).toBe(
-      'Everything but the curriculum is free. The Academy is what you upgrade for.',
+      'Premium online AI learning for practical adoption, business leverage, output per person, and margin. Zero tool hype.',
     )
 
     const page = readFileSync(resolve(here, '../../app/(public)/(home)/page.tsx'), 'utf8')

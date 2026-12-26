@@ -54,6 +54,8 @@ describe('media kit copy', () => {
     expect(words.length).toBeLessThanOrEqual(120)
     expect(MEDIA_KIT_BIO.startsWith('George Leith is ')).toBe(true)
     expect(MEDIA_KIT_BIO).not.toMatch(/\b(I|I'm|my|me|we|our)\b/)
+    expect(MEDIA_KIT_BIO).not.toMatch(/vendasta/i)
+    expect(MEDIA_KIT_BIO).not.toMatch(/adcellerant/i)
   })
 
   it('keeps every dash out of the title, meta description, and bio', () => {

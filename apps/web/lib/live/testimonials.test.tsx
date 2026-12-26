@@ -18,8 +18,6 @@ const root = resolve(__dirname, '../..')
 const publicDir = resolve(root, 'public')
 
 const HREFS = [
-  'https://www.vendasta.com/newsroom/vendasta-promotes-george-leith-to-cro/',
-  'https://www.vendasta.com/newsroom/vendasta-cco-george-leith-named-top-gun-51-channel-partners/',
   'https://charleslaughlin.substack.com/p/episode-3-george-leith-evp-and-cro',
   'https://iabcanada.com/humans-of-digital-george-leith-on-lifelong-learning-and-growth/',
   'https://blog.hubspot.com/sales/top-sales-podcasts',
@@ -153,6 +151,8 @@ describe('LIVE testimonials REV2', () => {
     )
     const blob = JSON.stringify(LIVE_TESTIMONIALS).toLowerCase()
     expect(blob).not.toContain('harvard')
+    expect(blob).not.toContain('vendasta')
+    expect(blob).not.toContain('adcellerant')
     for (const value of liveTestimonialCopyStrings()) {
       expect(hasEmDash(value), value).toBe(false)
       expect(value).not.toContain(EM_DASH)
@@ -204,6 +204,8 @@ describe('LIVE testimonials REV2', () => {
     expect(html).toContain('>AA<')
     expect(html).not.toContain('amy-andrew')
     expect(html.toLowerCase()).not.toContain('harvard')
+    expect(html.toLowerCase()).not.toContain('vendasta')
+    expect(html.toLowerCase()).not.toContain('adcellerant')
     expect(html).not.toContain('AggregateRating')
     expect(html).not.toContain('"@type":"Review"')
     expect(html).not.toContain(EM_DASH)

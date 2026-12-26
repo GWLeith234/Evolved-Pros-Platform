@@ -20,7 +20,7 @@
  *   Media/Podcast/Community/LIVE   full      full          full
  *   Fit                            teaser    full          full
  *   Academy - all six pillars      teaser    full          full
- *   Mastermind                     -         monthly 45m   bi-weekly 90m
+ *   Mastermind                     -         weekly        bi-weekly 90m
  *   Network directory              public    public        full
  *   Network direct messages        -         -             full
  *   LIVE event discount            0%        10%           20%
@@ -115,7 +115,7 @@ export const ENTITLEMENTS: Readonly<Record<TierKeyName, Entitlements>> = {
 /** Human phrasing for a cadence. One place, so surfaces cannot disagree. */
 export const MASTERMIND_LABELS: Record<MastermindCadence, string> = {
   none: 'Not included',
-  'monthly-45': 'Monthly 45-minute mastermind',
+  'monthly-45': 'Weekly Mastermind sessions',
   'biweekly-90': 'Bi-weekly 90-minute mastermind',
 }
 

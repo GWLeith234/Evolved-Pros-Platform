@@ -119,9 +119,6 @@ export function liveTestimonialCopyStrings(
   return out
 }
 
-const VENDASTA_CRO = 'https://www.vendasta.com/newsroom/vendasta-promotes-george-leith-to-cro/'
-const VENDASTA_TOP_GUN =
-  'https://www.vendasta.com/newsroom/vendasta-cco-george-leith-named-top-gun-51-channel-partners/'
 const CHARLES =
   'https://charleslaughlin.substack.com/p/episode-3-george-leith-evp-and-cro'
 const IAB =
@@ -135,13 +132,11 @@ export const LIVE_TESTIMONIALS: LiveTestimonial[] = [
     kind: 'quote',
     featured: true,
     quote:
-      'George has built a formidable sales organization. He constantly challenges the status quo, making those around him better, and never settles for mediocrity. There is no one I have more confidence in to lead the charge on Vendasta’s aggressive revenue targets.',
+      'George has built a formidable sales organization. He constantly challenges the status quo, making those around him better, and never settles for mediocrity. There is no one I have more confidence in to lead the charge on aggressive revenue targets.',
     author: 'Brendan King',
-    role: 'CEO, Vendasta',
+    role: 'CEO',
     event: '2017 · CRO promotion',
     headshotUrl: '/images/testimonials/brendan-king-320.webp',
-    href: VENDASTA_CRO,
-    sourceLabel: 'vendasta.com/newsroom',
   },
   {
     kind: 'award',
@@ -149,10 +144,8 @@ export const LIVE_TESTIMONIALS: LiveTestimonial[] = [
     quote:
       'Named among top indirect IT and telecom channel sales leaders by Channel Partners / Channel Futures editors.',
     author: 'George Leith',
-    role: 'Then CCO & EVP of Sales, Vendasta',
+    role: 'Then CCO and EVP of Sales',
     event: 'Channel Partners · 2020',
-    href: VENDASTA_TOP_GUN,
-    sourceLabel: 'vendasta.com/newsroom',
   },
   {
     kind: 'quote',
@@ -169,7 +162,7 @@ export const LIVE_TESTIMONIALS: LiveTestimonial[] = [
   {
     kind: 'quote',
     quote:
-      'George pairs four decades of go-to-market experience with a teacher’s mindset. From scaling Vendasta’s customer teams to shaping AdCellerant’s international expansion, he leans on education, integrity, and practical AI to raise the bar.',
+      'George pairs four decades of go-to-market experience with a teacher’s mindset. From scaling customer teams to shaping international expansion, he leans on education, integrity, and practical AI to raise the bar.',
     author: 'IAB Canada',
     role: 'Humans of Digital · 2025 · IAB Canada',
     event: '2025 · Lifelong learning',

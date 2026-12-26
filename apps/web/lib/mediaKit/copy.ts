@@ -27,7 +27,7 @@ export const MEDIA_KIT_DESCRIPTION =
 
 export const MEDIA_KIT_BIO_KICKER = 'Press bio'
 export const MEDIA_KIT_BIO =
-  'George Leith is a speaker, business executive and podcast host. At Vendasta, he built a world class team of 250 from scratch in Saskatchewan and grew the company to $100M+ in recurring revenue. He created the Conquer Local Podcast, a show with 265+ episodes heard in 50+ countries that won the 2019 B2B Marketing Exchange Finny Award and the 2021 Silver Top Sales Award. He has spoken at 165+ events across 21+ countries. Today he serves as President of International Partnerships at AdCellerant. He is the founder of Evolved Pros, the platform, podcast and community built around The Evolved Architecture. New book coming soon.'
+  'George Leith is a speaker, business executive and podcast host. He built a world class team of 250 from scratch in Saskatchewan and grew a company to $100M+ in recurring revenue. He created the Conquer Local Podcast, a show with 265+ episodes heard in 50+ countries that won the 2019 B2B Marketing Exchange Finny Award and the 2021 Silver Top Sales Award. He has spoken at 165+ events across 21+ countries. He is the founder of Evolved Pros, the platform, podcast and community built around The Evolved Architecture. New book coming soon.'
 
 /**
  * og:image: 1200x630 crop of page 1 of the v2.2 Light PDF. Absolute www URL,
