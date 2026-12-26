@@ -65,7 +65,7 @@ const COMPARISON: ComparisonRow[] = [
   { label: 'Full Academy, all six pillars',        community: 'no',  vip: 'yes', pro: 'yes' },
   { label: 'Full Fit library',                     community: 'no',  vip: 'yes', pro: 'yes' },
   { label: 'Assessment breakdown + pillar plan',   community: 'no',  vip: 'yes', pro: 'yes' },
-  { label: 'Monthly 45-minute mastermind',         community: 'no',  vip: 'yes', pro: 'yes' },
+  { label: 'Weekly Mastermind sessions',           community: 'no',  vip: 'yes', pro: 'yes' },
   { label: 'Bi-weekly 90-minute mastermind with George', community: 'no', vip: 'no', pro: 'yes' },
   { label: 'Directory visible to all, direct member access', community: 'no', vip: 'no', pro: 'yes' },
   { label: 'One of only 99 seats',                 community: 'no',  vip: 'no',  pro: 'yes' },

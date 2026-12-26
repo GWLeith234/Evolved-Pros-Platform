@@ -38,16 +38,16 @@ export const HOME_ARIA = 'Evolved Pros home' as const
 
 /** Document <title> for /. At most 60 characters. H1 stays HOME_H1. */
 export const HOME_TITLE =
-  'Evolved Pros | Daily Operating System for Sales Pros'
-export const HOME_H1 = 'The daily operating system for sales professionals.'
+  'Evolved Pros | Practical AI for Operators'
+export const HOME_H1 = 'Practical AI for founders, executives, and business operators.'
 export const HOME_SUB =
-  'Everything but the curriculum is free. The Academy is what you upgrade for.'
+  'Premium online AI learning for practical adoption, business leverage, output per person, and margin. Zero tool hype.'
 /**
  * Document, Open Graph, and Twitter description for `/`.
  * HOME_SUB stays the visible subhead and the WebSite JSON-LD description.
  */
 export const HOME_META_DESCRIPTION =
-  'Evolved Pros is the daily operating system for sales pros, founded by George Leith. Community, podcast and media are free; The Academy is the upgrade.'
+  'Evolved Pros is the premium online AI learning platform for founders, executives, and business operators. Practical AI adoption, leverage, and margin.'
 export const HOME_PRIMARY_CTA = 'Join free. Full community, no card'
 export const HOME_SECONDARY_CTA = 'See pricing'
 export const HOME_LADDER_LINE =
@@ -94,7 +94,7 @@ export const HOME_LADDER: readonly HomeLadderCard[] = [
     name: 'VIP',
     price: `$${TIERS.vip.monthly} USD/mo`,
     tagline: 'Take the whole curriculum.',
-    body: 'You are already in the room. This is the step you take on yourself: all six pillars of the Academy, the Fit library, and a monthly 45-minute mastermind.',
+    body: 'You are already in the room. This is the step you take on yourself: all six pillars of the Academy, the Fit library, and weekly Mastermind sessions.',
     cta: 'Upgrade',
     href: SEE_PRICING_HREF,
     tone: 'ghost',

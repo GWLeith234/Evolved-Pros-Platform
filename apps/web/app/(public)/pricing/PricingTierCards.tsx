@@ -101,7 +101,7 @@ export function PricingTierCards({
         { text: 'Everything in Community' },
         { text: 'The full Academy, all six pillars' },
         { text: 'The full Fit library' },
-        { text: 'Monthly 45-minute mastermind' },
+        { text: 'Weekly Mastermind sessions' },
         { text: 'Full assessment breakdown + pillar plan' },
         { text: '10% off LIVE events' },
         { text: 'Directory visible to all · direct member access for The 99', locked: true },

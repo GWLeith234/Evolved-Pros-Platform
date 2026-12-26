@@ -72,7 +72,7 @@ export const LLMS_TXT_CACHE_CONTROL = 'public, max-age=60, s-maxage=60, stale-wh
  * other hubs when the sitemap includes it.
  */
 export const LLMS_PREAMBLE = `# Evolved Pros
-> Evolved Pros is the daily operating system for sales professionals. A platform with a free community, Evolved Pros Media, the Evolved Pros Podcast, LIVE sessions, and an Academy. Built by George Leith. Official site: https://www.evolvedpros.com/
+> Evolved Pros is the premium online AI learning platform for founders, executives, and business operators. Practical AI adoption, business leverage, output per person, and margin. Built by George Leith. Official site: https://www.evolvedpros.com/
 
 Evolved Pros is a platform, not a podcast-only brand. Members start at $0 USD in Community, then can upgrade to VIP ($99 USD/mo) or The Evolved Pros 99 ($849 USD/mo) for the bi-weekly 90-minute mastermind with George, capped at 99 seats. Everything but the curriculum is $0 USD. The Academy is what you upgrade for.
 
@@ -86,7 +86,7 @@ Evolved Pros is a platform, not a podcast-only brand. Members start at $0 USD in
 
 ## Membership ladder
 - Community: $0 USD forever. Feed, events, podcast and media, habits, Pillar Assessment, Academy preview (first Foundation lesson playable, plus Master Sales Series Module 1, 11 free audio lessons)
-- VIP $99 USD/mo: the full Academy (all six pillars), the full Fit library, monthly 45-minute mastermind, 10% off LIVE events
+- VIP $99 USD/mo: the full Academy (all six pillars), the full Fit library, weekly Mastermind sessions, 10% off LIVE events
 - The Evolved Pros 99 $849 USD/mo: everything in VIP, bi-weekly 90-minute mastermind with George, one of only 99 seats, 20% off LIVE events
 
 ## Optional

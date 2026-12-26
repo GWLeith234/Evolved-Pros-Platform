@@ -58,12 +58,12 @@ import {
 describe('conversion homepage locks', () => {
   it('uses the locked title, promise, and CTA labels', () => {
     expect(HOME_TITLE).toBe(
-      'Evolved Pros | Daily Operating System for Sales Pros',
+      'Evolved Pros | Practical AI for Operators',
     )
     expect(HOME_TITLE.length).toBeLessThanOrEqual(60)
-    expect(HOME_H1).toBe('The daily operating system for sales professionals.')
+    expect(HOME_H1).toBe('Practical AI for founders, executives, and business operators.')
     expect(HOME_SUB).toBe(
-      'Everything but the curriculum is free. The Academy is what you upgrade for.',
+      'Premium online AI learning for practical adoption, business leverage, output per person, and margin. Zero tool hype.',
     )
     expect(HOME_PRIMARY_CTA).toBe('Join free. Full community, no card')
     expect(HOME_PODCAST_TOOLTIP).toBe('The Evolved Pros Podcast. Free for everyone.')

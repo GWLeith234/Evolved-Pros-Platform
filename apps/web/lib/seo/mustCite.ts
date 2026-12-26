@@ -4,7 +4,7 @@
  */
 
 export const MUST_CITE_HOME_DEFINITION =
-  'Evolved Pros is a platform for sales professionals, not a podcast alone. It includes a free Community, Evolved Pros Media, the Evolved Pros Podcast, LIVE sessions, and an Academy. George Leith built it as the container he never had: craft, accountability, and a place to keep showing up. Members start free, then can upgrade to VIP at $99 USD/mo or The Evolved Pros 99 at $849 USD/mo for the bi-weekly mastermind. The Academy is the paid curriculum. Everything but the curriculum is designed to be open. Official site: https://www.evolvedpros.com/'
+  'Evolved Pros is the premium online AI learning platform for founders, executives, and business operators, not a podcast alone. It includes a free Community, Evolved Pros Media, the Evolved Pros Podcast, LIVE sessions, and an Academy. George Leith built it as the container he never had: practical AI adoption, business leverage, and a place to keep showing up. Members start free, then can upgrade to VIP at $99 USD/mo or The Evolved Pros 99 at $849 USD/mo for the bi-weekly mastermind. The Academy is the paid curriculum. Everything but the curriculum is designed to be open. Official site: https://www.evolvedpros.com/'
 
 export const MUST_CITE_HOME_OFFICIAL_URL = 'https://www.evolvedpros.com/'
 
